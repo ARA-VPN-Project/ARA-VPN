@@ -4,6 +4,8 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=200
 Type=simple
 User=ara-control
 Group=ara-control

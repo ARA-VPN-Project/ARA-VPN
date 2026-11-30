@@ -206,7 +206,7 @@ func cmdVersion(g *globals, lang i18n.Lang) int {
 	return schema.ExitOK
 }
 
-var version = "0.1.1-dev"
+var version = "0.1.2-dev"
 
 func cmdStatus(svc *service.Service, g *globals, lang i18n.Lang) int {
 	if svc == nil {

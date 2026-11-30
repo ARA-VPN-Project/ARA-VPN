@@ -2459,6 +2459,7 @@ func dynamicTLSServingConfig(certPath, keyPath string) *tls.Config {
 
 func main() {
 	conf := flag.String("config", "", "edge config JSON")
+	maintenanceOnly := flag.Bool("maintain-journal", false, "архивировать журнал и выйти / maintain accounting journal and exit (requires -config)")
 	probeMode := flag.String("probe", "", "debug: probe <server> <inner-addr> <port> and exit")
 	probeCA := flag.String("probe-ca", "", "debug: CA cert path for probe mode")
 	// speedtest: the admin Edge→Exit measurement (runs standalone, no
@@ -2521,6 +2522,17 @@ func main() {
 	if err := os.MkdirAll(cfg.StateDir, 0o700); err != nil {
 		log.Fatalf("state dir: %v", err)
 	}
+	if *maintenanceOnly {
+		result, err := limits.MaintainMonthlyJournal(cfg.StateDir, time.Now())
+		if err != nil {
+			log.Fatalf("QUOTA_MAINTENANCE_FAILED: %v", err)
+		}
+		if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	maintainAccountingJournal(cfg.StateDir, time.Now())
 	dp, err := newDatapath(cfg)
 	if err != nil {
 		log.Fatalf("datapath: %v", err)
@@ -2529,6 +2541,7 @@ func main() {
 	dp.localPanelVerified.Store(time.Now().UnixNano())
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	go runAccountingMaintenance(ctx, cfg.StateDir)
 	// SIGHUP: live reload of the operator-editable state — policy (through
 	// the accepted store parser, invalid file keeps the LKG running) and
 	// device identities/rates. The quota ledger is NOT recreated: durable

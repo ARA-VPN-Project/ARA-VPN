@@ -255,7 +255,8 @@ func (s *Store) RevokeDevice(id string) error {
 }
 
 func (s *Store) ListDevices() ([]Device, error) {
-	rows, err := s.db.Query(`SELECT id, account_id, name, created_at, revoked_at, identity_pubkey, COALESCE(vless_uuid,''), expires_unix FROM devices ORDER BY created_at,id`)
+	rows, err := s.db.Query(`SELECT id, account_id, name, created_at, revoked_at, identity_pubkey, COALESCE(vless_uuid,''), expires_unix
+		FROM devices WHERE account_id NOT IN (SELECT id FROM archived_accounts) ORDER BY created_at,id`)
 	if err != nil {
 		return nil, err
 	}

@@ -1,10 +1,12 @@
+**Обновление 0.1.2:** исправлен запуск при большом журнале трафика; обслуживание учёта теперь встроено в Edge. [Как обновиться, сохранив доступ →](docs/RELEASE_0.1.2.md)
+
 <p align="center"><img src="docs/assets/hero.svg" width="1120" alt="ARA VPN — ваш интернет, ваш маршрут. Своя VPN-сеть с проходными нодами и понятными правилами."></p>
 
 <h1 align="center">ARA VPN</h1>
 <p align="center"><strong>Своя VPN-сеть для доступа к нужным сервисам.</strong><br>Вход рядом с вами. Выход там, где нужно. Управление в одной панели.</p>
 
 <p align="center">
-<a href="https://github.com/ARA-VPN-Project/ARA-VPN/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.1-2563eb?style=flat-square"></a>
+<a href="https://github.com/ARA-VPN-Project/ARA-VPN/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.2-2563eb?style=flat-square"></a>
 <a href="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml"><img alt="CI" src="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml/badge.svg"></a>
 <a href="LICENSE"><img alt="AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-16866d?style=flat-square"></a>
 <a href="docs/GETTING_STARTED.md"><img alt="Debian native" src="https://img.shields.io/badge/platform-Debian-a81d33?style=flat-square"></a>

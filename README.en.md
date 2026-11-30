@@ -1,3 +1,5 @@
+**0.1.2 update:** fixes startup with a large traffic journal and adds built-in accounting archival. [Upgrade while preserving access →](docs/RELEASE_0.1.2.md)
+
 <p align="center"><img src="docs/assets/hero.svg" width="1120" alt="ARA VPN — your internet, your route. A self-hosted VPN network with entry nodes, exit nodes and service rules."></p>
 
 <h1 align="center">ARA VPN</h1>

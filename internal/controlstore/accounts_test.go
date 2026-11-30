@@ -24,6 +24,9 @@ func TestArchiveAccountRevokesDevicesAndPreventsReuse(t *testing.T) {
 	if rows, err := s.ListAccounts(); err != nil || len(rows) != 0 {
 		t.Fatalf("visible accounts: %v (%v)", rows, err)
 	}
+	if rows, err := s.ListDevices(); err != nil || len(rows) != 0 {
+		t.Fatalf("archived account devices remain visible: %v (%v)", rows, err)
+	}
 	if _, err := s.GetSubscription(sub.ID); err != nil {
 		t.Fatal("history was lost:", err)
 	}

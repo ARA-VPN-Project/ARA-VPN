@@ -55,10 +55,6 @@ func NewQuotaTracker(scope ScopeID, cfg QuotaConfig, jr Journal, now time.Time) 
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
-	recs, err := jr.Load()
-	if err != nil {
-		return nil, err
-	}
 	start, _, err := cfg.Period.Window(now)
 	if err != nil {
 		return nil, err
@@ -72,16 +68,27 @@ func NewQuotaTracker(scope ScopeID, cfg QuotaConfig, jr Journal, now time.Time) 
 		retired:     map[string]bool{},
 		windowStart: start,
 	}
-	for _, r := range recs {
+	apply := func(r Rec) error {
 		if r.Seq >= t.seq {
 			t.seq = r.Seq
 		}
 		if r.Scope != scope || r.At.Before(start) {
-			continue
+			return nil
 		}
-		// V05: a corrupt record must reach the caller as an error —
-		// a tracker over a rejected journal is never returned.
-		if err := t.applyReplayLocked(r); err != nil {
+		return t.applyReplayLocked(r)
+	}
+	if file, ok := jr.(*FileJournal); ok {
+		if err := file.visit(apply); err != nil {
+			return nil, err
+		}
+		return t, nil
+	}
+	records, err := jr.Load()
+	if err != nil {
+		return nil, err
+	}
+	for _, record := range records {
+		if err := apply(record); err != nil {
 			return nil, err
 		}
 	}

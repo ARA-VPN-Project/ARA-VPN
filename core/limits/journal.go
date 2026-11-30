@@ -1,9 +1,11 @@
 package limits
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sync"
@@ -78,9 +80,9 @@ type Journal interface {
 	Load() ([]Rec, error)
 }
 
-// FileJournal is a JSONL journal with fsync-per-append. One file per state
-// dir; compaction is an operator maintenance action, not automatic, so the
-// crash story stays simple.
+// FileJournal is a JSONL journal with fsync-per-append. Edge maintains its
+// monthly UTC journals with MaintainMonthlyJournal; other users must choose
+// retention that matches their own accounting periods.
 type FileJournal struct {
 	mu   sync.Mutex
 	path string
@@ -98,14 +100,13 @@ func OpenFileJournal(stateDir string) (*FileJournal, error) {
 	if err := j.migrateLegacyIfNeeded(); err != nil {
 		return nil, err
 	}
-	recs, err := j.Load()
-	if err != nil {
-		return nil, err
-	}
-	for _, r := range recs {
+	if err := j.visit(func(r Rec) error {
 		if r.Seq >= j.next {
 			j.next = r.Seq + 1
 		}
+		return nil
+	}); err != nil {
+		return nil, err
 	}
 	return j, nil
 }
@@ -221,45 +222,71 @@ func scanVersions(b []byte) (legacy, versioned int, err error) {
 // behavior is to refuse chargeable traffic until an operator inspects,
 // never a silent drop of a possibly-spent reservation.
 func (j *FileJournal) Load() ([]Rec, error) {
-	b, err := os.ReadFile(j.path)
-	if os.IsNotExist(err) {
-		return nil, nil
-	}
+	var records []Rec
+	err := j.visit(func(record Rec) error {
+		records = append(records, record)
+		return nil
+	})
 	if err != nil {
 		return nil, err
 	}
-	if legacy, _, verr := scanVersions(b); verr != nil {
-		return nil, verr
-	} else if legacy > 0 {
-		return nil, ErrMigrationRequired
+	return records, nil
+}
+
+// visit reads a fixed prefix so appends cannot lengthen a running replay.
+func (j *FileJournal) visit(visitRecord func(Rec) error) error {
+	return scanJournalFile(j.path, func(line []byte, number int) error {
+		var record Rec
+		if err := json.Unmarshal(line, &record); err != nil {
+			return fmt.Errorf("journal line %d unreadable: %w (operator inspection required)", number, err)
+		}
+		if record.V == JournalVersion {
+			return visitRecord(record)
+		}
+		if record.V > JournalVersion {
+			return fmt.Errorf("journal line %d: format v%d is newer than supported v%d", number, record.V, JournalVersion)
+		}
+		return fmt.Errorf("journal line %d: missing or unsupported version v=%d; %w", number, record.V, ErrMigrationRequired)
+	})
+}
+
+func scanJournalFile(path string, visitLine func([]byte, int) error) error {
+	file, err := os.Open(path)
+	if os.IsNotExist(err) {
+		return nil
 	}
-	var recs []Rec
-	seen := map[int]bool{}
-	for i, line := range splitLines(b) {
-		if len(line) == 0 {
-			continue
-		}
-		var r Rec
-		if err := json.Unmarshal(line, &r); err != nil {
-			return nil, fmt.Errorf("journal line %d unreadable: %w (operator inspection required)", i+1, err)
-		}
-		switch {
-		case r.V == JournalVersion:
-			// supported
-		case r.V == 1:
-			return nil, fmt.Errorf("journal line %d: explicit v1 (delta checkpoint semantics) is not interpreted directly; %w", i+1, ErrMigrationRequired)
-		case r.V <= 0:
-			return nil, fmt.Errorf("journal line %d: missing or invalid format version v=%d; %w", i+1, r.V, ErrMigrationRequired)
-		default:
-			return nil, fmt.Errorf("journal line %d: format v%d is newer than supported v%d", i+1, r.V, JournalVersion)
-		}
-		seen[r.V] = true
-		if len(seen) > 1 {
-			return nil, fmt.Errorf("journal mixes format versions %v: refusing ambiguous provenance", keysOf(seen))
-		}
-		recs = append(recs, r)
+	if err != nil {
+		return err
 	}
-	return recs, nil
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil {
+		return err
+	}
+	reader := bufio.NewReaderSize(io.LimitReader(file, info.Size()), 64*1024)
+	for number := 1; ; number++ {
+		line, readErr := reader.ReadSlice('\n')
+		if readErr == bufio.ErrBufferFull {
+			line = bytes.Clone(line)
+			for readErr == bufio.ErrBufferFull {
+				var fragment []byte
+				fragment, readErr = reader.ReadSlice('\n')
+				line = append(line, fragment...)
+			}
+		}
+		if readErr != nil && readErr != io.EOF {
+			return readErr
+		}
+		line = bytes.TrimSuffix(line, []byte{'\n'})
+		if len(line) != 0 {
+			if err := visitLine(line, number); err != nil {
+				return err
+			}
+		}
+		if readErr == io.EOF {
+			return nil
+		}
+	}
 }
 
 func keysOf(m map[int]bool) []int {
@@ -310,23 +337,38 @@ func (j *FileJournal) migrateLegacyIfNeeded() error {
 	}
 	defer funlock(lockf)
 
-	// 2. read and classify the under-lock snapshot
-	b, err := os.ReadFile(j.path)
-	if os.IsNotExist(err) {
+	// Classify a fixed snapshot first. Current journals never need a
+	// full-file allocation, even when they contain millions of records.
+	legacy, versioned := 0, 0
+	if err := scanJournalFile(j.path, func(line []byte, number int) error {
+		var header struct {
+			Version json.RawMessage `json:"v"`
+		}
+		if err := json.Unmarshal(line, &header); err != nil {
+			return fmt.Errorf("journal line %d unreadable: operator inspection required", number)
+		}
+		if header.Version == nil {
+			legacy++
+		} else {
+			var version int
+			if err := json.Unmarshal(header.Version, &version); err != nil || version != JournalVersion {
+				return fmt.Errorf("journal line %d: unsupported explicit version %s", number, header.Version)
+			}
+			versioned++
+		}
+		if legacy > 0 && versioned > 0 {
+			return fmt.Errorf("journal mixes legacy and versioned records: refusing ambiguous migration")
+		}
 		return nil
-	}
-	if err != nil {
+	}); err != nil {
 		return err
 	}
-	legacy, versioned, verr := scanVersions(b)
-	if verr != nil {
-		return verr
-	}
 	if legacy == 0 {
-		return nil // nothing to migrate
+		return nil
 	}
-	if versioned > 0 {
-		return fmt.Errorf("journal mixes legacy and versioned records: refusing ambiguous migration")
+	b, err := os.ReadFile(j.path)
+	if err != nil {
+		return err
 	}
 	var parsed []Rec
 	for _, line := range splitLines(b) {

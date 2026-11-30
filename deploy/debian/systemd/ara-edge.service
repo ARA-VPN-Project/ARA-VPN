@@ -11,6 +11,8 @@ Group=ara-edge
 ExecStart=/usr/bin/ara-edge --config /etc/ara-edge/edge.json
 Restart=on-failure
 RestartSec=5
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=200
 
 # Hardening: the edge terminates VLESS/SOCKS and dials exits — no TUN, no
 # privileged devices; the config is operator-owned (root-owned file the
