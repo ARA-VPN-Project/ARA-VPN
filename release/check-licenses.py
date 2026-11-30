@@ -28,12 +28,16 @@ def main():
     for m in t:
      normalized=m.name.removeprefix('./').rstrip('/')
      if not normalized:continue
+     assert not any(part.startswith('._') for part in pathlib.PurePosixPath(normalized).parts), 'filesystem metadata in package: '+deb.name+':'+normalized
      parent=str(pathlib.PurePosixPath(normalized).parent)
      assert parent in directories, 'directory precedes its parent in Debian payload: '+deb.name+':'+normalized
-     if m.isdir():directories.add(normalized)
+     if m.isdir():
+      assert m.mode & 0o777 == 0o755, 'non-traversable payload directory: '+deb.name+':'+normalized
+      directories.add(normalized)
      if not m.isfile():continue
      path=m.name.removeprefix('./');label=deb.name+':'+path
      if label in binary_hashes:
+      assert m.mode & 0o777 == 0o755, 'runtime binary must be executable by its service user: '+label
       assert sha(t.extractfile(m).read())==binary_hashes[label], 'binary changed: '+label
       verified_binaries.append(label)
      prefix='usr/share/doc/'+package+'/'
