@@ -64,6 +64,11 @@ func TestLargeJournalStreamingReplay(t *testing.T) {
 		t.Fatalf("replayed %d, expected %d", got, count)
 	}
 	t.Logf("streamed %d bytes, exact usage %d", written, count)
+	current, err := MaintainMonthlyJournal(dir, now)
+	if err != nil || current.ArchivedRecords != 0 || current.ActiveBytes != written || (written >= 32<<20 && current.RetainedRecords != count) {
+		t.Fatalf("current-month journal: %+v %v", current, err)
+	}
+	t.Logf("kept current journal unchanged, active bytes %d", current.ActiveBytes)
 	archived, err := MaintainMonthlyJournal(dir, now.AddDate(0, 1, 0))
 	if err != nil || archived.ArchivedRecords != count || archived.ActiveBytes > 4096 {
 		t.Fatalf("large-file archival: %+v %v", archived, err)
@@ -290,5 +295,135 @@ func TestMonthlyRetentionExpiresOnlyOwnedArchivesEvenWhenJournalIsSmall(t *testi
 		if _, err := os.Stat(path); err != nil {
 			t.Fatal("wrong archive expired", err)
 		}
+	}
+}
+
+func TestCurrentMonthRetentionNeedsNoTemporaryCopy(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Date(2026, 12, 10, 0, 0, 0, 0, time.UTC)
+	original := writeRetentionFixture(t, dir,
+		Rec{V: 2, Seq: 9, Kind: RecAdjust, Bytes: -1, At: now},
+		Rec{V: 2, Seq: 10, Kind: RecReserve, Bytes: 42, At: now.AddDate(0, 0, -9)},
+	)
+	// Deliberately give the locked helper a nonexistent staging directory.
+	// Any attempt to create a copy would fail, including when run as root.
+	err := withJournalMaintenanceLock(dir, func(path, archives string) error {
+		result, err := maintainMonthlyJournalLocked(filepath.Join(dir, "absent"), path, archives, now, 0)
+		if err != nil {
+			return err
+		}
+		if result != (JournalMaintenance{RetainedRecords: 2, ActiveBytes: int64(len(original))}) {
+			t.Fatalf("unexpected current-month result: %+v", result)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "usage.journal.jsonl"))
+	if err != nil || !bytes.Equal(data, original) {
+		t.Fatal("current journal changed", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "journal-archives")); !os.IsNotExist(err) {
+		t.Fatal("unexpected archive for current journal", err)
+	}
+}
+
+func TestRetentionPreservesOutOfOrderPrefixAndBufferedTail(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	first := Rec{V: 2, Seq: 91, Kind: RecAdjust, At: now, Actor: strings.Repeat("x", 130000)}
+	old := Rec{V: 2, Seq: 34, Kind: RecAdjust, At: now.Add(-time.Nanosecond)}
+	last := Rec{V: 2, Seq: 50, Kind: RecAdjust, At: now.Add(time.Second)}
+	writeRetentionFixture(t, dir, first, old, last)
+	result, err := maintainMonthlyJournal(dir, now, 0)
+	if err != nil || result.RetainedRecords != 2 || result.ArchivedRecords != 1 {
+		t.Fatalf("unexpected mixed result: %+v (%v)", result, err)
+	}
+	want := writeRetentionFixture(t, t.TempDir(), first, last)
+	got, err := os.ReadFile(filepath.Join(dir, "usage.journal.jsonl"))
+	if err != nil || !bytes.Equal(got, want) || result.ActiveBytes != int64(len(got)) {
+		t.Fatal("lost prefix, stale sequence floor or unflushed tail", err)
+	}
+}
+
+func TestRetentionChecksTailBeforeAndAfterArchiveDecision(t *testing.T) {
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	for _, stamp := range []time.Time{now, now.Add(-time.Hour)} {
+		dir := t.TempDir()
+		original := writeRetentionFixture(t, dir,
+			Rec{V: 2, Kind: RecAdjust, At: now},
+			Rec{V: 2, Kind: RecAdjust, At: stamp},
+			Rec{V: 2, Kind: RecReserve, Bytes: -1, At: now},
+		)
+		_, err := maintainMonthlyJournal(dir, now, 0)
+		if err == nil || !strings.Contains(err.Error(), "line 3") {
+			t.Fatalf("missed corrupt tail: %v", err)
+		}
+		got, err := os.ReadFile(filepath.Join(dir, "usage.journal.jsonl"))
+		if err != nil || !bytes.Equal(got, original) {
+			t.Fatal("changed corrupt journal", err)
+		}
+	}
+}
+
+func TestCleanupJournalArchivesLeavesActiveAndUnrelatedFilesAlone(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Now().UTC()
+	archives := filepath.Join(dir, "journal-archives")
+	if err := os.Mkdir(archives, 0700); err != nil {
+		t.Fatal(err)
+	}
+	active := filepath.Join(dir, "usage.journal.jsonl")
+	stale := filepath.Join(archives, strings.Repeat("a", 64)+".jsonl.gz")
+	fresh := filepath.Join(archives, strings.Repeat("b", 64)+".jsonl.gz")
+	foreign := filepath.Join(archives, "manual.jsonl.gz")
+	left := []string{filepath.Join(dir, ".journal-retain-interrupted"), filepath.Join(archives, ".journal-archive-interrupted")}
+	for _, path := range append([]string{active, stale, fresh, foreign}, left...) {
+		if err := os.WriteFile(path, []byte("not a journal\n"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	old := now.Add(-101 * 24 * time.Hour)
+	for _, path := range []string{stale, foreign} {
+		if err := os.Chtimes(path, old, old); err != nil {
+			t.Fatal(err)
+		}
+	}
+	link := filepath.Join(archives, ".journal-archive-link")
+	if err := os.Symlink(active, link); err != nil {
+		t.Fatal(err)
+	}
+	if err := CleanupJournalArchives(dir, now); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range append(left, stale) {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			t.Fatal("stale archive or temporary file retained", path, err)
+		}
+	}
+	for _, path := range []string{active, fresh, foreign, link} {
+		data, err := os.ReadFile(path)
+		if err != nil || string(data) != "not a journal\n" {
+			t.Fatal("cleanup changed unrelated or active file", path, err)
+		}
+	}
+}
+
+func TestCleanupJournalArchivesRejectsLinkedArchiveDirectory(t *testing.T) {
+	dir := t.TempDir()
+	outside := t.TempDir()
+	path := filepath.Join(outside, ".journal-archive-outside")
+	if err := os.WriteFile(path, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(dir, "journal-archives")); err != nil {
+		t.Fatal(err)
+	}
+	if err := CleanupJournalArchives(dir, time.Now()); err == nil {
+		t.Fatal("followed archive directory symlink")
+	}
+	if _, err := os.Stat(path); err != nil {
+		t.Fatal("deleted file outside state directory", err)
 	}
 }

@@ -1,6 +1,6 @@
-# ARA VPN 0.1.5 · Первый час / First hour
+# ARA VPN 0.1.6 · Первый час / First hour
 
-[Русский](#русский) · [English](#english) · [Команды / Commands](#commands)
+[Установка](GETTING_STARTED.md) · [Installation](GETTING_STARTED.en.md) · [Русский](#русский) · [English](#english) · [Команды / Commands](#commands)
 
 ## Русский
 
@@ -10,9 +10,9 @@
 
 ### 0–10 минут · Определите, что уже установлено
 
-- [ ] Сверьте версию через `ara version --json` и список команд через `ara help`. Установщик 0.1.5 рассчитан на Debian amd64, arm64 и armhf. Для просмотра ролей выполните `sh release/install.sh --dry-run`.
+- [ ] Если установлен CLI, проверьте `ara version --json` и `ara help`. Для выхода только с движком выполните `dpkg-query -W ara-engine`. Установщик 0.1.6 рассчитан на Debian amd64, arm64 и armhf. Для просмотра ролей выполните `sh release/install.sh --dry-run`.
 - [ ] Для новой установки начните с [выбора ролей](INSTALL_ROLES.md). На первом сервере обычно нужны панель и вход (`server`), на втором — выход (`exit`). Роль `exit-site` добавляет CLI для отдельной HTTPS-страницы. Для первоначальной настройки панели вместе с CLI нужен режим `--setup-panel`. После установки пакетов настройте канал и запустите службы отдельно.
-- [ ] На работающей системе сохраните конфигурации, согласованную резервную копию SQLite, действующие порты и привязки. Оставьте открытым независимый канал управления. Проверьте обновление на стенде. Не отправляйте в чат ссылки подписок, конфигурации с ключами и журналы целиком.
+- [ ] На работающей системе сохраните конфигурации, согласованную резервную копию SQLite, действующие порты и привязки. Оставьте открытым независимый канал управления. [Обновление](RELEASE_0.1.6.md) перезапускает активные службы при замене их программ. Выберите время, когда клиенты смогут переподключиться. Не отправляйте в чат ссылки подписок, конфигурации с ключами и журналы целиком.
 
 ### 10–25 минут · Проверьте путь до выхода
 
@@ -60,9 +60,9 @@
 
 ### 0–10 minutes · Identify the installation
 
-- [ ] Check `ara version --json` and `ara help`. The 0.1.5 installer targets Debian amd64, arm64 and armhf. Run `sh release/install.sh --dry-run` to preview roles.
+- [ ] If the CLI is installed, run `ara version --json` and `ara help`. On an engine-only exit, run `dpkg-query -W ara-engine`. The 0.1.6 installer targets Debian amd64, arm64 and armhf. Run `sh release/install.sh --dry-run` to preview roles.
 - [ ] For a new installation, [choose roles](INSTALL_ROLES.md). A common pair is `server` for the main Control and Edge machine and `exit` for the second host. Choose `exit-site` for the optional HTTPS site tools. Use `--setup-panel` for first-time panel setup with the CLI. Configure and start the transport services separately after installing packages.
-- [ ] For an existing installation, save a consistent SQLite backup, configurations, listener ports and link assignments. Keep independent administrator access open. Use an isolated test deployment first. Keep subscription URLs, keys and complete logs private.
+- [ ] For an existing installation, save a consistent SQLite backup, configurations, listener ports and link assignments. Keep independent administrator access open. Test the [upgrade](GETTING_STARTED.en.md#upgrade-an-existing-node) in isolation first. Schedule a maintenance window because running services may restart. Keep subscription URLs, keys and complete logs private.
 
 ### 10–25 minutes · Check the exit path
 

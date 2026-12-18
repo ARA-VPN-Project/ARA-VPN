@@ -206,18 +206,7 @@ func updateFromRelease(svc *service.Service, rawURL string, roots []string, sel 
 	if err := svc.AnchorTUF(dir, roots, sel); err != nil {
 		return "", err
 	}
-	// Restart only units that were running before the upgrade.
-	active := map[string]bool{}
-	for _, unit := range []string{"ara-agent.service", "ara-edge.service", "ara-control.service"} {
-		_, err := realRunner("systemctl", "is-active", "--quiet", unit)
-		active[unit] = err == nil
-	}
-	run := func(name string, args ...string) (string, error) {
-		if name == "systemctl" && len(args) == 2 && args[0] == "list-unit-files" && !active[args[1]] {
-			return "", fmt.Errorf("unit was inactive before update")
-		}
-		return realRunner(name, args...)
-	}
-	_, err = updateApplyBundle(svc, paths, run)
+	// The package transaction discovers running units under the writer lock.
+	_, err = updateApplyBundle(svc, paths, nil)
 	return version, err
 }

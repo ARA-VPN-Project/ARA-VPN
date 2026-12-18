@@ -12,6 +12,7 @@ def main():
  assert inventory['ara_license']=='AGPL-3.0-or-later'
  assert (ROOT/'LICENSE').read_text().startswith('                    GNU AFFERO GENERAL PUBLIC LICENSE')
  binary_hashes={b['binary']:b['sha256'] for b in inventory['binaries']}
+ assert len(binary_hashes)==len(inventory['binaries']), 'duplicate release binary label'
  notices={f for m in inventory['modules'] for f in m['notice_files']}
  notices.update(f for m in inventory['toolchains'] for f in m['notice_files'])
  notices.update(f for m in native['sources'] for f in m['notice_files'])
@@ -36,9 +37,11 @@ def main():
       directories.add(normalized)
      if not m.isfile():continue
      path=m.name.removeprefix('./');label=deb.name+':'+path
-     if label in binary_hashes:
+     payload=helper.binary_payload(t,m)
+     if payload is not None:
+      assert label in binary_hashes, 'binary missing from release inventory: '+label
       assert m.mode & 0o777 == 0o755, 'runtime binary must be executable by its service user: '+label
-      assert sha(t.extractfile(m).read())==binary_hashes[label], 'binary changed: '+label
+      assert sha(payload)==binary_hashes[label], 'binary changed: '+label
       verified_binaries.append(label)
      prefix='usr/share/doc/'+package+'/'
      if path.startswith(prefix):

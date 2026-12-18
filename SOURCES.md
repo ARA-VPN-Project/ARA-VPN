@@ -1,4 +1,4 @@
-# Corresponding source for ARA VPN 0.1.5
+# Corresponding source for ARA VPN 0.1.6
 
 ARA VPN is licensed under AGPL-3.0-or-later. The separately supplied sing-box
 engine remains under its upstream license, GPL-3.0-or-later. Third-party
@@ -7,7 +7,7 @@ licenses and notices are preserved, not replaced by ARA's license.
 Every public binary release must provide the following downloadable assets
 alongside the binaries, at no extra charge:
 
-- `ARA-VPN-0.1.5-source.tar.gz`: ARA source, build scripts, installation scripts,
+- `ARA-VPN-0.1.6-source.tar.gz`: ARA source, build scripts, installation scripts,
   license texts, notices, dependency inventory and public instructions.
 - `THIRD-PARTY-SOURCES.tar.gz`: exact Go module source archives, including the
   pinned engine, and the source distribution of Go 1.27.5.
@@ -43,7 +43,7 @@ build instructions and required submodules must be preserved for native parts.
 Reproducibility of an upstream native binary is not claimed solely from a hash.
 
 Public repository: https://github.com/ARA-VPN-Project/ARA-VPN
-Release tag v0.1.5 follows v0.1.4 in the same repository.
+Release tag v0.1.6 follows v0.1.5 in the same repository.
 Source and binary downloads must remain available together. Validate
 unauthenticated downloads after publishing each release.
 

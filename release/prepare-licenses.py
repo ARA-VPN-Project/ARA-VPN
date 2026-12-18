@@ -24,6 +24,15 @@ def members(deb):
         yield name, data[offset+60:offset+60+size]
         offset += 60 + size + size % 2
 
+def binary_payload(archive, member):
+    # Include private helpers as well as programs on PATH. The engine
+    # and stand-alone Control package each ship their own helper.
+    path = member.name.removeprefix('./')
+    if not member.isfile() or not path.startswith(('usr/bin/', 'usr/lib/ara/')):
+        return None
+    payload = archive.extractfile(member).read()
+    return payload if payload.startswith(b'\x7fELF') else None
+
 def escaped(value):
     return ''.join('!'+c.lower() if c.isupper() else c for c in value)
 
@@ -60,10 +69,8 @@ def main():
                 continue
             with tarfile.open(fileobj=io.BytesIO(data)) as archive:
                 for member in archive:
-                    if not member.isfile() or not (member.name.startswith('./usr/bin/') or member.name == './usr/lib/ara/sing-box'):
-                        continue
-                    payload = archive.extractfile(member).read()
-                    if payload[:4] != b'\x7fELF':
+                    payload = binary_payload(archive, member)
+                    if payload is None:
                         continue
                     binary = args.cache/'inspect-binary'
                     binary.write_bytes(payload)

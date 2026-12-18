@@ -34,12 +34,14 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
 	"aravpn/core/policy"
 	"aravpn/internal/service"
 	"aravpn/internal/txlog"
+	"aravpn/internal/updateservice"
 )
 
 type updateJournalEntry struct {
@@ -66,6 +68,9 @@ type updateJournalEntry struct {
 	// — each part binds component → verified artifact sha256. Recovery
 	// promotes exactly these parts, never other bytes.
 	Parts []JournalPart `json:"parts,omitempty"`
+	// A persisted empty plan means no services were active. An absent
+	// plan denotes a legacy transaction whose running units need discovery.
+	Services *updateservice.Plan `json:"services,omitempty"`
 }
 
 // JournalPart binds one component of a bundle transaction to its verified
@@ -82,7 +87,13 @@ func realRunner(name string, args ...string) (string, error) {
 	if name == "dpkg" && len(args) > 0 && args[0] == "--install" {
 		args = append([]string{"--force-confold"}, args...)
 	}
-	out, err := exec.Command(name, args...).CombinedOutput()
+	cmd := exec.Command(name, args...)
+	if name == "dpkg" && len(args) > 0 && (args[0] == "--force-confold" || args[0] == "--configure") {
+		// The updater owns the health gate for the entire transaction.
+		// Package-local postinst helpers handle older clients and direct dpkg.
+		cmd.Env = append(os.Environ(), "ARA_UPDATE_MANAGED_SERVICES=1")
+	}
+	out, err := cmd.CombinedOutput()
 	return string(out), err
 }
 
@@ -258,16 +269,16 @@ func replayJournal(svc *service.Service) (*journalReplay, error) {
 				r.Open = &updateJournalEntry{Step: "corrupt", Detail: fmt.Sprintf("line %d: nested install-start", i+1)}
 				return r, nil
 			}
-			r.Open = &e
-			r.Phase = "install"
-			r.PhaseArtifact = e.Identity
+			// A previous transaction's successful dpkg result cannot prove
+			// that this candidate reached the system before a crash.
+			*r = journalReplay{Open: &e, Phase: "install", PhaseArtifact: e.Identity}
 		case "dpkg-install", "health", "restart":
 			if !binding(&e, r.Open) {
 				continue // foreign component: never advances this transaction
 			}
 			if e.Step == "dpkg-install" {
 				r.InstallStarted = true
-				if r.Phase == "rollback" && e.Identity == r.PhaseArtifact {
+				if e.OK && r.Phase == "rollback" && e.Identity == r.PhaseArtifact {
 					r.RestoreExecuted = true
 				}
 				if e.OK {
@@ -276,7 +287,9 @@ func replayJournal(svc *service.Service) (*journalReplay, error) {
 				}
 			}
 		case "rollback":
-			if !binding(&e, r.Open) {
+			// Only a recorded rollback intent changes phase. Older clients
+			// also wrote failed rollback records when no LKG existed.
+			if !binding(&e, r.Open) || !e.OK {
 				continue
 			}
 			// a rollback intent starts (or continues) the rollback phase:
@@ -346,6 +359,7 @@ func (h jsonErrHolder) UnmarshalJSON(b []byte) error { return json.Unmarshal(b, 
 // transaction identity. configure is scoped to the AFFECTED component;
 // a failed recovery stays open (retryable).
 func updateRecoverWorkflow(svc *service.Service, run updateRunner) (string, error) {
+	real := run == nil
 	if run == nil {
 		run = realRunner
 		if os.Geteuid() != 0 {
@@ -372,6 +386,20 @@ func updateRecoverWorkflow(svc *service.Service, run updateRunner) (string, erro
 		return "", fmt.Errorf("VALIDATION_FAILED: no interrupted install to recover")
 	}
 	open := *rep.Open
+	// Scope both recovery and the recorded active units to the package
+	// set of this transaction before retrying any installation.
+	targets := []string{open.Component}
+	switch {
+	case strings.HasPrefix(open.Component, "bundle:"):
+		targets = strings.Split(strings.TrimPrefix(open.Component, "bundle:"), ",")
+	case open.Component == "":
+		targets = araComponents
+	}
+	if open.Services != nil {
+		if err := open.Services.CheckPackages(targets); err != nil {
+			return "", fmt.Errorf("JOURNAL_CORRUPT: %w", err)
+		}
+	}
 	if err := journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "recover-intent",
 		Detail: open.Identity + " phase=" + rep.Phase, Identity: open.Identity, OK: true, Outcome: "known-ok", Component: open.Component, V: 1}); err != nil {
 		return "", fmt.Errorf("journal write failed — refusing mutation: %w", err)
@@ -415,6 +443,15 @@ func updateRecoverWorkflow(svc *service.Service, run updateRunner) (string, erro
 			}
 		}
 	default:
+		// Even a successful dpkg result needs a verified copy to become
+		// the next LKG. Refuse recovery before changing any services.
+		candPath := filepath.Join(svc.State.Root, "updates", "candidate.deb")
+		if len(open.Parts) == 0 {
+			if id, err := fileSHA256(candPath); err != nil || id != open.Identity {
+				journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "recover-done", Detail: "candidate missing/mismatched", Identity: open.Identity, OK: false, Outcome: "known-fail", Component: open.Component, V: 1})
+				return "", fmt.Errorf("RECOVER_INCOMPLETE: candidate missing or does not match the recorded artifact — inspect %s", candPath)
+			}
+		}
 		// install phase: complete/verify the install when no SUCCESSFUL
 		// dpkg result is recorded (none = unknown intent, failed = retry).
 		// A recorded successful install means the candidate is already on
@@ -432,13 +469,7 @@ func updateRecoverWorkflow(svc *service.Service, run updateRunner) (string, erro
 					candPaths = append(candPaths, cand)
 				}
 			} else {
-				candPath := filepath.Join(svc.State.Root, "updates", "candidate.deb")
-				id, verr := fileSHA256(candPath)
-				if verr == nil && id == open.Identity {
-					candPaths = append(candPaths, candPath)
-				} else if verr != nil {
-					journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "recover-configure", Detail: "no verified candidate — old version remains", Identity: open.Identity, OK: true, Outcome: "known-ok", Component: open.Component, V: 1})
-				}
+				candPaths = append(candPaths, candPath)
 			}
 			if len(candPaths) > 0 {
 				if aerr := journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "dpkg-install-intent", Detail: "retry verified install", Identity: open.Identity, OK: true, Outcome: "known-ok", Component: open.Component, V: 1}); aerr != nil {
@@ -463,20 +494,36 @@ func updateRecoverWorkflow(svc *service.Service, run updateRunner) (string, erro
 	// configure the AFFECTED component(s): bundle carries its whole set;
 	// legacy journals without component tracking fall back to the ARA set
 	// (never foreign pending packages)
-	targets := []string{open.Component}
-	switch {
-	case strings.HasPrefix(open.Component, "bundle:"):
-		targets = strings.Split(strings.TrimPrefix(open.Component, "bundle:"), ",")
-	case open.Component == "":
-		targets = araComponents
+	pending := targets
+	if real || open.Services != nil {
+		pending, err = pendingConfiguration(targets, run, open.Component == "")
+		if err != nil {
+			return "", err
+		}
 	}
-	args := append([]string{"--configure"}, targets...)
-	out, cerr := run("dpkg", args...)
+	var out string
+	var cerr error
+	if len(pending) > 0 {
+		out, cerr = run("dpkg", append([]string{"--configure"}, pending...)...)
+	}
 	if cerr != nil {
 		journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "recover-configure", Detail: out, Identity: open.Identity, OK: false, Outcome: "known-fail", Component: open.Component, V: 1})
 		return "", fmt.Errorf("RECOVER_FAILED: dpkg configure %s: %s", strings.Join(targets, ","), strings.TrimSpace(out))
 	}
-	failed := restartARAServices(svc, j, run)
+	if real && open.Services == nil {
+		// A legacy updater may have failed inside a package script.
+		// Validate the previously active units before discovering the
+		// remaining ones. A failed service won't appear in list-units.
+		if err := updateservice.RecoverPostinst(targets); err != nil {
+			return "", fmt.Errorf("RECOVER_INCOMPLETE: %w", err)
+		}
+		plan, err := updateservice.Discover(targets)
+		if err != nil {
+			return "", err
+		}
+		open.Services = &plan
+	}
+	failed := restartARAServices(j, run, open.Services)
 	ok := len(failed) == 0
 	// PROMOTION: LKG must reflect the bytes actually installed and
 	// health-verified. Install phase: promote the candidate(s) by their
@@ -486,23 +533,16 @@ func updateRecoverWorkflow(svc *service.Service, run updateRunner) (string, erro
 		if len(open.Parts) > 0 {
 			for _, part := range open.Parts {
 				cand := filepath.Join(svc.State.Root, "updates", "candidate-"+part.Component+".deb")
-				id, verr := fileSHA256(cand)
-				if verr != nil || id != part.Identity {
-					journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "recover-done", Detail: "bundle candidate missing/mismatched for " + part.Component + " at promotion", Identity: open.Identity, OK: false, Outcome: "known-fail", Component: open.Component, Parts: open.Parts, V: 1})
-					return "", fmt.Errorf("RECOVER_INCOMPLETE: bundle candidate for %s missing/mismatched at promotion — pending", part.Component)
-				}
-				if perr := promoteLKG(svc, part.Component, cand); perr != nil {
+				if perr := promoteLKG(svc, part.Component, cand, part.Identity); perr != nil {
 					journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "recover-done", Detail: "LKG promotion failed for " + part.Component + ": " + perr.Error(), Identity: open.Identity, OK: false, Outcome: "known-fail", Component: open.Component, Parts: open.Parts, V: 1})
 					return "", fmt.Errorf("RECOVER_INCOMPLETE: LKG promotion %s: %w", part.Component, perr)
 				}
 			}
 		} else {
 			candCopy := filepath.Join(svc.State.Root, "updates", "candidate.deb")
-			if id, verr := fileSHA256(candCopy); verr == nil && id == open.Identity {
-				if perr := promoteLKG(svc, open.Component, candCopy); perr != nil {
-					journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "recover-done", Detail: "LKG promotion failed: " + perr.Error(), Identity: open.Identity, OK: false, Outcome: "known-fail", Component: open.Component, V: 1})
-					return "", fmt.Errorf("RECOVER_INCOMPLETE: LKG promotion failed: %w", perr)
-				}
+			if perr := promoteLKG(svc, open.Component, candCopy, open.Identity); perr != nil {
+				journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "recover-done", Detail: "LKG promotion failed: " + perr.Error(), Identity: open.Identity, OK: false, Outcome: "known-fail", Component: open.Component, V: 1})
+				return "", fmt.Errorf("RECOVER_INCOMPLETE: LKG promotion failed: %w", perr)
 			}
 		}
 	}
@@ -533,6 +573,10 @@ func updateRecoverWorkflow(svc *service.Service, run updateRunner) (string, erro
 // commit. The journal binds the transaction to the whole component set;
 // recovery configures exactly that set.
 func updateApplyBundle(svc *service.Service, artifacts []string, run updateRunner) (string, error) {
+	if len(artifacts) == 1 {
+		return updateApplyWorkflow(svc, artifacts[0], run)
+	}
+	real := run == nil
 	if run == nil {
 		run = realRunner
 		if os.Geteuid() != 0 {
@@ -541,9 +585,6 @@ func updateApplyBundle(svc *service.Service, artifacts []string, run updateRunne
 	}
 	if len(artifacts) == 0 {
 		return "", fmt.Errorf("VALIDATION_FAILED: no artifacts")
-	}
-	if len(artifacts) == 1 {
-		return updateApplyWorkflow(svc, artifacts[0], run)
 	}
 	release, err := policy.LockDir(svc.State.Root)
 	if err != nil {
@@ -603,12 +644,20 @@ func updateApplyBundle(svc *service.Service, artifacts []string, run updateRunne
 		compList = append(compList, p.component)
 	}
 	component := "bundle:" + strings.Join(compList, ",")
+	var plan *updateservice.Plan
+	if real {
+		active, err := updateservice.Discover(compList)
+		if err != nil {
+			return "", err
+		}
+		plan = &active
+	}
 	jparts := make([]JournalPart, 0, len(parts))
 	for _, p := range parts {
 		jparts = append(jparts, JournalPart{Component: p.component, Identity: p.identity})
 	}
 	if err := journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "install-start",
-		Detail: strings.Join(artifacts, ","), Identity: combinedID, OK: true, Outcome: "known-ok", Component: component, Parts: jparts, V: 1}); err != nil {
+		Detail: strings.Join(artifacts, ","), Identity: combinedID, OK: true, Outcome: "known-ok", Component: component, Parts: jparts, Services: plan, V: 1}); err != nil {
 		return "", fmt.Errorf("journal write failed — refusing mutation: %w", err)
 	}
 	installArgs := append([]string{"--install"}, func() []string {
@@ -628,7 +677,7 @@ func updateApplyBundle(svc *service.Service, artifacts []string, run updateRunne
 	if aerr := journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "dpkg-install", Detail: out, Identity: combinedID, OK: true, Outcome: "known-ok", Component: component, V: 1}); aerr != nil {
 		return "", fmt.Errorf("journal write failed after dpkg — run `ara update recover`: %w", aerr)
 	}
-	failed := restartARAServices(svc, j, run)
+	failed := restartARAServices(j, run, plan)
 	if len(failed) > 0 {
 		if aerr := journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "health", Detail: "units not active: " + strings.Join(failed, ","), Identity: combinedID, OK: false, Outcome: "known-fail", Component: component, V: 1}); aerr != nil {
 			return "", fmt.Errorf("journal write failed after health failure: %w", aerr)
@@ -637,7 +686,7 @@ func updateApplyBundle(svc *service.Service, artifacts []string, run updateRunne
 	}
 	// commit: promote EVERY component's verified copy
 	for _, p := range parts {
-		if perr := promoteLKG(svc, p.component, p.candCopy); perr != nil {
+		if perr := promoteLKG(svc, p.component, p.candCopy, p.identity); perr != nil {
 			journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "commit", Detail: "LKG promotion failed for " + p.component + ": " + perr.Error(), Identity: combinedID, OK: false, Outcome: "known-fail", Component: component, V: 1})
 			return "", fmt.Errorf("COMMIT_FAILED: LKG promotion %s: %w", p.component, perr)
 		}
@@ -650,6 +699,7 @@ func updateApplyBundle(svc *service.Service, artifacts []string, run updateRunne
 
 // updateApplyWorkflow installs the staged package and verifies health.
 func updateApplyWorkflow(svc *service.Service, stagedPath string, run updateRunner) (string, error) {
+	real := run == nil
 	if run == nil {
 		run = realRunner
 		// the root gate applies to the REAL runner only: injected runners
@@ -690,6 +740,14 @@ func updateApplyWorkflow(svc *service.Service, stagedPath string, run updateRunn
 		return "", fmt.Errorf("artifact identity: %w", err)
 	}
 	component := componentOfArtifact(abs)
+	var plan *updateservice.Plan
+	if real {
+		active, err := updateservice.Discover([]string{component})
+		if err != nil {
+			return "", err
+		}
+		plan = &active
+	}
 
 	updateDir := filepath.Join(svc.State.Root, "updates")
 	// retain a LOCAL verified copy of the candidate BEFORE any mutation:
@@ -707,7 +765,7 @@ func updateApplyWorkflow(svc *service.Service, stagedPath string, run updateRunn
 	}
 
 	if err := journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "install-start",
-		Detail: abs, Identity: identity, OK: true, Outcome: "known-ok", Component: component, V: 1}); err != nil {
+		Detail: abs, Identity: identity, OK: true, Outcome: "known-ok", Component: component, Services: plan, V: 1}); err != nil {
 		return "", fmt.Errorf("journal write failed — refusing mutation: %w", err)
 	}
 
@@ -729,12 +787,12 @@ func updateApplyWorkflow(svc *service.Service, stagedPath string, run updateRunn
 	}
 
 	// health gate for the NEW version (restart intents journaled inside)
-	failed := restartARAServices(svc, j, run)
+	failed := restartARAServices(j, run, plan)
 	if len(failed) == 0 {
 		// COMMIT: only now the previous package is replaced (C01); the
 		// commit is DURABLE — a journal write failure here is an error,
 		// never success (D01 #2)
-		if err := promoteLKG(svc, component, candCopy); err != nil {
+		if err := promoteLKG(svc, component, candCopy, identity); err != nil {
 			journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "commit", Detail: "LKG promotion failed: " + err.Error(), Identity: identity, OK: false, Outcome: "known-fail", Component: component, V: 1})
 			return "", fmt.Errorf("COMMIT_FAILED: LKG promotion: %w", err)
 		}
@@ -761,10 +819,12 @@ func updateApplyWorkflow(svc *service.Service, stagedPath string, run updateRunn
 		break
 	}
 	if !hasPrev {
-		journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "rollback", Detail: "no previous package retained (first install)", Identity: identity, OK: false, Outcome: "known-fail", Component: component, V: 1})
-		return "", fmt.Errorf("HEALTH_FAILED: units %s (first install: no previous package to roll back to)", strings.Join(failed, ","))
+		return "", fmt.Errorf("HEALTH_FAILED: units %s (no previous package to roll back to); fix and run `ara update recover`", strings.Join(failed, ","))
 	}
-	prevIdentity, _ := fileSHA256(prevPath)
+	prevIdentity, err := fileSHA256(prevPath)
+	if err != nil {
+		return "", fmt.Errorf("HEALTH_FAILED: cannot read previous package: %w", err)
+	}
 	if aerr := journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "rollback", Detail: "restoring retained LKG " + prevIdentity, Identity: prevIdentity, OK: true, Outcome: "known-ok", Component: component, V: 1}); aerr != nil {
 		return "", fmt.Errorf("journal write failed before rollback: %w", aerr)
 	}
@@ -775,7 +835,7 @@ func updateApplyWorkflow(svc *service.Service, stagedPath string, run updateRunn
 	}
 	// C01/D01: the RESTORED version must actually work — its own restart
 	// and health gate decide whether recovery succeeded.
-	rbFailed := restartARAServices(svc, j, run)
+	rbFailed := restartARAServices(j, run, plan)
 	if len(rbFailed) > 0 {
 		if aerr := journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "rollback", Detail: "restored units unhealthy: " + strings.Join(rbFailed, ","), Identity: prevIdentity, OK: false, Outcome: "known-fail", Component: component, V: 1}); aerr != nil {
 			return "", fmt.Errorf("journal write failed after failed rollback: %w", aerr)
@@ -792,10 +852,15 @@ func updateApplyWorkflow(svc *service.Service, stagedPath string, run updateRunn
 
 // promoteLKG atomically promotes the verified candidate copy to the
 // component's LKG slot (errors are never ignored — D01).
-func promoteLKG(svc *service.Service, component, candCopy string) error {
+func promoteLKG(svc *service.Service, component, candCopy, expected string) error {
 	data, err := os.ReadFile(candCopy)
 	if err != nil {
 		return err
+	}
+	// Verify the exact bytes being persisted, even if the candidate
+	// changed while dpkg or the readiness checks were running.
+	if fmt.Sprintf("%x", sha256.Sum256(data)) != expected {
+		return fmt.Errorf("candidate does not match the recorded artifact")
 	}
 	return atomicWriteFile(lkgPath(svc, component), data, 0o600)
 }
@@ -859,10 +924,49 @@ func atomicWriteFile(path string, data []byte, mode os.FileMode) error {
 	return d.Close()
 }
 
-// restartARAServices restarts the installed ARA units that exist and
-// returns the names whose health gate (`systemctl is-active`) failed.
-// Each restart carries its own durable intent + outcome (D01).
-func restartARAServices(svc *service.Service, j *txlog.Log, run updateRunner) []string {
+// dpkg --configure returns an error for an already fully configured package.
+// In particular, a crash between dpkg and service readiness leaves no
+// packages to configure and must only retry the health gate.
+func pendingConfiguration(targets []string, run updateRunner, legacy bool) ([]string, error) {
+	var pending []string
+	for _, name := range targets {
+		if !slices.Contains(araComponents, name) {
+			return nil, fmt.Errorf("RECOVER_INCOMPLETE: unexpected package")
+		}
+		status, err := run("dpkg-query", "-W", "-f=${db:Status-Status}", name)
+		if err != nil {
+			if legacy {
+				continue
+			}
+			return nil, fmt.Errorf("RECOVER_INCOMPLETE: cannot inspect %s", name)
+		}
+		switch strings.TrimSpace(status) {
+		case "installed", "triggers-pending", "triggers-awaited":
+		case "unpacked", "half-configured":
+			pending = append(pending, name)
+		default:
+			return nil, fmt.Errorf("RECOVER_INCOMPLETE: unexpected package state for %s", name)
+		}
+	}
+	return pending, nil
+}
+
+func restartARAServices(j *txlog.Log, run updateRunner, plan *updateservice.Plan) []string {
+	if plan != nil {
+		err := plan.Apply(func(unit, phase string) error {
+			outcome := "known-ok"
+			if phase == "failed" {
+				outcome = "known-fail"
+			}
+			return journalAppend(j, updateJournalEntry{At: time.Now().UTC(), Step: "restart", Detail: phase + " " + unit, OK: phase != "failed", Outcome: outcome, V: 1})
+		})
+		if err != nil {
+			return []string{err.Error()}
+		}
+		return nil
+	}
+	// The injected runner used by the legacy workflow tests models only
+	// systemctl and has no process tree or package ownership database.
 	var failed []string
 	for _, unit := range []string{"ara-agent", "ara-edge", "ara-control"} {
 		if _, err := run("systemctl", "list-unit-files", unit+".service"); err != nil {

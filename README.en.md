@@ -1,50 +1,80 @@
-<p align="center"><img src="docs/assets/hero.svg" width="1120" alt="ARA VPN, a self-hosted network with an entry point and multiple exits"></p>
+<p align="center"><img src="docs/assets/hero.en.svg" width="1120" alt="ARA VPN connects a home server or VPS to local and remote exits"></p>
 
 <h1 align="center">ARA VPN</h1>
-<p align="center"><strong>Run your own VPN to reach blocked sites</strong><br>Choose a route for each service and decide what happens when the connection drops.</p>
+<p align="center"><strong>Run your own VPN to reach blocked services</strong><br>One subscription for your phone and router. A separate route for each service.</p>
 
 <p align="center">
-<a href="docs/RELEASE_NOTES_0.1.5.md"><img alt="ARA VPN source 0.1.5" src="https://img.shields.io/badge/source-v0.1.5-2563eb?style=flat-square"></a>
+<a href="docs/RELEASE_NOTES_0.1.6.md"><img alt="ARA VPN release 0.1.6" src="https://img.shields.io/badge/release-v0.1.6-2563eb?style=flat-square"></a>
 <a href="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml"><img alt="CI" src="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml/badge.svg"></a>
 <a href="LICENSE"><img alt="AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-16866d?style=flat-square"></a>
-<a href="docs/GETTING_STARTED.md"><img alt="Debian native" src="https://img.shields.io/badge/platform-Debian-a81d33?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.5.md"><img alt="amd64: Intel and AMD 64-bit" src="https://img.shields.io/badge/amd64-Intel_%2F_AMD_64--bit-2563eb?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.5.md"><img alt="Debian armhf (ARMv7)" src="https://img.shields.io/badge/ARMv7-armhf-136e68?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.5.md"><img alt="Debian arm64" src="https://img.shields.io/badge/ARM64-arm64-136e68?style=flat-square"></a>
+<a href="docs/GETTING_STARTED.en.md"><img alt="Debian native" src="https://img.shields.io/badge/platform-Debian-a81d33?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.6.en.md"><img alt="amd64: Intel and AMD 64-bit" src="https://img.shields.io/badge/amd64-Intel_%2F_AMD_64--bit-2563eb?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.6.en.md"><img alt="Debian armhf (ARMv7)" src="https://img.shields.io/badge/ARMv7-armhf-136e68?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.6.en.md"><img alt="Debian arm64" src="https://img.shields.io/badge/ARM64-arm64-136e68?style=flat-square"></a>
 </p>
 
-[Русский](README.md) · [Install](#install) · [Release notes](docs/RELEASE_0.1.5.md) · [Screenshots](docs/SCREENSHOTS.md)
+<p align="center"><a href="#install">Install</a> · <a href="docs/USE_CASES.en.md">Use cases</a> · <a href="#mobile-data-and-the-50-gb-proposal">Mobile data</a> · <a href="#inside-the-dashboard">Screenshots</a> · <a href="docs/RELEASE_0.1.6.en.md">Upgrade</a> · <a href="README.md">Русский</a></p>
 
-ARA VPN helps you reach blocked services through servers you control. Choose an exit for each service, issue subscriptions and monitor both legs of the route. If a provider stops passing UDP between two servers, new connections can use a standby TCP channel to the same exit. Users keep their subscription links.
+Start a video on your commute and finish it on your TV at home. Both devices can reach the video service through a server in the Netherlands while local sites see your home IP. When the service moves to a new domain, update the rule once on the server. Everyone keeps the same subscription link.
 
-![Client listeners and an automatic backup connection](docs/screenshots/network-013.png)
+**ARA VPN** brings entry points, exits and subscriptions into one dashboard. You run the servers and decide where each route begins, which services use a remote exit and what happens when a link fails.
 
-## Two paths to the same exit
+## How traffic reaches a site
 
-Start with two servers. Your phone connects to the entry point. The entry server sends selected sites through the exit you choose. Give the servers two ways to reach each other, for example Hysteria2 over UDP and Trojan over TCP. If UDP becomes unavailable, new connections can use the TCP path. Try AnyTLS as a third option and measure each path in both directions before choosing an order.
+```mermaid
+flowchart LR
+  P["Phone · LTE / Wi-Fi"] --> E["Entry in Russia<br/>Home server or VPS"]
+  R["Home router"] --> E
+  E -->|"Local sites"| L["Local exit"]
+  E -->|"Selected services"| N["Exit in the Netherlands"]
+  N --> S["Video, music and work apps"]
+```
 
-All three paths can fail together if the exit itself goes offline. Add an independent exit for that case, or block the affected traffic if it must stay in the chosen country. Client-side DIRECT rules apply on the device.
+| Setup | What you need | What to check |
+| --- | --- | --- |
+| Single server | A Debian VPS with a reachable port | A good first setup. Sites see this server’s address |
+| Home entry | A home server and a VPS abroad | A **public IP** and port forwarding. Forwarding alone won't work behind carrier-grade NAT. Home upload speed affects playback on the road |
+| Entry on a domestic VPS | A domestic and a foreign server | Compare latency between the servers and check both providers’ bandwidth allowances. No changes to your home router |
+| Family or small team | A dashboard and individual accounts | Track usage per user and revoke a lost device separately |
 
-## What to build
+## Mobile data and the 50 GB proposal
 
-- **One VPS** gives your first device a direct VPN connection.
-- **Two VPSs** let you keep an entry point nearby and choose a different exit for specific services.
-- **A home entry and a rented exit** require a reachable public IP at home and a router that can forward the required TCP and UDP ports. Port forwarding alone cannot get through carrier-grade NAT.
-- **A family or team network** can give each device its own access. Revoke a lost phone while keeping a laptop online.
+With an entry in Russia, your phone connects to a Russian address. The entry server makes a separate connection abroad for selected destinations. A direct profile connects your phone to the foreign server instead.
 
-Put two profiles in one subscription, one for service rules and one for a fixed exit. Set a separate speed and data allowance for each. The user's overall limit applies across profiles. Available choices include VLESS over TCP or WebSocket with TLS, VLESS REALITY, Trojan, Hysteria2 and AnyTLS. Check support in your client first.
+A carrier that classifies traffic solely by the first server’s IP address may count the first leg as domestic. **The transfer still uses mobile data.** Your carrier defines the billing rules. Your home ISP and VPS provider may also have separate caps.
 
-![Choosing protocols for a subscription](docs/screenshots/protocols-013.png)
+As of 18 December 2026, [the proposed 50 GB monthly threshold](https://www.kommersant.ru/doc/9183890) was still under discussion in Russia. [The ministry’s response to RBC](https://www.rbc.ru/technology_and_media/14/12/2026/6b1fb2eb514011a35229b852) did not confirm a mandatory start on 1 January 2027. [Compare routes and check your plan](docs/USE_CASES.en.md#mobile-data).
+
+## One link, several profiles
+
+Offer **Server rules** for everyday use and **Via the Netherlands** for all traffic that enters the tunnel. Set a lower speed or data cap on the second profile. The user’s overall allowance applies to both.
+
+Choose the protocols enabled on your entry that the client app supports. Options include VLESS over TCP or WebSocket with TLS, VLESS REALITY, Trojan, Hysteria2 and AnyTLS.
+
+![Protocols and profiles in one subscription](docs/screenshots/protocols-013.png)
+
+## When a link fails
+
+Configure more than one transport between the same two servers. Try AnyTLS over TCP and Hysteria2 over UDP, with Trojan over TCP as a third option. Measure throughput in both directions and latency under load before deciding which to try first.
+
+If UDP stops working, new connections can use the backup TCP link. The subscription URL stays the same. If the entire exit server goes offline, you need a second exit to keep routing. For services that must stay in one country, you can stop connections when the assigned exit fails. Configure device-level DIRECT rules in your client.
+
+![Entry protocols and backup links](docs/screenshots/network-013.png)
 
 ## Install
 
-For a fresh Debian 13 (amd64, arm64, armhf) server with systemd, curl, OpenSSL and iproute2, run the following command as an administrator.
+Start with a clean **Debian 13** host running systemd. You'll need administrator access, curl, OpenSSL and iproute2. The installer selects amd64, arm64 or armhf (ARMv7) packages. Run `dpkg --print-architecture` to check your host.
 
 ```sh
 curl -q -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/ARA-VPN-Project/ARA-VPN/main/install.sh | sudo sh
 ```
 
-For a preview without installation, save the launcher and explicitly pass `--check`. Omitting `sudo` alone does not select preview mode.
+1. Choose a domain or IP address, port and certificate type. Save the full dashboard URL, username and password. Public subscription links need a reachable address and a certificate your phone trusts.
+2. For a two-server setup, configure the exit and link it to your entry. Check ports and protocols under **Network**.
+3. Create a user and subscription under **Access**. Import the link into the client app.
+4. Open two sites that use different routes. Verify the exit address, download a file and test a new connection with the primary link unavailable.
+
+<details><summary>Preview the installation without changing your system</summary>
 
 ```sh
 curl -q -fsSL --proto '=https' --proto-redir '=https' \
@@ -53,24 +83,38 @@ curl -q -fsSL --proto '=https' --proto-redir '=https' \
 sh ara-install.sh server --check
 ```
 
-The wizard asks for a domain or IP, port and certificate. Save the private login URL and credentials. Clients must be able to reach the subscription URL and trust its certificate. Set up your exit before linking it to the entry server. [Role guide](docs/INSTALL_ROLES.md) · [First hour](docs/QUICK_START_013.md)
+Inspect the downloaded script first. Keep `--check` to preview the plan.
+</details>
 
-Test one device first. Confirm the exit IP, load two sites that should take different routes, then check what happens to a new connection during a failure. The charts below use demo data.
+[Getting started](docs/GETTING_STARTED.en.md) · [Deployment examples](docs/USE_CASES.en.md) · [Command reference (Russian)](docs/INGRESS_CLI.md) · [Automation (Russian)](docs/AGENT_QUICKSTART.md)
 
-![Monitoring a link](docs/screenshots/overview-013.png)
+## Upgrade an existing server
 
-## Upgrading an existing node
+In **0.1.6**, Edge restores subscription and device usage in one pass over the current month’s journal. When Debian replaces a binary, ARA restarts the affected running services and checks their listening ports. Stopped services stay stopped.
 
-Back up your database, keys and configuration. Verify the [signed release files](docs/PUBLICATION.md), update the installed components together on each host and check an existing subscription before moving on. The command above is for fresh installations. [Upgrade guide](docs/RELEASE_0.1.5.md) · [Ingress CLI](docs/INGRESS_CLI.md)
+Back up the database, keys and configuration. Allow for a brief interruption. Upgrade one server at a time, starting with the exit. Test an existing subscription before moving on.
 
-**Missed a release?** With 0.1.5, publishers can enable an [update channel](docs/UPDATE_CHANNEL.md) that signs a fresh timestamp every six hours. You can still select a supported release a month later. Its Debian packages stay identical. You decide when to install them and restart services.
+[Upgrade and recovery](docs/RELEASE_0.1.6.en.md) · [Signed update channel](docs/UPDATE_CHANNEL.md#english) · [Release verification](docs/PUBLICATION.md)
 
-The installer uses the published version pinned in `install.sh`. It selects the packages for Debian amd64, arm64 or armhf (ARMv7). Check your architecture with `dpkg --print-architecture`.
+## Inside the dashboard
+
+Compare traffic peaks with latency and check which link carried traffic at the time. The screenshots use a sample network and show the Russian interface.
+
+![Traffic and latency by node](docs/screenshots/overview-013.png)
+
+<table>
+<tr><td width="50%"><strong>Service presets</strong><br>Review the domains in each group and select an exit.</td><td width="50%"><strong>Subscription profiles</strong><br>Offer a fixed exit alongside the default routing rules.</td></tr>
+<tr><td><img src="docs/screenshots/presets-desktop.png" alt="Service groups in ARA VPN"></td><td><img src="docs/screenshots/subscription-desktop.png" alt="Fixed and rule-based profiles"></td></tr>
+<tr><td><strong>Routing rules</strong><br>Match a domain, network or port and choose an action.</td><td><strong>Public page</strong><br>Set the page visitors see and keep the sign-in URL private.</td></tr>
+<tr><td><img src="docs/screenshots/rule-editor-desktop.png" alt="Rule editor"></td><td><img src="docs/screenshots/start-page-settings-desktop.png" alt="Public page settings"></td></tr>
+</table>
+
+[Full gallery, including mobile views](docs/SCREENSHOTS.md)
 
 ## License and feedback
 
-ARA VPN is licensed under [AGPL-3.0-or-later](LICENSE). Dependencies retain their own licenses. [Notices](NOTICE) · [Source archives](SOURCES.md)
+ARA VPN is licensed under [AGPL-3.0-or-later](LICENSE). sing-box and other components have their own terms. [Notices](NOTICE) · [Dependency sources](SOURCES.md)
 
-[Report an issue](https://github.com/ARA-VPN-Project/ARA-VPN/issues) with your client and server versions and the step that failed. Remove credentials, subscription links, QR codes and private addresses first.
+When [reporting an issue](https://github.com/ARA-VPN-Project/ARA-VPN/issues), include your ARA and client versions, network type and the step that failed. Remove dashboard URLs, keys, QR codes and subscription links.
 
-Maintained by [Viacheslav Fomenko](https://github.com/viacheslav-fomenko) · [More projects](https://github.com/viacheslav-fomenko#choose-a-project).
+By [Viacheslav Fomenko](https://github.com/viacheslav-fomenko) · [Other projects](https://github.com/viacheslav-fomenko#choose-a-project).

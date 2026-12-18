@@ -1,10 +1,12 @@
 package limits
 
 import (
+	"bufio"
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -30,38 +32,84 @@ func MaintainMonthlyJournal(stateDir string, now time.Time) (JournalMaintenance,
 	return maintainMonthlyJournal(stateDir, now, 32<<20)
 }
 
+// CleanupJournalArchives removes abandoned maintenance files and expires old
+// archives under the same lock as retention. It does not open the active
+// journal. Edge uses it after replay has established there is nothing to rotate.
+func CleanupJournalArchives(stateDir string, now time.Time) error {
+	return withJournalMaintenanceLock(stateDir, func(_, archives string) error {
+		return expireJournalArchives(archives, now)
+	})
+}
+
 func maintainMonthlyJournal(stateDir string, now time.Time, minBytes int64) (result JournalMaintenance, err error) {
+	err = withJournalMaintenanceLock(stateDir, func(path, archives string) error {
+		var maintenanceErr error
+		result, maintenanceErr = maintainMonthlyJournalLocked(stateDir, path, archives, now, minBytes)
+		return maintenanceErr
+	})
+	return result, err
+}
+
+func withJournalMaintenanceLock(stateDir string, run func(path, archives string) error) error {
 	path := filepath.Join(stateDir, "usage.journal.jsonl")
 	archives := filepath.Join(stateDir, "journal-archives")
 	lock, err := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {
-		return result, err
+		return err
 	}
 	defer lock.Close()
 	if err = flockExclusive(lock); err != nil {
-		return result, err
+		return err
 	}
 	defer funlock(lock)
 	if info, err := os.Lstat(archives); err == nil && !info.IsDir() {
-		return result, fmt.Errorf("archive path must be a directory")
+		return fmt.Errorf("archive path must be a directory")
 	} else if err != nil && !os.IsNotExist(err) {
-		return result, err
+		return err
 	}
 	// Only this maintenance operation uses these names, and the lock proves
 	// none is live. Remove leftovers from an interrupted previous attempt.
 	for _, location := range []struct{ dir, prefix string }{{stateDir, ".journal-retain-"}, {archives, ".journal-archive-"}} {
 		entries, readErr := os.ReadDir(location.dir)
 		if readErr != nil && !os.IsNotExist(readErr) {
-			return result, readErr
+			return readErr
 		}
 		for _, entry := range entries {
 			if entry.Type().IsRegular() && strings.HasPrefix(entry.Name(), location.prefix) {
 				if err := os.Remove(filepath.Join(location.dir, entry.Name())); err != nil {
-					return result, err
+					return err
 				}
 			}
 		}
 	}
+	return run(path, archives)
+}
+
+func retentionRecord(line []byte, number int) (Rec, error) {
+	var record Rec
+	if err := json.Unmarshal(line, &record); err != nil {
+		return Rec{}, fmt.Errorf("journal line %d unreadable", number)
+	}
+	return record, validateMonthlyRecord(record, number)
+}
+
+func validateMonthlyRecord(record Rec, number int) error {
+	if record.V != JournalVersion || record.At.IsZero() {
+		return fmt.Errorf("journal line %d has unsupported version or timestamp", number)
+	}
+	switch record.Kind {
+	case RecReserve, RecCheckpoint:
+		if record.Bytes < 0 {
+			return fmt.Errorf("journal line %d has negative reservation/checkpoint", number)
+		}
+	case RecAdjust:
+	default:
+		return fmt.Errorf("journal line %d has unsupported kind", number)
+	}
+	return nil
+}
+
+func maintainMonthlyJournalLocked(stateDir, path, archives string, now time.Time, minBytes int64) (result JournalMaintenance, err error) {
 	info, err := os.Lstat(path)
 	if os.IsNotExist(err) {
 		return result, nil
@@ -80,44 +128,63 @@ func maintainMonthlyJournal(stateDir string, now time.Time, minBytes int64) (res
 	if err != nil {
 		return result, err
 	}
+	// Most runs find only the current month. Validate every line on that
+	// path, but never allocate a temporary copy. Records can be out of
+	// order, so only a stale record permits an early exit. In that case
+	// the same lock protects a fresh pass from the beginning of the file.
+	needsArchive := errors.New("journal contains previous periods")
+	err = scanJournalFile(path, func(line []byte, number int) error {
+		record, err := retentionRecord(line, number)
+		if err != nil {
+			return err
+		}
+		if record.At.Before(cutoff) {
+			return needsArchive
+		}
+		result.RetainedRecords++
+		return nil
+	})
+	if err == nil {
+		return result, expireJournalArchives(archives, now)
+	}
+	if err != needsArchive {
+		return JournalMaintenance{}, err
+	}
+	result.RetainedRecords = 0
 	remaining, err := os.CreateTemp(stateDir, ".journal-retain-*")
 	if err != nil {
 		return result, err
 	}
 	defer os.Remove(remaining.Name())
 	defer remaining.Close()
+	writer := bufio.NewWriterSize(remaining, 64*1024)
+	writeRecord := func(line []byte) error {
+		if _, err := writer.Write(line); err != nil {
+			return err
+		}
+		return writer.WriteByte('\n')
+	}
 	var highSeq uint64
 	var highRecord []byte
 	var highRetained bool
 	err = scanJournalFile(path, func(line []byte, number int) error {
-		var record Rec
-		if err := json.Unmarshal(line, &record); err != nil {
-			return fmt.Errorf("journal line %d unreadable", number)
-		}
-		if record.V != JournalVersion || record.At.IsZero() {
-			return fmt.Errorf("journal line %d has unsupported version or timestamp", number)
-		}
-		switch record.Kind {
-		case RecReserve, RecCheckpoint:
-			if record.Bytes < 0 {
-				return fmt.Errorf("journal line %d has negative reservation/checkpoint", number)
-			}
-		case RecAdjust:
-		default:
-			return fmt.Errorf("journal line %d has unsupported kind", number)
+		record, err := retentionRecord(line, number)
+		if err != nil {
+			return err
 		}
 		keep := !record.At.Before(cutoff)
-		if highRecord == nil || record.Seq >= highSeq {
+		if record.Seq >= highSeq {
 			highSeq, highRetained = record.Seq, keep
-			highRecord = append(highRecord[:0], line...)
+			if !keep {
+				highRecord = append(highRecord[:0], line...)
+			}
 		}
 		if !keep {
 			result.ArchivedRecords++
 			return nil
 		}
 		result.RetainedRecords++
-		_, err := remaining.Write(append(line, '\n'))
-		return err
+		return writeRecord(line)
 	})
 	if err != nil {
 		return JournalMaintenance{}, err
@@ -126,9 +193,12 @@ func maintainMonthlyJournal(stateDir string, now time.Time, minBytes int64) (res
 		return result, expireJournalArchives(archives, now)
 	}
 	if !highRetained {
-		if _, err := remaining.Write(append(highRecord, '\n')); err != nil {
+		if err := writeRecord(highRecord); err != nil {
 			return JournalMaintenance{}, err
 		}
+	}
+	if err := writer.Flush(); err != nil {
+		return JournalMaintenance{}, err
 	}
 	if err := remaining.Chmod(info.Mode().Perm()); err != nil {
 		return JournalMaintenance{}, err

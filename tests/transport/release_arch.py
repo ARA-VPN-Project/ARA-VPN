@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise verified release packages on an isolated Debian amd64 test host."""
+"""Exercise verified release packages on an isolated Debian amd64 or arm64 test host."""
 import hashlib
 import json
 import os
@@ -24,6 +24,23 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def verified_payload(arch, version, inventory):
+    helper = "usr/lib/ara/ara-service-update"
+    control_helper = "usr/lib/ara/control/ara-service-update"
+    programs = {
+        "ara": ("usr/bin/ara", "usr/bin/ara-agent"),
+        "ara-control": ("usr/bin/ara-control", control_helper),
+        "ara-edge": ("usr/bin/ara-edge", "usr/bin/ara-testpoint"),
+        "ara-engine": ("usr/lib/ara/sing-box", helper),
+    }
+    suffix = f"_{version}_{arch}.deb:"
+    labels = {package + suffix + path: path for package, paths in programs.items() for path in paths}
+    require(set(labels) == {key for key in inventory if suffix in key}, f"{arch} binary inventory")
+    payload = {path: inventory[key] for key, path in labels.items()}
+    require(payload[helper] == payload[control_helper], f"{arch} helper copies differ")
+    return payload
+
+
 def test(arch, emulator, version, dist, inventory, root):
     root.mkdir()
     packages = ("ara", "ara-control", "ara-edge", "ara-engine")
@@ -38,11 +55,17 @@ def test(arch, emulator, version, dist, inventory, root):
         path = shutil.which(emulator)
         require(path is not None, f"Missing {emulator}")
         prefix = [path, "-cpu", "cortex-a7" if arch == "armhf" else "max"]
-    payload = {k.split(":", 1)[1]: h for k, h in inventory.items() if f"_{version}_{arch}.deb:" in k}
-    require(len(payload) == 6, "Expected six binaries")
+    payload = verified_payload(arch, version, inventory)
     for rel, expected in payload.items():
         binary = root / rel
         require(binary.resolve().is_relative_to(root) and digest(binary) == expected, rel)
+        if binary.name == "ara-service-update":
+            # Run both copies without dpkg privileges. Neither may act as
+            # a general command or start a service outside postinst.
+            p = sp.run([*prefix, binary], timeout=45, capture_output=True,
+                       env=dict(os.environ, GOMAXPROCS="2"))
+            require(p.returncode == 1 and b"requires package postinst" in p.stderr, rel)
+            continue
         wrapper = root / binary.name
         wrapper.write_text("#!/bin/sh\nexport GOMAXPROCS=2\nexec " +
                            shlex.join(prefix + [str(binary)]) + ' "$@"\n')
@@ -64,19 +87,23 @@ def test(arch, emulator, version, dist, inventory, root):
     print(arch, p.stdout, flush=True)
     require(p.returncode == 0 and p.stdout.count("PASS sing-") == 14 and
             "PASS Edge counted" in p.stdout, f"{arch} data path")
-    print(f"{arch} {version} PASS (4 packages, 6 programs, 7 roles, 14 transfers)", flush=True)
+    print(f"{arch} {version} PASS (4 packages, {len(payload)} binaries, 7 roles, 14 transfers)", flush=True)
 
 
 if __name__ == "__main__":
     require(len(sys.argv) == 2, "Usage: python3 tests/transport/release_arch.py DIST")
     require(os.geteuid() != 0, "Use a non-root test account")
-    require(run("dpkg", "--print-architecture").strip() == "amd64", "Use a Debian amd64 host")
+    host = run("dpkg", "--print-architecture").strip()
+    require(host in ("amd64", "arm64"), "Use a Debian amd64 or arm64 host")
     project = Path(__file__).resolve().parents[2]
     version = (project / "VERSION").read_text().strip()
     dist = Path(sys.argv[1]).resolve(strict=True)
     manifest = json.loads((project / "licenses/INVENTORY.json").read_text())
     inventory = {item["binary"]: item["sha256"] for item in manifest["binaries"]}
+    require(len(inventory) == len(manifest["binaries"]), "Duplicate binary label")
     os.umask(0o077)
-    for arch, emulator in (("amd64", None), ("armhf", "qemu-arm"), ("arm64", "qemu-aarch64")):
+    emulators = {"amd64": "qemu-x86_64", "armhf": "qemu-arm", "arm64": "qemu-aarch64"}
+    for arch in [host] + [arch for arch in emulators if arch != host]:
+        emulator = None if arch == host else emulators[arch]
         with tempfile.TemporaryDirectory() as work:
             test(arch, emulator, version, dist, inventory, Path(work) / arch)

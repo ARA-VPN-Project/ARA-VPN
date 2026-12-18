@@ -155,6 +155,27 @@ func TestUpdateApplyFirstInstallNoRollbackTarget(t *testing.T) {
 	if _, statErr := os.Stat(filepath.Join(svc.State.Root, "updates", "previous.deb")); statErr == nil {
 		t.Fatal("broken first install must not be promoted to LKG")
 	}
+	if data, err := os.ReadFile(updateJournalPath(svc)); err != nil || strings.Contains(string(data), `"step":"rollback"`) {
+		t.Fatal("first install recorded a rollback without a retained package", err)
+	}
+	if rep, err := replayJournal(svc); err != nil || rep.Open == nil || rep.Phase != "install" {
+		t.Fatalf("first install must remain recoverable: %+v %v", rep, err)
+	}
+	_, err = updateRecoverWorkflow(svc, func(name string, args ...string) (string, error) {
+		if name == "dpkg" && args[0] == "--install" {
+			t.Fatal("healthy retry reinstalled an already installed package")
+		}
+		if name == "systemctl" && args[0] == "is-active" {
+			return "active", nil
+		}
+		return "", nil
+	})
+	if err != nil {
+		t.Fatal("first install could not be recovered", err)
+	}
+	if got, err := os.ReadFile(lkgPath(svc, "")); err != nil || string(got) != "deb-payload-1" {
+		t.Fatalf("wrong first retained package: %q, err=%v", got, err)
+	}
 }
 
 func TestUpdateApplyInterruptedInstallRequiresRecover(t *testing.T) {
@@ -162,10 +183,22 @@ func TestUpdateApplyInterruptedInstallRequiresRecover(t *testing.T) {
 	staged := filepath.Join(t.TempDir(), "ara-client_2.deb")
 	os.WriteFile(staged, []byte("deb-payload-2"), 0o600)
 	// simulate a crash mid-install: an install-start with no terminal entry
-	os.MkdirAll(filepath.Join(svc.State.Root, "updates"), 0o700)
-	jstart := `{"at":"2026-11-02T00:00:00Z","step":"install-start","ok":true,"outcome":"known-ok"}`
-	os.WriteFile(updateJournalPath(svc), []byte(jstart+"\n"), 0o600)
-	_, err := updateApplyWorkflow(svc, staged, func(name string, args ...string) (string, error) { return "", nil })
+	j, err := openUpdateJournal(svc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	candidate := filepath.Join(svc.State.Root, "updates", "candidate.deb")
+	if err := os.WriteFile(candidate, []byte("deb-payload-2"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	id, err := fileSHA256(staged)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := journalAppend(j, updateJournalEntry{Step: "install-start", Identity: id, OK: true, Outcome: "known-ok"}); err != nil {
+		t.Fatal(err)
+	}
+	_, err = updateApplyWorkflow(svc, staged, func(name string, args ...string) (string, error) { return "", nil })
 	if err == nil || !strings.Contains(err.Error(), "INSTALL_INTERRUPTED") {
 		t.Fatalf("unfinished install must block a new mutation: %v", err)
 	}

@@ -461,6 +461,9 @@ type exitProbeMeasurement struct {
 }
 
 type edgeDatapath struct {
+	journal     *limits.FileJournal // one sequence allocator across configuration reloads
+	priorPeriod bool                // cold replay encountered data eligible for archival
+
 	hubTrojan         atomic.Bool
 	hubMethods        gatewayMethods // protected by mu
 	udpCounts         map[string]int
@@ -608,10 +611,7 @@ func (dp *edgeDatapath) buildContexts(now time.Time) error {
 	if err := cfg.normalizeSubscriptionContexts(); err != nil {
 		return err
 	}
-	jr, err := limits.OpenFileJournal(cfg.StateDir)
-	if err != nil {
-		return err
-	}
+	budgets := make(map[string]limits.MonthlyBudget)
 	legacyAccount := cfg.DeviceUUID
 	if legacyAccount == "" && len(cfg.Devices) > 0 {
 		legacyAccount = cfg.Devices[0].DeviceID
@@ -653,11 +653,11 @@ func (dp *edgeDatapath) buildContexts(now time.Time) error {
 			if cfg.LocalPanel != nil {
 				limit = localLedgerLimit(ctx.LocalQuota)
 			}
-			q, qerr := limits.NewQuotaLedger(account, limit, limits.DefaultPeriod(), jr, now)
-			if qerr != nil {
-				return qerr
+			budget := limits.MonthlyBudget{AccountID: account, Limit: limit}
+			for _, d := range ctx.Devices {
+				budget.Devices = append(budget.Devices, d.DeviceID)
 			}
-			dp.ledgers[subID] = q
+			budgets[subID] = budget
 		}
 		if _, exists := dp.accountLimiters[account]; !exists {
 			rate := ctx.AccountRate
@@ -684,6 +684,17 @@ func (dp *edgeDatapath) buildContexts(now time.Time) error {
 			if primary.Rate != nil && primary.DeviceID != "" {
 				dp.limiters[primary.DeviceID] = lim
 			}
+		}
+	}
+	if dp.journal == nil || len(budgets) > 0 {
+		journal, ledgers, older, err := limits.RestoreMonthlyLedgers(cfg.StateDir, dp.journal, budgets, now)
+		if err != nil {
+			return err
+		}
+		dp.journal = journal
+		dp.priorPeriod = older
+		for id, ledger := range ledgers {
+			dp.ledgers[id] = ledger
 		}
 	}
 	if err := dp.buildProfileLimiters(now); err != nil {
@@ -2158,7 +2169,7 @@ func (dp *edgeDatapath) reloadConfig(fresh *edgeConfig) error {
 	// BEFORE the swap; existing ledgers of unchanged subscriptions keep
 	// their durable spend state (a reload never resets accounting).
 	now := time.Now()
-	tmp := &edgeDatapath{cfg: fresh, ledgers: map[string]quotaLedger{}, remoteRates: map[string]*remoteQuotaLedger{},
+	tmp := &edgeDatapath{cfg: fresh, journal: dp.journal, ledgers: map[string]quotaLedger{}, remoteRates: map[string]*remoteQuotaLedger{},
 		accountRegimes: map[string]*limits.AccountRegime{}, accountLimiters: map[string]*limits.AggregateLimiter{},
 		remoteApplied: map[string][2]*int64{}, limiters: map[string]*limits.AggregateLimiter{},
 		byDeviceID: byDeviceID, devices: devices, socksUsers: socksUsers}
@@ -2586,12 +2597,14 @@ func main() {
 		}
 		return
 	}
-	maintainAccountingJournal(cfg.StateDir, time.Now())
+	started := time.Now()
 	dp, err := newDatapath(cfg)
 	if err != nil {
 		log.Fatalf("datapath: %v", err)
 	}
 
+	dp.finishJournalStartup(time.Now())
+	log.Printf("EDGE_DATAPATH_INITIALIZED: %s", time.Since(started).Round(time.Millisecond))
 	dp.localPanelVerified.Store(time.Now().UnixNano())
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()

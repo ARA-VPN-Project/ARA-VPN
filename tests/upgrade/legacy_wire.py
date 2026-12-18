@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real 0.1.2 -> 0.1.5 upgrade on 127.0.0.1, with disposable state only.
+"""Real 0.1.2 -> 0.1.6 upgrade on 127.0.0.1, with disposable state only.
 
 python3 -B tests/upgrade/legacy_wire.py OLD_CONTROL OLD_EDGE NEW_CONTROL NEW_EDGE SING_BOX
 
@@ -323,7 +323,7 @@ def run(root, stack, old_control, old_edge, new_control, new_edge, sing):
         for p in legacy:
             lab.echo(p, "tcp")
 
-    note("0.1.5 same database, original HTTPS URLs, exact URI and native catalog checks")
+    note("0.1.6 same database, original HTTPS URLs, exact URI and native catalog checks")
     panel.start(stack, new_control)
     start_edge(stack, new_edge, config)
     lab.wait_for(lambda: panel.call("client-transports")["state"] == "idle", 10, "inactive gateway")

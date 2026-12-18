@@ -52,6 +52,39 @@ type QuotaTracker struct {
 // the current period window are ignored for enforcement but preserved on
 // disk for audit.
 func NewQuotaTracker(scope ScopeID, cfg QuotaConfig, jr Journal, now time.Time) (*QuotaTracker, error) {
+	t, err := emptyTracker(scope, cfg, jr, now)
+	if err != nil {
+		return nil, err
+	}
+	start := t.windowStart
+	apply := func(r Rec) error {
+		if r.Seq >= t.seq {
+			t.seq = r.Seq
+		}
+		if r.Scope != scope || r.At.Before(start) {
+			return nil
+		}
+		return t.applyReplayLocked(r)
+	}
+	if file, ok := jr.(*FileJournal); ok {
+		if err := file.replayScopes([]ScopeID{scope}, apply); err != nil {
+			return nil, err
+		}
+		return t, nil
+	}
+	records, err := jr.Load()
+	if err != nil {
+		return nil, err
+	}
+	for _, record := range records {
+		if err := apply(record); err != nil {
+			return nil, err
+		}
+	}
+	return t, nil
+}
+
+func emptyTracker(scope ScopeID, cfg QuotaConfig, jr Journal, now time.Time) (*QuotaTracker, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
@@ -67,30 +100,6 @@ func NewQuotaTracker(scope ScopeID, cfg QuotaConfig, jr Journal, now time.Time) 
 		closed:      map[string]bool{},
 		retired:     map[string]bool{},
 		windowStart: start,
-	}
-	apply := func(r Rec) error {
-		if r.Seq >= t.seq {
-			t.seq = r.Seq
-		}
-		if r.Scope != scope || r.At.Before(start) {
-			return nil
-		}
-		return t.applyReplayLocked(r)
-	}
-	if file, ok := jr.(*FileJournal); ok {
-		if err := file.visit(apply); err != nil {
-			return nil, err
-		}
-		return t, nil
-	}
-	records, err := jr.Load()
-	if err != nil {
-		return nil, err
-	}
-	for _, record := range records {
-		if err := apply(record); err != nil {
-			return nil, err
-		}
 	}
 	return t, nil
 }
@@ -365,15 +374,19 @@ func NewQuotaLedger(accountID string, limit *int64, period Period, jr Journal, n
 	if err != nil {
 		return nil, err
 	}
+	return ledgerForTracker(at), nil
+}
+
+func ledgerForTracker(at *QuotaTracker) *QuotaLedger {
 	return &QuotaLedger{
-		account:      accountScope,
-		limit:        limit,
-		period:       period,
-		jr:           jr,
+		account:      at.scope,
+		limit:        at.cfg.TotalBytes,
+		period:       at.cfg.Period,
+		jr:           at.jr,
 		accountT:     at,
 		devices:      map[string]*QuotaTracker{},
 		deviceLimits: map[string]*int64{},
-	}, nil
+	}
 }
 
 // AccountState returns the shared account-scope snapshot: the budget of

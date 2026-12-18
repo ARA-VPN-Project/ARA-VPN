@@ -1,9 +1,8 @@
 #!/bin/sh
 # build-deb.sh — build .deb packages for ara components on a Debian host.
 # Requires: go (pinned, see go.mod), dpkg-deb, fakeroot optional.
-# This script never enables system routing and never starts services:
-# postinst only creates users/dirs; activation happens via an explicit
-# `ara setup apply` of a reviewed plan (docs/OPERATIONS.md).
+# Fresh installs leave routing and services inactive until explicit setup.
+# Upgrades refresh only running services whose installed program changed.
 set -eu
 # Package payloads contain public binaries; dpkg requires traversable metadata.
 # Do not inherit a caller's private-data umask for DEBIAN and payload directories.
@@ -61,6 +60,33 @@ STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 build_bin ara "$STAGE/ara"
 build_bin ara-agent "$STAGE/ara-agent"
+build_bin ara-service-update "$STAGE/ara-service-update"
+
+# The control-only role has no dependency on the engine. Keep a private
+# copy of the helper there. Client and Edge already require the exact
+# matching ara-engine, including on an engine-only exit.
+install_update_helper() {
+    install -d -m 0755 "$1"
+    install -m 0755 "$STAGE/ara-service-update" "$1/ara-service-update"
+}
+
+# Existing clients handle only the three stock unit names. Newer clients
+# carry the complete plan across dpkg and own the readiness checks.
+finish_postinst() {
+    cat >> "$1/DEBIAN/postinst" <<'POSTINST'
+if [ "$1" = configure ] && [ -n "${2:-}" ] &&
+   [ "${ARA_UPDATE_MANAGED_SERVICES:-}" != 1 ] &&
+   [ -d /run/systemd/system ] && [ "${DPKG_ROOT:-/}" = / ]; then
+    helper=/usr/lib/ara/ara-service-update
+    if [ "$DPKG_MAINTSCRIPT_PACKAGE" = ara-control ]; then
+        helper=/usr/lib/ara/control/ara-service-update
+    fi
+    exec "$helper" "$DPKG_MAINTSCRIPT_PACKAGE"
+fi
+exit 0
+POSTINST
+    chmod 0755 "$1/DEBIAN/postinst"
+}
 
 # D03: the client runtime launches sing-box (TUN/proxy mode) — the SAME
 # pinned engine travels in the client package under /usr/lib/ara with a
@@ -130,12 +156,12 @@ chmod 0700 /var/lib/ara-agent
 # NOTE: no systemctl enable/start — activation is explicit operator work
 # with a reviewed plan; see /usr/share/doc/ara/README.md.
 # deluser on purge handled in postrm (review R15)
-# Refresh unit definitions without enabling or starting any service.
+# Refresh unit definitions before checking for running services.
 if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
     systemctl daemon-reload
 fi
-exit 0
 EOF
+finish_postinst "$STAGE/deb"
 cat > "$STAGE/deb/DEBIAN/prerm" <<'EOF'
 #!/bin/sh
 set -e
@@ -172,6 +198,7 @@ install -m 0755 "$STAGE2/ara-control" "$STAGE2/deb/usr/bin/ara-control"
 install -m 0644 deploy/debian/systemd/ara-control.service "$STAGE2/deb/lib/systemd/system/"
 install -m 0644 README.md "$STAGE2/deb/usr/share/doc/ara-control/"
 install_legal_docs "$STAGE2/deb" ara-control
+install_update_helper "$STAGE2/deb/usr/lib/ara/control"
 
 cat > "$STAGE2/deb/DEBIAN/control" <<EOF
 Package: ara-control
@@ -197,12 +224,12 @@ fi
 chown ara-control:ara-control /var/lib/ara-control
 chmod 0700 /var/lib/ara-control
 runuser -u ara-control -- /usr/bin/ara-control --state-dir /var/lib/ara-control --init-admin
-# Refresh unit definitions without enabling or starting any service.
+# Refresh unit definitions before checking for running services.
 if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
     systemctl daemon-reload
 fi
-exit 0
 EOF
+finish_postinst "$STAGE2/deb"
 cat > "$STAGE2/deb/DEBIAN/prerm" <<'EOF'
 #!/bin/sh
 set -e
@@ -299,12 +326,12 @@ chmod 0700 /var/lib/ara-edge
 chown root:ara-edge /etc/ara-edge/edge.json 2>/dev/null || true
 chmod 0640 /etc/ara-edge/edge.json 2>/dev/null || true
 install -d -m 0700 /etc/ara-edge/backbones/openvpn /etc/ara-edge/backbones/wireguard
-# Refresh unit definitions without enabling or starting any service.
+# Refresh unit definitions before checking for running services.
 if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
     systemctl daemon-reload
 fi
-exit 0
 EOF
+finish_postinst "$STAGE3/deb"
 cat > "$STAGE3/deb/DEBIAN/prerm" <<'EOF'
 #!/bin/sh
 set -e
@@ -338,6 +365,12 @@ install -m 0755 "$STAGE3/sing-box" "$STAGE4/deb/usr/lib/ara/sing-box"
 ( cd "$STAGE3" && sha256sum sing-box | cut -d" " -f1 > "$STAGE4/deb/usr/lib/ara/sing-box.sha256" )
 install -m 0644 README.md "$STAGE4/deb/usr/share/doc/ara-engine/"
 install_legal_docs "$STAGE4/deb" ara-engine
+install_update_helper "$STAGE4/deb/usr/lib/ara"
+cat > "$STAGE4/deb/DEBIAN/postinst" <<'EOF'
+#!/bin/sh
+set -e
+EOF
+finish_postinst "$STAGE4/deb"
 
 cat > "$STAGE4/deb/DEBIAN/control" <<EOF
 Package: ara-engine

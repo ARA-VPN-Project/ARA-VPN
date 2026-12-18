@@ -31,3 +31,14 @@ func runAccountingMaintenance(ctx context.Context, stateDir string) {
 		}
 	}
 }
+
+// A cold replay already classified the active journal. A second scan is
+// necessary only when there may actually be records to archive.
+func (dp *edgeDatapath) finishJournalStartup(now time.Time) {
+	dir := dp.cfg.StateDir
+	if dp.priorPeriod {
+		maintainAccountingJournal(dir, now)
+	} else if err := limits.CleanupJournalArchives(dir, now); err != nil {
+		log.Printf("QUOTA_MAINTENANCE_FAILED: очистка архивов / archive cleanup: %v", err)
+	}
+}

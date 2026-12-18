@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"time"
 )
@@ -87,6 +88,9 @@ type FileJournal struct {
 	mu   sync.Mutex
 	path string
 	next uint64
+	// Only the single-writer monthly Edge journal tracks previously seen
+	// scopes. Adding a new budget on reload must not reread every old one.
+	seen map[ScopeID]struct{}
 }
 
 func OpenFileJournal(stateDir string) (*FileJournal, error) {
@@ -97,13 +101,8 @@ func OpenFileJournal(stateDir string) (*FileJournal, error) {
 	// V04: the legacy migration is part of the public open path; it runs
 	// under the journal's cross-process file lock, creates a fsynced
 	// backup, and atomically replaces the journal (dir fsynced).
-	if err := j.migrateLegacyIfNeeded(); err != nil {
-		return nil, err
-	}
-	if err := j.visit(func(r Rec) error {
-		if r.Seq >= j.next {
-			j.next = r.Seq + 1
-		}
+	if err := j.openAndReplay(func(r Rec) error {
+		j.observe(r)
 		return nil
 	}); err != nil {
 		return nil, err
@@ -148,7 +147,7 @@ func (j *FileJournal) Append(rec Rec) error {
 	if err := f.Sync(); err != nil {
 		return err
 	}
-	j.next++
+	j.observe(rec)
 	return nil
 }
 
@@ -306,7 +305,16 @@ func sortIntsAsc(a []int) {
 	}
 }
 
-// migrateLegacyIfNeeded performs the LEGACY journal upgrade (review
+func (j *FileJournal) observe(r Rec) {
+	if r.Seq >= j.next {
+		j.next = r.Seq + 1
+	}
+	if j.seen != nil {
+		j.seen[r.Scope] = struct{}{}
+	}
+}
+
+// openAndReplay performs the LEGACY journal upgrade (review
 // V04/W04/W05) as ONE transaction on the STABLE lock file:
 //
 //  1. acquire usage.journal.jsonl.lock (the same object Append uses) —
@@ -325,7 +333,7 @@ func sortIntsAsc(a []int) {
 // schema do not know this lock: concurrent old-writer operation during
 // migration requires a controlled stop/upgrade, advisory locking cannot
 // stop them (documented limitation).
-func (j *FileJournal) migrateLegacyIfNeeded() error {
+func (j *FileJournal) openAndReplay(visit func(Rec) error) error {
 	// 1. the stable lock, before touching the journal
 	lockf, err := os.OpenFile(j.lockPath(), os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
@@ -337,29 +345,37 @@ func (j *FileJournal) migrateLegacyIfNeeded() error {
 	}
 	defer funlock(lockf)
 
-	// Classify a fixed snapshot first. Current journals never need a
-	// full-file allocation, even when they contain millions of records.
+	// The visitor builds private state only. It must not be published if
+	// any later line fails validation. RawMessage distinguishes a missing
+	// version (legacy) from an explicit zero or null, which must be refused.
+	var entry struct {
+		Rec
+		Version json.RawMessage `json:"v"`
+	}
 	legacy, versioned := 0, 0
+	version := []byte(strconv.Itoa(JournalVersion))
 	if err := scanJournalFile(j.path, func(line []byte, number int) error {
-		var header struct {
-			Version json.RawMessage `json:"v"`
-		}
-		if err := json.Unmarshal(line, &header); err != nil {
+		entry.Rec = Rec{}
+		entry.Version = entry.Version[:0]
+		if err := json.Unmarshal(line, &entry); err != nil {
 			return fmt.Errorf("journal line %d unreadable: operator inspection required", number)
 		}
-		if header.Version == nil {
+		if len(entry.Version) == 0 {
 			legacy++
 		} else {
-			var version int
-			if err := json.Unmarshal(header.Version, &version); err != nil || version != JournalVersion {
-				return fmt.Errorf("journal line %d: unsupported explicit version %s", number, header.Version)
+			if !bytes.Equal(entry.Version, version) {
+				return fmt.Errorf("journal line %d: unsupported explicit version %s", number, entry.Version)
 			}
 			versioned++
 		}
 		if legacy > 0 && versioned > 0 {
 			return fmt.Errorf("journal mixes legacy and versioned records: refusing ambiguous migration")
 		}
-		return nil
+		if legacy > 0 {
+			return nil
+		}
+		entry.V = JournalVersion
+		return visit(entry.Rec)
 	}); err != nil {
 		return err
 	}
@@ -411,6 +427,13 @@ func (j *FileJournal) migrateLegacyIfNeeded() error {
 		default:
 			r.V = JournalVersion
 			migrated = append(migrated, r)
+		}
+	}
+	// Validate the converted records before publishing anything. The
+	// visitor builds private state, discarded if publication fails.
+	for _, r := range migrated {
+		if err := visit(r); err != nil {
+			return err
 		}
 	}
 	// 4. backup: atomically published (review X02). The final name
@@ -480,7 +503,10 @@ func (j *FileJournal) migrateLegacyIfNeeded() error {
 		d.Close()
 		return fmt.Errorf("journal directory fsync failed: %w", err)
 	}
-	return d.Close()
+	if err := d.Close(); err != nil {
+		return err
+	}
+	return nil
 }
 
 // lockPath is the migration/writer lock next to the journal.
