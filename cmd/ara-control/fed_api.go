@@ -15,17 +15,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
-	"net/url"
-	"os"
-	"strconv"
 	"strings"
 	"time"
 
 	"aravpn/core/fedauth"
 	"aravpn/internal/controlstore"
-	"aravpn/internal/transport"
 )
 
 // store2 is the already-open control store (alias for readability).
@@ -466,83 +461,27 @@ func (s *server) handleSubFetch(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"AUTH_FAILED"}`, http.StatusUnauthorized)
 		return
 	}
-	st, err := s.store2()
-	if err != nil {
-		http.Error(w, `{"error":"INTERNAL"}`, http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Referrer-Policy", "no-referrer")
-	sub, _, ferr := st.FindSubscriptionByTokenWithGrace(token)
-	deviceID := ""
-	if ferr != nil {
-		sub, deviceID, ferr = st.FindSubscriptionDeviceLink(token)
-	}
-	if ferr != nil || sub.RevokedAt != nil || (sub.ExpiresAt != nil && !time.Now().Before(*sub.ExpiresAt)) {
-		http.Error(w, `{"error":"AUTH_FAILED: subscription token is invalid, expired or revoked"}`, http.StatusUnauthorized)
-		return
-	}
-	if sub.TransferredTo != "" && sub.OwnerPanel != s.panelIdentity().PanelID {
-		// ownership moved: a notice, not a second authority. fetch_base is
-		// the base recorded by THIS panel at transfer time — the client
-		// validates the destination independently before following.
-		fb, _ := st.SubscriptionFetchBase(sub.ID)
-		writeJSON(w, http.StatusOK, map[string]any{"schema": "ara.subscription/v1",
-			"moved": true, "owner_panel": sub.OwnerPanel, "transferred_to": sub.TransferredTo,
-			"fetch_base": fb})
-		return
-	}
-	if sub.Active != nil && !*sub.Active {
-		// imported-pending: an authority exists elsewhere; never serve a
-		// half-transferred catalog
-		writeJSON(w, http.StatusConflict, map[string]any{"schema": "ara.subscription/v1",
-			"transfer_pending": true, "owner_panel": sub.OwnerPanel})
-		return
-	}
-	profs, err := st.ListSubscriptionProfiles(sub.ID)
-	if err != nil {
-		http.Error(w, `{"error":"INTERNAL"}`, http.StatusInternalServerError)
-		return
-	}
-	// the client profile UUID comes from the subscription's account device
-	uuid, err := st.SubscriptionDeviceUUID(sub.ID, deviceID, time.Now())
-	if err != nil {
-		http.Error(w, `{"error":"AUTH_FAILED"}`, http.StatusUnauthorized)
+	d := s.subscriptionDelivery(w, token, false)
+	if d == nil {
 		return
 	}
 	ua := strings.ToLower(r.UserAgent())
 	format := r.URL.Query().Get("format")
 	if format == "links" || format == "" && (strings.Contains(ua, "shadowrocket") ||
 		strings.Contains(ua, "hiddify") || strings.HasPrefix(ua, "happ") || strings.HasPrefix(ua, "incy")) {
-		if uuid == "" || os.Getenv("ARA_SUB_CA") != "system" {
+		if d.uuid == "" {
 			http.Error(w, "No exportable device or public TLS trust", http.StatusConflict)
 			return
 		}
 		protocol := r.URL.Query().Get("protocol")
-		if protocol == "" {
-			protocol = "vless"
-		}
-		if protocol != "vless" && (protocol != "trojan" || !localTrojanEnabled()) {
-			http.Error(w, "Unsupported ingress protocol", http.StatusBadRequest)
+		if _, ok := linkProtocols(protocol); r.URL.Query().Has("protocol") && (!ok || len(r.URL.Query()["protocol"]) != 1) || protocol == "trojan" && !s.trojanReady() {
+			http.Error(w, "UNSUPPORTED_CAPABILITY", http.StatusBadRequest)
 			return
 		}
-		var links []string
-		for _, profile := range profs {
-			host, port, splitErr := net.SplitHostPort(profile.IngressAddr)
-			if splitErr != nil || profile.Protocol != "vless" || profile.SNI == "" {
-				continue
-			}
-			if profile.RoutePort != 0 {
-				port = strconv.Itoa(profile.RoutePort)
-			}
-			q := url.Values{"security": {"tls"}, "type": {"tcp"}, "encryption": {"none"}, "sni": {profile.SNI}}
-			credential := uuid
-			if protocol == "trojan" {
-				credential = transport.TrojanPassword(uuid)
-				q.Del("encryption")
-			}
-			link := url.URL{Scheme: protocol, User: url.User(credential), Host: net.JoinHostPort(host, port), RawQuery: q.Encode(), Fragment: profile.LabelRU}
-			links = append(links, link.String())
+		links, err := s.subscriptionLinks(d.svc, d.profiles, protocol, d.uuid)
+		if err != nil {
+			http.Error(w, "UNSUPPORTED_CAPABILITY", http.StatusConflict)
+			return
 		}
 		if len(links) == 0 {
 			http.Error(w, "No exportable profiles", http.StatusConflict)
@@ -554,26 +493,7 @@ func (s *server) handleSubFetch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Add("Vary", "User-Agent")
-	caPath := os.Getenv("ARA_SUB_CA")
-	switch caPath {
-	case "":
-		caPath = "/etc/ara/ca.crt"
-	case "system":
-		// Public-CA deployments use each client's own trust store.
-		caPath = ""
-	}
-	// B24: SNI is PER PROFILE (each ingress node's own hostname); the
-	// global panel SNI is only the fallback when a profile has none.
-	svc, _ := s.service()
-	for i := range profs {
-		if profs[i].SNI == "" {
-			profs[i].SNI = os.Getenv("ARA_SUB_SNI")
-			if profs[i].SNI == "" {
-				profs[i].SNI = "edge.ara.lab"
-			}
-		}
-	}
-	view, err := svc.SubscriptionCatalogViewPerSNI(sub, profs, uuid, caPath)
+	view, err := d.nativeCatalog()
 	if err != nil {
 		http.Error(w, `{"error":"`+err.Error()+`"}`, http.StatusConflict)
 		return

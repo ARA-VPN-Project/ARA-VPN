@@ -11,11 +11,13 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
-	"aravpn/core/transportprofile"
 	"aravpn/core/schema"
+	"aravpn/core/transportprofile"
+	"aravpn/internal/controlstore"
 	"aravpn/internal/i18n"
 	"aravpn/internal/service"
 )
@@ -123,12 +125,22 @@ func cmdNodeRemove(svc *service.Service, g *globals, tail []string, lang i18n.La
 
 // ---- ara link list / add / set-profile / remove ----
 
+func parseTransportOrder(ids string, auto bool) controlstore.TransportOrder {
+	o := controlstore.TransportOrder{Auto: auto}
+	if ids != "" {
+		for _, id := range strings.Split(ids, ",") {
+			o.ProfileIDs = append(o.ProfileIDs, strings.TrimSpace(id))
+		}
+	}
+	return o
+}
+
 func cmdLink(svc *service.Service, g *globals, tail []string, lang i18n.Lang) int {
 	if rc := requireSvc(svc, g, lang); rc >= 0 {
 		return rc
 	}
 	if len(tail) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: ara link list | link add --edge E --exit X [--transport tcp|udp] [--profile-id ID] [--priority N] | link set-profile --id L (--profile-id ID | --legacy) | link remove --id L")
+		fmt.Fprintln(os.Stderr, "usage: ara link list | link add --edge E --exit X [--transport tcp|udp] [--profile-id ID | --profile-ids ID,ID [--auto]] [--priority N] | link set-profile --id L (--profile-id ID | --profile-ids ID,ID [--auto] | --legacy) | link remove --id L")
 		return schema.ExitUsage
 	}
 	st, err := svc.OpenControlStore()
@@ -148,6 +160,7 @@ func cmdLink(svc *service.Service, g *globals, tail []string, lang i18n.Lang) in
 			byID[profs[i].ID] = &profs[i]
 		}
 		type linkView struct {
+			controlstore.TransportOrder
 			ID        string `json:"id"`
 			EdgeID    string `json:"edge_id"`
 			ExitID    string `json:"exit_id"`
@@ -158,7 +171,7 @@ func cmdLink(svc *service.Service, g *globals, tail []string, lang i18n.Lang) in
 		}
 		out := []linkView{}
 		for _, l := range links {
-			v := linkView{ID: l.ID, EdgeID: l.EdgeID, ExitID: l.ExitID, Transport: l.Transport, Priority: l.Priority}
+			v := linkView{TransportOrder: l.TransportOrder, ID: l.ID, EdgeID: l.EdgeID, ExitID: l.ExitID, Transport: l.Transport, Priority: l.Priority}
 			if l.ProfileID != nil {
 				v.ProfileID = *l.ProfileID
 				if p, ok := byID[*l.ProfileID]; ok {
@@ -177,6 +190,9 @@ func cmdLink(svc *service.Service, g *globals, tail []string, lang i18n.Lang) in
 		fmt.Println(i18n.T(lang, "topology.links_title", map[string]any{"count": len(out)}))
 		for _, v := range out {
 			fmt.Printf("  %s  %s→%s  %s  %s  prio=%d\n", v.ID, v.EdgeID, v.ExitID, v.Transport, v.Protocol, v.Priority)
+			if len(v.ProfileIDs) > 0 {
+				fmt.Printf("    auto=%t  %s\n", v.Auto, strings.Join(v.ProfileIDs, " → "))
+			}
 		}
 		return schema.ExitOK
 
@@ -185,7 +201,9 @@ func cmdLink(svc *service.Service, g *globals, tail []string, lang i18n.Lang) in
 		fs.SetOutput(os.Stderr)
 		edge := fs.String("edge", "", "edge node id")
 		exit := fs.String("exit", "", "exit node id")
-		transport := fs.String("transport", "tcp", "network transport tcp|udp")
+		transport := fs.String("transport", "", "network transport tcp|udp (default tcp, inferred with --profile-ids)")
+		profileIDs := fs.String("profile-ids", "", "ordered profile IDs separated by commas / профили по порядку через запятую")
+		auto := fs.Bool("auto", false, "automatic transport failover / автопереключение транспорта")
 		profileID := fs.String("profile-id", "", "transport profile id (required for udp)")
 		prio := fs.Int("priority", 100, "failover priority")
 		if err := fs.Parse(tail[1:]); err != nil {
@@ -198,7 +216,10 @@ func cmdLink(svc *service.Service, g *globals, tail []string, lang i18n.Lang) in
 		if *profileID != "" {
 			pid = profileID
 		}
-		l, err := st.AddLink(*edge, *exit, *transport, *prio, pid)
+		if *transport == "" && *profileIDs == "" {
+			*transport = "tcp"
+		}
+		l, err := st.AddLinkWithOrder(*edge, *exit, *transport, *prio, pid, parseTransportOrder(*profileIDs, *auto))
 		if err != nil {
 			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
 		}
@@ -212,20 +233,22 @@ func cmdLink(svc *service.Service, g *globals, tail []string, lang i18n.Lang) in
 		fs := flag.NewFlagSet("link set-profile", flag.ContinueOnError)
 		fs.SetOutput(os.Stderr)
 		id := fs.String("id", "", "link id")
+		profileIDs := fs.String("profile-ids", "", "ordered profile IDs separated by commas / профили по порядку через запятую")
+		auto := fs.Bool("auto", false, "automatic transport failover / автопереключение транспорта")
 		profileID := fs.String("profile-id", "", "target transport profile id")
 		legacy := fs.Bool("legacy", false, "restore the legacy tcp VLESS+TLS default (no profile)")
 		if err := fs.Parse(tail[1:]); err != nil {
 			return emitUsageError(g, err)
 		}
-		if *id == "" || (*profileID == "" && !*legacy) {
-			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, map[string]any{"detail": "--id and (--profile-id | --legacy) are required"}, nil)
+		if *id == "" || (*profileID == "" && *profileIDs == "" && !*legacy) || (*legacy && (*profileID != "" || *profileIDs != "" || *auto)) {
+			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, map[string]any{"detail": "--id and (--profile-id | --profile-ids | --legacy) are required"}, nil)
 		}
 		// plan → apply (reviewable protocol switch; rollback supported)
 		target := ""
 		if !*legacy {
 			target = *profileID
 		}
-		planDoc, hash, err := svc.TransitPlanSetLinkProfile(*id, target, time.Now().UTC())
+		planDoc, hash, err := svc.TransitPlanSetLinkOrder(*id, target, parseTransportOrder(*profileIDs, *auto), time.Now().UTC())
 		if err != nil {
 			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
 		}
@@ -281,7 +304,7 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 		return rc
 	}
 	if len(tail) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: ara node transport capabilities | list [--node N] | add-profile --node N --protocol vless|trojan|hysteria2 --server-name SNI --ca-path F [--alpn a,b] (--password-file F | --password-stdin) | revoke-profile --id ID | render --link L --endpoint host:port --socks-port P --server-cert F --server-key F --out DIR")
+		fmt.Fprintln(os.Stderr, "usage: ara node transport capabilities | list [--node N] | add-profile --node N --protocol vless|trojan|hysteria2 --server-name SNI --ca-path F [--alpn a,b] (--password-file F | --password-stdin) | revoke-profile --id ID | render --link L [--all-alternatives] [--ipv6-only] --endpoint host:port --socks-port P --server-cert F --server-key F --out DIR")
 		return schema.ExitUsage
 	}
 	switch tail[0] {
@@ -292,7 +315,14 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 		}
 		fmt.Println(i18n.T(lang, "topology.caps_title", nil))
 		for _, t := range caps["transit"].([]map[string]any) {
-			fmt.Printf("  transit: %s/%s [%s]\n", t["protocol"], t["security"], t["status"])
+			fmt.Printf("  transit: %s/%s [%s]", t["protocol"], t["security"], t["status"])
+			if streams, ok := t["streams"].([]string); ok {
+				fmt.Printf(" · %s", strings.Join(streams, ", "))
+			}
+			if t["reality_streams"] != nil {
+				fmt.Print(" · REALITY/TCP (Vision)")
+			}
+			fmt.Println()
 		}
 		for _, t := range caps["ingress"].([]map[string]any) {
 			fmt.Printf("  ingress: %s/%s [%s]\n", t["protocol"], t["security"], t["status"])
@@ -319,19 +349,26 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 			return fail(g, lang, schema.CodeUnavailable, "error."+schema.CodeUnavailable, nil, err)
 		}
 		type profView struct {
-			ID        string `json:"id"`
-			NodeID    string `json:"node_id"`
-			Protocol  string `json:"protocol"`
-			Transport string `json:"transport"`
-			Security  string `json:"security"`
-			ServerName string `json:"server_name,omitempty"`
-			Revoked   bool   `json:"revoked"`
+			transportprofile.StreamOptions
+			ID            string `json:"id"`
+			NodeID        string `json:"node_id"`
+			Protocol      string `json:"protocol"`
+			Transport     string `json:"transport"`
+			Security      string `json:"security"`
+			ServerName    string `json:"server_name,omitempty"`
+			Flow          string `json:"flow,omitempty"`
+			RealitySite   string `json:"reality_site,omitempty"`
+			HandshakePort int    `json:"reality_handshake_port,omitempty"`
+			Revoked       bool   `json:"revoked"`
 		}
 		out := []profView{}
 		for _, p := range profs {
-			v := profView{ID: p.ID, NodeID: p.NodeID, Protocol: string(p.Protocol), Transport: string(p.Transport), Security: string(p.Security), Revoked: p.RevokedAt != nil}
+			v := profView{StreamOptions: p.StreamOptions, ID: p.ID, NodeID: p.NodeID, Protocol: string(p.Protocol), Transport: string(p.Transport), Security: string(p.Security), Revoked: p.RevokedAt != nil}
 			if p.TLS != nil {
 				v.ServerName = p.TLS.ServerName
+				v.Flow = p.TLS.Flow
+				v.RealitySite = p.TLS.RealitySite
+				v.HandshakePort = p.TLS.RealityHandshakePort
 			}
 			out = append(out, v)
 		}
@@ -347,7 +384,10 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 			if v.Revoked {
 				state = " [revoked]"
 			}
-			fmt.Printf("  %s  %s  %s/%s  sni=%s%s\n", v.ID, v.NodeID, v.Protocol, v.Transport, v.ServerName, state)
+			if v.Stream != "" {
+				state += " " + v.Stream + " " + v.WSPath + v.GRPCService
+			}
+			fmt.Printf("  %s  %s  %s/%s + %s  sni=%s%s %s\n", v.ID, v.NodeID, v.Protocol, v.Transport, v.Security, v.ServerName, state, v.Flow)
 		}
 		return schema.ExitOK
 
@@ -355,23 +395,56 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 		fs := flag.NewFlagSet("node transport add-profile", flag.ContinueOnError)
 		fs.SetOutput(os.Stderr)
 		node := fs.String("node", "", "exit node id")
-		proto := fs.String("protocol", "", "vless | trojan | hysteria2")
+		proto := fs.String("protocol", "", "vless | trojan | anytls | hysteria2")
+		security := fs.String("security", "tls", "tls | reality")
+		site := fs.String("reality-site", "", "TLS-сайт REALITY / REALITY site (local | google | microsoft | apple | random)")
+		handshakePort := fs.Int("reality-handshake-port", 0, "owned TLS port on the exit IP / порт своего TLS-сервера на IP выхода")
+		flow := fs.String("flow", "", "REALITY flow / режим REALITY (xtls-rprx-vision)")
+		stream := fs.String("stream", "", "TCP framing / поток TCP (tcp | ws | grpc)")
+		wsPath := fs.String("ws-path", "", "WebSocket path / путь WebSocket (/ara)")
+		grpcService := fs.String("grpc-service", "", "gRPC service / сервис gRPC (ara.Transit)")
 		sni := fs.String("server-name", "", "TLS server_name the hop verifies")
 		caPath := fs.String("ca-path", "", "pinned CA certificate path")
 		alpn := fs.String("alpn", "", "comma-separated ALPN (optional)")
+		generate := fs.Bool("generate-secret", false, "generate UUID or password / создать UUID или пароль")
 		pwFile := fs.String("password-file", "", "file with the credential value")
 		pwStdin := fs.Bool("password-stdin", false, "read the credential value from stdin")
 		if err := fs.Parse(tail[1:]); err != nil {
 			return emitUsageError(g, err)
 		}
+		if *site == "random" {
+			selected, err := transportprofile.PickRealitySite()
+			if err != nil {
+				return fail(g, lang, schema.CodeUnavailable, "error."+schema.CodeUnavailable, nil, err)
+			}
+			*site = selected
+		}
+		if host, err := transportprofile.RealitySite(*site); err != nil {
+			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
+		} else if host != "" {
+			if *sni == "" {
+				*sni = host
+			}
+			if *handshakePort == 0 {
+				*handshakePort = 443
+			}
+		}
 		if *node == "" || *proto == "" || *sni == "" {
 			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, map[string]any{"detail": "--node, --protocol and --server-name are required"}, nil)
 		}
-		secret, err := readSecret(*pwFile, *pwStdin)
+		var secret string
+		var err error
+		if !*generate || *pwFile != "" || *pwStdin {
+			secret, err = readSecret(*pwFile, *pwStdin)
+		}
 		if err != nil {
 			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
 		}
-		in := service.TransitProfileInput{NodeID: *node, Protocol: *proto, Security: "tls", Secret: secret}
+		in := service.TransitProfileInput{NodeID: *node, Protocol: *proto, Security: *security, Secret: secret, GenerateSecret: *generate}
+		in.TLS.RealitySite = *site
+		in.TLS.RealityHandshakePort = *handshakePort
+		in.TLS.Flow = *flow
+		in.StreamOptions = transportprofile.StreamOptions{Stream: *stream, WSPath: *wsPath, GRPCService: *grpcService}
 		in.TLS.ServerName = *sni
 		in.TLS.CAPath = *caPath
 		if *alpn != "" {
@@ -389,7 +462,8 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 			}
 			return fail(g, lang, code, "error."+code, nil, err)
 		}
-		if _, err := svc.TransitApply(planDoc.ID, hash); err != nil {
+		result, err := svc.TransitApply(planDoc.ID, hash)
+		if err != nil {
 			return fail(g, lang, schema.CodeConflict, "error."+schema.CodeConflict, nil, err)
 		}
 		st, err := svc.OpenControlStore()
@@ -397,8 +471,10 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 			return fail(g, lang, schema.CodeUnavailable, "error."+schema.CodeUnavailable, nil, err)
 		}
 		defer st.Close()
-		profs, _ := st.ListTransportProfiles(*node)
-		created := profs[len(profs)-1]
+		created, err := st.GetTransportProfile(result.Summary["profile"])
+		if err != nil {
+			return fail(g, lang, schema.CodeUnavailable, "error."+schema.CodeUnavailable, nil, err)
+		}
 		if g.json {
 			return okJSON(g, map[string]any{"profile": created, "plan_id": planDoc.ID})
 		}
@@ -433,38 +509,60 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 		fs := flag.NewFlagSet("node transport render", flag.ContinueOnError)
 		fs.SetOutput(os.Stderr)
 		link := fs.String("link", "", "link id")
-		endpoint := fs.String("endpoint", "", "exit endpoint host:port")
+		requested := fs.String("profile-ids", "", "profiles to stage without changing the saved selection / подготовить без смены связи")
+		all := fs.Bool("all-alternatives", false, "stage every adapter on consecutive ports / все транспорты на последовательных портах")
+		candidate := fs.String("profile-id", "", "render a candidate without rebinding / подготовить новый профиль без смены связи")
+		ipv6Only := fs.Bool("ipv6-only", false, "require a numeric [IPv6]:port, no IPv4 fallback / только IPv6 между узлами")
+		endpoint := fs.String("endpoint", "", "exit endpoint host:port or [IPv6]:port")
 		socksHost := fs.String("socks-host", "127.0.0.1", "adapter SOCKS listen host on the edge host")
 		socksPort := fs.Int("socks-port", 0, "adapter SOCKS listen port (1171+ by convention)")
 		serverCert := fs.String("server-cert", "", "exit-side certificate PEM path")
 		serverKey := fs.String("server-key", "", "exit-side key PEM path")
-		outDir := fs.String("out", "", "write exitch-<link>.json and exitin-<link>.json (0600) into DIR instead of stdout")
+		outDir := fs.String("out", "", "required directory for private configs / каталог для закрытых конфигураций (0600)")
 		if err := fs.Parse(tail[1:]); err != nil {
 			return emitUsageError(g, err)
 		}
-		if *link == "" || *endpoint == "" || *socksPort == 0 || *serverCert == "" || *serverKey == "" {
-			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, map[string]any{"detail": "--link, --endpoint, --socks-port, --server-cert and --server-key are required"}, nil)
+		if *link == "" || *endpoint == "" || *socksPort == 0 {
+			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, map[string]any{"detail": "--link, --endpoint, --socks-port are required / укажите --link, --endpoint, --socks-port"}, nil)
 		}
-		ep, err := transportprofile.ParseEndpoint(*endpoint)
+		if fs.NArg() != 0 {
+			return emitUsageError(g, fmt.Errorf("unexpected argument / лишний аргумент"))
+		}
+		parseEndpoint := transportprofile.ParseEndpoint
+		if *ipv6Only {
+			parseEndpoint = transportprofile.ParseIPv6Endpoint
+		}
+		ep, err := parseEndpoint(*endpoint)
 		if err != nil {
 			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
 		}
-		adapter, inbound, err := svc.TransitRender(*link, ep, *socksHost, *socksPort, *serverCert, *serverKey)
-		if err != nil {
-			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
+		if *outDir == "" || filepath.Base(*link) != *link {
+			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, map[string]any{"detail": "--out DIR and a valid link ID are required / укажите --out DIR и идентификатор связи"}, nil)
 		}
-		if *outDir == "" {
-			if g.json {
-				return okJSON(g, map[string]any{"adapter": adapter, "inbound": inbound})
+		if *requested != "" && !*all {
+			return emitUsageError(g, fmt.Errorf("--profile-ids requires --all-alternatives"))
+		}
+		if *all {
+			if *candidate != "" {
+				return emitUsageError(g, fmt.Errorf("--profile-id and --all-alternatives are mutually exclusive"))
 			}
-			enc := json.NewEncoder(os.Stdout)
-			enc.SetIndent("", "  ")
-			fmt.Println("// edge-side transit adapter (exitch): SOCKS loopback in → profile out")
-			_ = enc.Encode(adapter)
-			fmt.Println("// exit-side inbound (exitin): terminates the protocol")
-			_ = enc.Encode(inbound)
+			paths, err := svc.TransitStageAlternatives(*link, parseTransportOrder(*requested, false).ProfileIDs, ep, *socksHost, *socksPort, *serverCert, *serverKey, *outDir)
+			if err != nil {
+				return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
+			}
+			if g.json {
+				return okJSON(g, map[string]any{"files": paths, "ipv6_only": ep.IPv6Only, "descriptor": paths[len(paths)-1], "alternatives": (len(paths) - 1) / 2})
+			}
+			for _, path := range paths {
+				fmt.Println(path)
+			}
 			return schema.ExitOK
 		}
+		adapter, inbound, err := svc.TransitRenderCandidate(*link, *candidate, ep, *socksHost, *socksPort, *serverCert, *serverKey)
+		if err != nil {
+			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
+		}
+		var files []string
 		if err := os.MkdirAll(*outDir, 0o700); err != nil {
 			return fail(g, lang, schema.CodeInternal, "error."+schema.CodeInternal, nil, err)
 		}
@@ -476,10 +574,16 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 			if err != nil {
 				return fail(g, lang, schema.CodeInternal, "error."+schema.CodeInternal, nil, err)
 			}
-			path := *outDir + "/" + f.name
-			if err := os.WriteFile(path, append(b, '\n'), 0o600); err != nil {
+			path := filepath.Join(*outDir, f.name)
+			if err := service.DurableFileWrite(path, append(b, '\n')); err != nil {
 				return fail(g, lang, schema.CodeInternal, "error."+schema.CodeInternal, nil, err)
 			}
+			files = append(files, path)
+		}
+		if g.json {
+			return okJSON(g, map[string]any{"files": files, "ipv6_only": ep.IPv6Only, "candidate": *candidate != ""})
+		}
+		for _, path := range files {
 			fmt.Println(path)
 		}
 		return schema.ExitOK

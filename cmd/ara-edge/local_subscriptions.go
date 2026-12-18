@@ -34,8 +34,23 @@ func (c *edgeConfig) loadLocalSubscriptions() error {
 	defer db.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	rows, err := db.QueryContext(ctx, `SELECT s.id, s.account_id, s.limits_bytes, COALESCE(s.expires_at,''),
-		d.id,d.vless_uuid,d.expires_unix,sp.kind,sp.node_id,sp.route_port,sr.download_bps,sr.upload_bps,sp.download_bps,sp.upload_bps,sp.ingress_addr,dq.limit_bytes
+	// Inspect the schema and grants in the same read-only snapshot. An Edge
+	// upgraded before the panel may still be reading a 0.1.2 database.
+	tx, err := db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var hasProtocols bool
+	if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM pragma_table_info('subscription_profiles') WHERE name='protocols')").Scan(&hasProtocols); err != nil {
+		return err
+	}
+	protocolColumn := "''"
+	if hasProtocols {
+		protocolColumn = "sp.protocols"
+	}
+	rows, err := tx.QueryContext(ctx, `SELECT s.id, s.account_id, s.limits_bytes, COALESCE(s.expires_at,''),
+		d.id,d.vless_uuid,d.expires_unix,sp.kind,sp.node_id,sp.route_port,sr.download_bps,sr.upload_bps,sp.download_bps,sp.upload_bps,sp.ingress_addr,dq.limit_bytes,`+protocolColumn+`
 		FROM subscriptions s LEFT JOIN sub_rate sr ON sr.subscription_id=s.id JOIN subscription_profiles sp ON sp.subscription_id=s.id
 		JOIN nodes n ON n.id=? AND n.revoked_at IS NULL AND n.ingress_addr=sp.ingress_addr
 		JOIN devices d ON d.account_id=s.account_id LEFT JOIN sub_quota_device dq ON dq.subscription_id=s.id AND dq.device_id=d.id
@@ -67,11 +82,11 @@ func (c *edgeConfig) loadLocalSubscriptions() error {
 	var contexts []subContext
 	quotaLimits := make(map[string]*int64)
 	for rows.Next() {
-		var id, account, expiry, device, uuid, kind, node, ingress string
+		var id, account, expiry, device, uuid, kind, node, ingress, protocols string
 		var max, down, up, profileDown, profileUp, deviceLimit *int64
 		var deviceExpiry int64
 		var port int
-		if err := rows.Scan(&id, &account, &max, &expiry, &device, &uuid, &deviceExpiry, &kind, &node, &port, &down, &up, &profileDown, &profileUp, &ingress, &deviceLimit); err != nil {
+		if err := rows.Scan(&id, &account, &max, &expiry, &device, &uuid, &deviceExpiry, &kind, &node, &port, &down, &up, &profileDown, &profileUp, &ingress, &deviceLimit, &protocols); err != nil {
 			return err
 		}
 		if expiry != "" {
@@ -87,6 +102,12 @@ func (c *edgeConfig) loadLocalSubscriptions() error {
 			}
 		}
 		if deviceExpiry != 0 && now.Unix() >= deviceExpiry {
+			continue
+		}
+		methods, explicit, parseErr := controlstore.SelectedConnections(protocols)
+		if parseErr != nil {
+			// A damaged or unsupported selection grants no listener. Other
+			// subscriptions remain available and their limits keep working.
 			continue
 		}
 		var grants []string
@@ -124,6 +145,12 @@ func (c *edgeConfig) loadLocalSubscriptions() error {
 		}
 		if !present {
 			sub.Devices = append(sub.Devices, deviceAuth{UUID: uuid, DeviceID: device, ExpiresUnix: deviceExpiry, QuotaBytes: deviceLimit})
+		}
+		if explicit {
+			if sub.LocalMethods == nil {
+				sub.LocalMethods = make(map[int][]string)
+			}
+			sub.LocalMethods[port] = methods
 		}
 		sub.PolicyRouting = sub.PolicyRouting || policy
 		sub.ProfileBudgets[port] = controlstore.ProfileKey(controlstore.SubscriptionProfile{Kind: kind, NodeID: node, IngressAddr: ingress, RoutePort: port})

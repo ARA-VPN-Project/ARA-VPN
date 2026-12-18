@@ -7,6 +7,7 @@ import (
 	"io"
 	"log"
 	"net"
+	"net/http"
 	"os"
 	"time"
 
@@ -25,13 +26,14 @@ type edgeObservation struct {
 	Up             *uint64        `json:"upload_bytes"`
 	RoutePorts     map[string]int `json:"route_ports"`
 	Nodes          []struct {
-		ID       string    `json:"id"`
-		Country  string    `json:"country"`
-		Role     string    `json:"role"`
-		Priority int       `json:"priority"`
-		State    string    `json:"state"`
-		ProbeAt  time.Time `json:"probe_at"`
-		RTT      *float64  `json:"probe_ms"`
+		ID       string                `json:"id"`
+		Country  string                `json:"country"`
+		Role     string                `json:"role"`
+		Priority int                   `json:"priority"`
+		Transit  *transportObservation `json:"transit,omitempty"`
+		State    string                `json:"state"`
+		ProbeAt  time.Time             `json:"probe_at"`
+		RTT      *float64              `json:"probe_ms"`
 	} `json:"nodes"`
 }
 
@@ -138,4 +140,58 @@ func probeMonitoringTarget(ctx context.Context, name, address string) monitoring
 		sample.RTTMs, sample.State = &ms, "healthy"
 	}
 	return sample
+}
+
+// Main-node observations are not a live internet speed test. They report the
+// last Edge → Exit canary and each staged adapter, including failed paths.
+type transportObservation struct {
+	Approved  []string `json:"approved_profile_ids,omitempty"`
+	Link      string   `json:"link_id"`
+	Auto      bool     `json:"auto"`
+	Preferred string   `json:"preferred"`
+	Active    string   `json:"active"`
+	Reason    string   `json:"reason"`
+	Adapters  []struct {
+		Profile string    `json:"profile_id"`
+		State   string    `json:"state"`
+		ProbeAt time.Time `json:"probe_at"`
+		RTT     *float64  `json:"probe_ms"`
+		Error   string    `json:"last_error,omitempty"`
+	} `json:"adapters"`
+}
+
+func (s *server) handleObservedExits(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	if r.Method != http.MethodGet {
+		w.WriteHeader(405)
+		return
+	}
+	now := time.Now()
+	view, err := readEdgeObservation(s.edgeStatusPath, now)
+	if err != nil {
+		writeJSON(w, 200, map[string]bool{"fresh": false})
+		return
+	}
+	stale := func(t time.Time) bool { return t.After(now.Add(time.Second)) || now.Sub(t) > 15*time.Second }
+	for i := range view.Nodes {
+		n := &view.Nodes[i]
+		if stale(n.ProbeAt) {
+			n.State = "stale"
+			n.RTT = nil
+		}
+		if t := n.Transit; t != nil {
+			if n.State == "stale" {
+				t.Active = ""
+				t.Reason = "stale"
+			}
+			for j := range t.Adapters {
+				a := &t.Adapters[j]
+				if stale(a.ProbeAt) {
+					a.State = "stale"
+					a.RTT = nil
+				}
+			}
+		}
+	}
+	writeJSON(w, 200, map[string]any{"fresh": true, "at": view.At, "nodes": view.Nodes})
 }

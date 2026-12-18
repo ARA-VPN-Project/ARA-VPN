@@ -25,6 +25,7 @@ type Protocol string
 const (
 	ProtocolVLESS     Protocol = "vless"
 	ProtocolTrojan    Protocol = "trojan"
+	ProtocolAnyTLS    Protocol = "anytls"
 	ProtocolHysteria2 Protocol = "hysteria2"
 )
 
@@ -36,10 +37,7 @@ const (
 	TransportUDP Transport = "udp"
 )
 
-// Security is the channel security binding. Plaintext profiles do not
-// exist (docs/TRANSPORTS.md); REALITY is a separate capability that this
-// build does not render yet (UNSUPPORTED_CAPABILITY until a proven engine
-// configuration lands in the lab).
+// Security is TLS or VLESS/TCP REALITY.
 type Security string
 
 const (
@@ -59,13 +57,14 @@ const (
 
 // Profile is one typed transport profile (control store: transport_profiles).
 type Profile struct {
-	ID       string    `json:"id"`
-	NodeID   string    `json:"node_id"` // owning exit node
-	Role     Role      `json:"role"`
-	Protocol Protocol  `json:"protocol"`
+	StreamOptions
+	ID        string    `json:"id"`
+	NodeID    string    `json:"node_id"` // owning exit node
+	Role      Role      `json:"role"`
+	Protocol  Protocol  `json:"protocol"`
 	Transport Transport `json:"transport"`
-	Security Security  `json:"security"`
-	TLS      *TLS      `json:"tls,omitempty"`
+	Security  Security  `json:"security"`
+	TLS       *TLS      `json:"tls,omitempty"`
 	// CredentialRef points into the protected secret store
 	// ("arasec://transit/<profile-id>"); the profile JSON itself never
 	// carries credentials (docs/SECURITY.md).
@@ -84,11 +83,11 @@ type TLS struct {
 	CAPath string   `json:"ca_path,omitempty"`
 	ALPN   []string `json:"alpn,omitempty"`
 
-	// REALITY-only parameters: rejected for this build's capability set;
-	// kept as explicit fields so a future validated engine configuration
-	// does not need a schema change.
-	RealityPublicKey string `json:"reality_public_key,omitempty"`
-	RealityShortID   string `json:"reality_short_id,omitempty"`
+	// The private key is in the protected secret store.
+	RealitySite          string `json:"reality_site,omitempty"`
+	RealityHandshakePort int    `json:"reality_handshake_port,omitempty"`
+	RealityPublicKey     string `json:"reality_public_key,omitempty"`
+	RealityShortID       string `json:"reality_short_id,omitempty"`
 	// Flow is the protocol flow (e.g. xtls-rprx-vision); meaningful only
 	// with REALITY in the pinned engine.
 	Flow string `json:"flow,omitempty"`
@@ -127,7 +126,7 @@ func (p *Profile) Validate() error {
 		return invalid("transport profile %s: role must be ingress|transit", p.ID)
 	}
 	switch p.Protocol {
-	case ProtocolVLESS, ProtocolTrojan:
+	case ProtocolVLESS, ProtocolTrojan, ProtocolAnyTLS:
 		if p.Transport == "" {
 			p.Transport = TransportTCP
 		}
@@ -154,12 +153,20 @@ func (p *Profile) Validate() error {
 		if err := p.TLS.Validate(); err != nil {
 			return err
 		}
+		if p.TLS.RealityPublicKey != "" || p.TLS.RealityShortID != "" || p.TLS.RealitySite != "" || p.TLS.RealityHandshakePort != 0 || p.TLS.Flow != "" {
+			return invalid("REALITY settings on TLS / параметры REALITY при выборе TLS")
+		}
 	case SecurityREALITY:
-		return &UnsupportedError{What: fmt.Sprintf("REALITY (requested on profile %s): a separate capability pending a lab-proven engine configuration; tls is the supported security", p.ID)}
+		if err := p.validateRealityProfile(); err != nil {
+			return err
+		}
 	case "":
 		return invalid("transport profile %s: security is required (tls; no plaintext profiles)", p.ID)
 	default:
 		return invalid("transport profile %s: unknown security %q", p.ID, p.Security)
+	}
+	if err := p.validateStream(); err != nil {
+		return err
 	}
 	if err := ValidateCredentialRef(p.CredentialRef); err != nil {
 		return err
@@ -198,6 +205,9 @@ func (t *TLS) Validate() error {
 	if strings.ContainsAny(t.ServerName, "/\\ \t") {
 		return invalid("tls: server_name contains invalid characters")
 	}
+	if t.RealityPublicKey != "" || t.RealityShortID != "" || t.RealitySite != "" || t.RealityHandshakePort != 0 {
+		return t.validateReality()
+	}
 	if t.Flow != "" && t.RealityPublicKey == "" {
 		return &UnsupportedError{What: "flow without REALITY is not a supported combination (vision requires reality; refused instead of a silent plaintext flow)"}
 	}
@@ -209,18 +219,21 @@ func (t *TLS) Validate() error {
 // for product validation and for the UI/CLI advertisement
 // (docs/TRANSPORT_PROFILES.md):
 //
-//	transit: vless+tls, trojan+tls, hysteria2+tls (udp alternative)
-//	ingress: vless+tls only — the edge terminates access identity itself;
+//	transit: vless+tls/reality, trojan+tls, hysteria2+tls (udp alternative)
+//	ingress: vless+tls/reality only — the edge terminates access identity itself;
 //	         trojan/hysteria2 ingress require a separate engine listener
 //	         with per-device identity binding and are not implemented.
 func Supported(r Role, proto Protocol, sec Security) bool {
+	if sec == SecurityREALITY {
+		return (r == RoleIngress || r == RoleTransit) && proto == ProtocolVLESS
+	}
 	if sec != SecurityTLS {
 		return false
 	}
 	switch r {
 	case RoleTransit:
 		switch proto {
-		case ProtocolVLESS, ProtocolTrojan, ProtocolHysteria2:
+		case ProtocolVLESS, ProtocolTrojan, ProtocolHysteria2, ProtocolAnyTLS:
 			return true
 		}
 	case RoleIngress:

@@ -1,0 +1,203 @@
+// Compiled against each source tree with go test -overlay by compatibility.py.
+// The same tests must compile without references to new fields on 0.1.2.
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"aravpn/core/fedauth"
+	"aravpn/core/transportprofile"
+	"aravpn/internal/controlstore"
+	"aravpn/internal/service"
+)
+
+type upgradeFixture struct{ Sub, Current, Grace, Device, Revoked, Transit string }
+
+func TestSyntheticUpgradeV012(t *testing.T) {
+	dir := os.Getenv("ARA_COMPAT_DIR")
+	if dir == "" || !strings.HasPrefix(filepath.Base(dir), "ara-synthetic-") {
+		t.Fatal("temporary fixture directory required")
+	}
+	phase := os.Getenv("ARA_COMPAT_STEP")
+	if phase != "seed" && phase != "upgrade" && phase != "rollback" {
+		t.Fatal("unknown phase")
+	}
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	ident, err := fedauth.LoadOrCreate(dir, "fixture")
+	check(err)
+	svc, err := service.New(service.StateDir{Root: dir})
+	check(err)
+	store, err := svc.OpenControlStore()
+	check(err)
+	defer store.Close()
+	srv := &server{stateDir: dir, adminPath: "/operator", panelIdent: ident, svc: svc, store: store}
+	var ref upgradeFixture
+	state := filepath.Join(dir, "fixture-only.json")
+	if phase == "seed" {
+		_, err = svc.SetSubscriptionEndpoint(service.SubscriptionEndpoint{Name: "access", Origin: "https://control.example"}, srv.adminPath)
+		check(err)
+		_, err = store.AddNodeFull("edge", "RU", "ru", 1, "edge.example:29443", "edge.example")
+		check(err)
+		_, err = store.AddNodeFull("nl", "NL", "foreign", 2, "", "")
+		check(err)
+		_, err = store.AddNodeFull("us", "US", "foreign", 3, "", "")
+		check(err)
+		tp, err := store.AddTransportProfile(&controlstore.TransportProfile{NodeID: "nl", Role: "transit", Protocol: "vless", Transport: "tcp", Security: "tls", TLS: &transportprofile.TLS{ServerName: "nl.example"}})
+		check(err)
+		ref.Transit = tp.ID
+		cred, err := controlstore.RandomSecret(24)
+		check(err)
+		check(store.SetTransitSecret(tp.ID, cred))
+		_, err = store.AddLink("edge", "nl", "tcp", 2, &tp.ID)
+		check(err)
+		_, err = store.AddLink("edge", "us", "tcp", 3, nil)
+		check(err)
+		volume, device, profile := int64(10000000), int64(8000000), int64(4000000)
+		down, up, slots := int64(10000000), int64(5000000), 4
+		profiles := []service.SubscriptionInput{{Kind: "policy", NodeID: "edge"}, {Kind: "transit", NodeID: "nl", EdgeNodeID: "edge", DownloadBPS: &down, UploadBPS: &up, LimitBytes: &profile}, {Kind: "transit", NodeID: "us", EdgeNodeID: "edge"}}
+		sub, token, err := svc.ProvisionLocalSubscription("demo", "Fixture", &volume, time.Hour, profiles, &slots, "edge", 0)
+		check(err)
+		ref.Sub, ref.Grace = sub.ID, token
+		ref.Current, _, err = svc.SubscriptionRotateToken(sub.ID, time.Hour)
+		check(err)
+		check(srv.saveSubscriptionLink(sub.ID, ref.Current))
+		dev, _, err := store.CreateDevice("demo", "secondary")
+		check(err)
+		ref.Device, err = store.IssueSubscriptionDeviceLink(sub.ID, ident.PanelID, dev.ID)
+		check(err)
+		check(store.SetSubscriptionDeviceLimit(sub.ID, dev.ID, &device))
+		check(store.SetSubscriptionRate(sub.ID, &down, &up))
+		_, _, err = store.QuotaReport(sub.ID, dev.ID, 1024, 256)
+		check(err)
+		ps, err := store.ListSubscriptionProfiles(sub.ID)
+		check(err)
+		grant, err := store.ProfileReserve(ident.PanelID, sub.ID, controlstore.ProfileKey(ps[1]), "edge", dev.ID, "fixture-reservation-0001", 8192)
+		check(err)
+		check(store.ProfileClose(ident.PanelID, sub.ID, "edge", grant.ID, 512))
+		dead, rejected, err := svc.ProvisionLocalSubscription("old", "Revoked", nil, time.Hour, profiles[:1], nil, "edge", 0)
+		check(err)
+		check(store.RevokeSubscription(dead.ID))
+		ref.Revoked = rejected
+		b, err := json.Marshal(ref)
+		check(err)
+		check(os.WriteFile(state, b, 0600))
+	} else {
+		b, err := os.ReadFile(state)
+		check(err)
+		check(json.Unmarshal(b, &ref))
+	}
+	ps, err := store.ListSubscriptionProfiles(ref.Sub)
+	check(err)
+	if len(ps) != 3 || ps[0].RoutePort != 0 || ps[1].RoutePort == 0 || ps[2].RoutePort == 0 || ps[2].RoutePort == ps[1].RoutePort {
+		t.Fatal("route grant changed")
+	}
+	for _, p := range ps[1:] {
+		if port, ok := store.RoutePortOf("edge", p.NodeID); !ok || port != p.RoutePort {
+			t.Fatal("registry disagreement")
+		}
+	}
+	used, limit, err := store.QuotaUsage(ref.Sub)
+	check(err)
+	if used != 1024 || limit == nil || *limit != 10000000 {
+		t.Fatal("account quota changed")
+	}
+	rates, limits, down, up, err := store.LoadSubscriptionTransferState(ref.Sub)
+	check(err)
+	_, dev, err := store.FindSubscriptionDeviceLink(ref.Device)
+	check(err)
+	if rates[dev] != 1024 || limits[dev] == nil || *limits[dev] != 8000000 || down == nil || *down != 10000000 || up == nil || *up != 5000000 {
+		t.Fatal("device quota or shared rates changed")
+	}
+	spent, err := store.ProfileSpends(ref.Sub)
+	check(err)
+	if spent[controlstore.ProfileKey(ps[1])].Committed != 512 {
+		t.Fatal("profile budget reset")
+	}
+	transportProfile, err := store.GetTransportProfile(ref.Transit)
+	check(err)
+	if transportProfile.Protocol != "vless" || transportProfile.TLS.ServerName != "nl.example" {
+		t.Fatal("old transit profile lost")
+	}
+	if key, err := store.TransitSecret(ref.Transit); err != nil || key == "" {
+		t.Fatal("transit secret unavailable")
+	}
+	links, err := store.ListLinks()
+	check(err)
+	if len(links) != 2 || links[0].ProfileID == nil || *links[0].ProfileID != ref.Transit || links[1].ProfileID != nil {
+		t.Fatal("link binding changed")
+	}
+	contents := map[string]any{}
+	w := httptest.NewRecorder()
+	srv.handleSavedSubscriptionLink(w, httptest.NewRequest("GET", "/api/v1/subscriptions/link?id="+ref.Sub, nil))
+	var saved struct {
+		Saved bool
+		URL   string
+	}
+	check(json.Unmarshal(w.Body.Bytes(), &saved))
+	if !saved.Saved || saved.URL != "https://control.example/access/"+ref.Current {
+		t.Fatal("vault no longer opens saved link")
+	}
+	for name, tok := range map[string]string{"current": ref.Current, "grace": ref.Grace, "device": ref.Device, "revoked": ref.Revoked} {
+		for _, suffix := range []string{"", "?format=links", "?format=links&protocol=trojan"} {
+			w := httptest.NewRecorder()
+			r := httptest.NewRequest("GET", "/access/synthetic"+suffix, nil)
+			r.SetPathValue("subscription_service", "access")
+			r.SetPathValue("subscription_token", tok)
+			srv.handleSubFetch(w, r)
+			if name == "revoked" {
+				if w.Code != 401 {
+					t.Fatal("revocation changed")
+				}
+				continue
+			}
+			if w.Code != 200 {
+				t.Fatalf("%s %s returned %d", name, suffix, w.Code)
+			}
+			if suffix != "" {
+				contents[name+suffix] = fmt.Sprintf("%x", sha256.Sum256(w.Body.Bytes()))
+				continue
+			}
+			var view map[string]any
+			check(json.Unmarshal(w.Body.Bytes(), &view))
+			delete(view, "generated_at")
+			profiles := view["profiles"].([]any)
+			if len(profiles) != 3 {
+				t.Fatal("catalog size changed")
+			}
+			for _, raw := range profiles {
+				row := raw.(map[string]any)
+				ob := row["client_config"].(map[string]any)["outbounds"].([]any)[0].(map[string]any)
+				if phase == "upgrade" {
+					if row["transport"] != "tcp" || row["route_key"] == nil || ob["packet_encoding"] != "" || ob["transport"] != nil {
+						t.Fatal("wrong legacy defaults")
+					}
+					delete(row, "route_key")
+					delete(row, "transport")
+					delete(ob, "packet_encoding")
+				}
+			}
+			normalized, err := json.Marshal(view)
+			check(err)
+			contents[name] = fmt.Sprintf("%x", sha256.Sum256(normalized))
+		}
+	}
+	if contents["current"] != contents["grace"] || contents["current"] == contents["device"] {
+		t.Fatal("device identity changed")
+	}
+	b, err := json.Marshal(contents)
+	check(err)
+	check(os.WriteFile(filepath.Join(dir, phase+".json"), b, 0600))
+}

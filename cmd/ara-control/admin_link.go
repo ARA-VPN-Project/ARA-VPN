@@ -96,58 +96,8 @@ func initializeAdminAccess(dir, override string) (adminAccess, error) {
 	return access, nil
 }
 
-// privateValue publishes a fully written file without replacing an existing
-// value, including when first startup overlaps with installer initialization.
 func privateValue(dir, name, pathPrefix string, size int) (string, error) {
-	path := filepath.Join(dir, name)
-	read := func() (string, error) {
-		info, err := os.Lstat(path)
-		if err != nil {
-			return "", err
-		}
-		if !info.Mode().IsRegular() || info.Mode().Perm() != 0o600 || info.Size() > 4096 {
-			return "", fmt.Errorf("%s must be a regular 0600 file", name)
-		}
-		value, err := os.ReadFile(path)
-		return strings.TrimSpace(string(value)), err
-	}
-	if value, err := read(); !errors.Is(err, os.ErrNotExist) {
-		return value, err
-	}
-
-	value, err := randomHex(size)
-	if err != nil {
-		return "", err
-	}
-	if pathPrefix != "" {
-		value = "/" + pathPrefix + value
-	}
-	f, err := os.CreateTemp(dir, ".admin-*")
-	if err != nil {
-		return "", err
-	}
-	defer os.Remove(f.Name())
-	if _, err = fmt.Fprintln(f, value); err == nil {
-		err = f.Sync()
-	}
-	if closeErr := f.Close(); err == nil {
-		err = closeErr
-	}
-	if err != nil {
-		return "", err
-	}
-	if err := os.Link(f.Name(), path); err != nil {
-		if errors.Is(err, os.ErrExist) {
-			return read()
-		}
-		return "", err
-	}
-	d, err := os.Open(dir)
-	if err != nil {
-		return "", err
-	}
-	defer d.Close()
-	return value, d.Sync()
+	return service.LoadOrCreatePrivateValue(dir, name, pathPrefix, size)
 }
 
 func (a adminAccess) webPath() string { return a.path + "-" + a.webSecret }

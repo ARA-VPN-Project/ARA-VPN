@@ -11,7 +11,7 @@ async function loadSubscriptionActivity(details, quiet=false) {
     for (const row of details.querySelectorAll('[data-seen-device]')) {
       const at = data.last_reported_unix?.[row.dataset.seenDevice];
       row.textContent = at ? pi('Последняя передача · ','Last reported traffic · ')+new Date(at*1000).toLocaleString()
-        : pi('Передача ещё не зафиксирована','No traffic reported yet');
+        : pi('Данных о трафике пока нет','No traffic reported yet');
     }
     renderSubscriptionActivity(plot,data);
   } catch (err) {
@@ -23,7 +23,7 @@ async function loadSubscriptionActivity(details, quiet=false) {
 function renderSubscriptionActivity(plot,data) {
   const points = data.buckets || [];
   if (!points.length) {
-    plot.textContent = pi('За этот период нет подтверждённых передач.','No reported transfers for this period.');
+    plot.textContent = pi('За выбранный период трафик не зарегистрирован.','No reported transfers for this period.');
     return;
   }
   const time = at => new Date(at*1000).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -52,7 +52,7 @@ function renderSubscriptionActivity(plot,data) {
   const totalRU=points.reduce((n,p)=>n+p.ru_bytes,0);
   const totalForeign=points.reduce((n,p)=>n+p.foreign_bytes,0);
   const unknown=points.reduce((n,p)=>n+p.bytes-p.ru_bytes-p.foreign_bytes,0);
-  const ru=pi('Выход RU','RU exit'), foreign=pi('Зарубежный выход','Foreign exit');
+  const ru=pi('Выход в России','RU exit'), foreign=pi('Зарубежный выход','Foreign exit');
   plot.innerHTML='<div class="activity-summary"><span>'+pi('Пик трафика','Traffic peak')+
     ' <strong>'+esc(amount(peak.bytes)+interval)+'</strong> · '+esc(time(peak.at_unix))+'</span><span>'+
     pi('Максимум устройств','Peak devices')+' <strong>'+active+'</strong>'+esc(interval)+'</span></div>'+
@@ -61,7 +61,7 @@ function renderSubscriptionActivity(plot,data) {
     (unknown>0?'<span>'+pi('Выход не указан','Exit unspecified')+' <strong>'+esc(amount(unknown))+'</strong></span>':'')+'</div>'+
     svg('ru_bytes',peak.bytes,ru,'activity-ru')+
     svg('foreign_bytes',peak.bytes,foreign,'activity-foreign')+
-    svg('devices',active,pi('Устройства с передачей','Devices with traffic'),'activity-devices')+
+    svg('devices',active,pi('Активные устройства','Devices with traffic'),'activity-devices')+
     '<div class="activity-axis"><span>'+esc(start)+'</span><span>'+esc(end)+'</span></div>';
 }
 
@@ -69,18 +69,12 @@ async function editSubscriptionDeviceAccess(button,action) {
   const id = button.dataset.id, device_id = button.dataset.device;
   if (action==='revoke') {
     if (!await confirmAction(pi('Отозвать устройство?','Revoke this device?'),
-      pi('Ключ и ссылки устройства перестанут работать во всех подписках этого аккаунта.','This device’s key and links will stop working across this account’s subscriptions.'))) return;
+      pi('Ключ и ссылки устройства перестанут работать во всех подписках пользователя.','This device’s key and links will stop working across this account’s subscriptions.'))) return;
     await api('POST','/api/v1/subscriptions/device-access',{id,device_id,action}).then(loadAll).catch(panelError);
     return;
   }
   if (action==='link') {
-    try {
-      const result=await api('POST','/api/v1/subscriptions/device-access',{id,device_id,action});
-      const content=document.createElement('div');
-      fillSubscriptionLink(content,result.url);
-      await openAction(pi('Ссылка устройства','Device link'),content,pi('Готово','Done'));
-    } catch(err) { panelError(err); }
-    return;
+    return showDeviceLink(button);
   }
   const content=document.createElement('div');
   const label=document.createElement('label');
@@ -96,7 +90,7 @@ async function editSubscriptionDeviceAccess(button,action) {
   label.append(input);
   const hint=document.createElement('p');
   hint.className='muted';
-  hint.textContent=pi('Пустое поле — без срока. Изменение действует во всех подписках аккаунта.','Leave blank for no expiry. Applies across this account’s subscriptions.');
+  hint.textContent=pi('Оставьте поле пустым для бессрочного доступа. Срок действует во всех подписках пользователя.','Leave blank for no expiry. Applies across this account’s subscriptions.');
   content.append(label,hint);
   const saved=await openAction(pi('Срок доступа устройства','Device access expiry'),content,pi('Сохранить','Save'),
     values=>api('POST','/api/v1/subscriptions/device-access',{id,device_id,action,expires_unix:values.expiry?Math.floor(new Date(values.expiry).getTime()/1000):0}));
@@ -112,15 +106,15 @@ async function checkNodeConnection(button) {
     content,pi('Готово','Done'));
   try {
     const result=await api('GET','/api/v1/nodes/check?id='+encodeURIComponent(button.dataset.id));
-    message.textContent=pi('DNS, TCP и TLS проверены с панели. Проверка выхода — последнее наблюдение Edge.',
+    message.textContent=pi('Панель проверяет DNS, TCP и TLS. Состояние выхода указано по последнему отчёту входного узла.',
       'DNS, TCP and TLS are tested from this panel. Exit check is the latest Edge observation.');
     const labels={dns:'DNS',tcp:'TCP',tls:'TLS',exit_canary:pi('Выход в интернет','Internet exit')};
-    const statuses={ok:pi('Работает','Working'),failed:pi('Ошибка','Failed'),skipped:pi('Нет проверки','Not checked')};
-    const reasons={no_ingress:pi('Нет клиентского входа','No client ingress'),ip_literal:pi('Задан IP','IP address configured'),
-      resolve_failed:pi('Имя не разрешилось','Name did not resolve'),invalid_endpoint:pi('Некорректный адрес','Invalid address'),
-      non_public_address:pi('Адрес непубличный','Address is not public'),connect_failed:pi('Порт недоступен','Port is unreachable'),
-      handshake_failed:pi('TLS или сертификат не прошёл проверку','TLS or certificate validation failed'),
-      no_exit_observation:pi('Нет свежего отчёта Edge','No recent Edge report'),exit_unhealthy:pi('Последняя проба выхода не прошла','Latest exit probe failed')};
+    const statuses={ok:pi('Работает','Working'),failed:pi('Ошибка','Failed'),skipped:pi('Проверка не проводилась','Not checked')};
+    const reasons={no_ingress:pi('Нет клиентского входа','No client ingress'),ip_literal:pi('Указан IP-адрес','IP address configured'),
+      resolve_failed:pi('Не удалось определить IP-адрес по имени','Name did not resolve'),invalid_endpoint:pi('Некорректный адрес','Invalid address'),
+      non_public_address:pi('Адрес недоступен из интернета','Address is not public'),connect_failed:pi('Порт недоступен','Port is unreachable'),
+      handshake_failed:pi('Ошибка TLS или проверки сертификата','TLS or certificate validation failed'),
+      no_exit_observation:pi('Нет актуального отчёта входного узла','No recent Edge report'),exit_unhealthy:pi('Последняя проверка выхода завершилась ошибкой','Latest exit probe failed')};
     const list=document.createElement('ul');
     for(const step of result.steps){
       const item=document.createElement('li');
@@ -136,7 +130,7 @@ async function checkNodeConnection(button) {
 function previewSubscriptionEndpoint(form){
   const origin=form.elements.origin.value.trim().replace(/\/$/,'');
   const name=form.elements.name.value.trim();
-  form.querySelector('output').textContent=origin&&name?origin+'/'+name+'/'+pi('<ключ>','<key>'):pi('Заполните домен и имя сервиса','Enter the domain and service name');
+  form.querySelector('output').textContent=origin&&name?origin+'/'+name+'/'+pi('<ключ>','<key>'):pi('Укажите домен и имя сервиса','Enter the domain and service name');
 }
 
 let subscriptionEndpointLoaded=false;
@@ -168,23 +162,39 @@ async function saveSubscriptionEndpoint(event){
 function clearSubscriptionLinks(){
   sessionSubscriptionLinks.clear();
 }
-function fillSubscriptionLink(target,url,settings={}){
+async function fillSubscriptionLink(target,url,settings={}){
   target.replaceChildren();
   if(!url)return;
   const box=document.createElement('div');box.className='settings-empty subscription-share';
+  target.append(box);
+  const unavailable=()=>{
+    if(!box.isConnected)return;
+    const retry=document.createElement('button');retry.type='button';retry.className='secondary';
+    retry.textContent=pi('Проверить ещё раз','Check again');
+    retry.onclick=()=>void fillSubscriptionLink(target,url,settings);
+    box.replaceChildren(pi('Нет доступных форматов. Проверьте срок действия подписки, доступ устройства и состояние входных узлов.',
+      'No formats available. Check the subscription, device and listeners.'),retry);
+  };
+  box.textContent=pi('Проверяем доступные форматы…','Checking available formats…');
+  let formats;
+  try{
+    const result=await api('POST','/api/v1/subscriptions/qr',{url,formats_only:true});
+    if(!box.isConnected)return;
+    if(!result?.formats)return unavailable();
+    formats=availableFormats(result.formats);
+    if(!formats.length)return unavailable();
+  }catch(err){return unavailable()}
+  box.replaceChildren();
   const options=document.createElement('select');
   options.setAttribute('aria-label',pi('Формат подключения','Connection format'));
-  const formats=[['mobile',pi('VLESS · мобильные клиенты','VLESS · mobile clients')]];
-  if(LOCAL_TROJAN)formats.push(['trojan',pi('Trojan · мобильные клиенты','Trojan · mobile clients')]);
-  formats.push(['ara',pi('Клиент ARA','ARA client')]);
   for(const [value,label] of formats)options.add(new Option(label,value));
   const current=()=>{
     const link=new URL(url);
     if(options.value!=='ara')link.searchParams.set('format','links');
-    if(options.value==='trojan')link.searchParams.set('protocol','trojan');
+    if(!['mobile','ara'].includes(options.value))link.searchParams.set('protocol',options.value);
     return link.href;
   };
-  options.value=formats.some(([value])=>value===settings.format)?settings.format:'mobile';
+  options.value=formats.some(([value])=>value===settings.format)?settings.format:formats[0][0];
   const input=document.createElement('input');
   input.type='url';input.readOnly=true;input.value=current();
   input.setAttribute('aria-label',pi('Ссылка подписки','Subscription link'));
@@ -198,19 +208,21 @@ function fillSubscriptionLink(target,url,settings={}){
     catch(err){panelError(err)}
   });
   const qrSlot=document.createElement('div');
-  const qr=button(pi('Показать QR','Show QR'),async()=>{
+  const qr=button(pi('Показать QR-код','Show QR'),async()=>{
     if(qrSlot.firstChild){qrSlot.replaceChildren();return}
     const requested=current();
+    copy.disabled=true;
     try{
       const result=await api('POST','/api/v1/subscriptions/qr',{url:requested});
       if(!box.isConnected||current()!==requested)return;
-      const img=document.createElement('img');img.alt=pi('QR подключения','Connection QR');
-      img.src='data:image/png;base64,'+result.png;qrSlot.replaceChildren(img);
-    }catch(err){if(box.isConnected)panelError(err)}
+      if(!result?.png)return unavailable();
+      const img=document.createElement('img');img.alt=pi('QR-код для подключения','Connection QR');
+      img.src='data:image/png;base64,'+result.png;qrSlot.replaceChildren(img);copy.disabled=false;
+    }catch(err){if(current()===requested)unavailable()}
   });
-  options.onchange=()=>{input.value=current();qrSlot.replaceChildren();copy.textContent=pi('Скопировать ссылку','Copy link');if(settings.showQR)void qr.onclick()};
+  options.onchange=()=>{input.value=current();qrSlot.replaceChildren();copy.disabled=false;copy.textContent=pi('Скопировать ссылку','Copy link');if(settings.showQR)void qr.onclick()};
   actions.append(options,copy);
   if(!settings.showQR)actions.append(qr);
-  box.append(actions,input,qrSlot);target.append(box);
+  box.append(actions,input,qrSlot);
   if(settings.showQR)void qr.onclick();
 }

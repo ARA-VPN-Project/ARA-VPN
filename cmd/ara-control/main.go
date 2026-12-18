@@ -30,6 +30,7 @@ import (
 )
 
 type server struct {
+	managementListen  string
 	nodeCheck         sync.Mutex
 	stateDir          string
 	store             *controlstore.Store
@@ -46,6 +47,8 @@ type server struct {
 	monitorEdge       bool
 	httpsEnabled      bool
 	edgeStatusPath    string
+	nodeLog           nodeEventLog
+	policyEdit        sync.Mutex
 	monitorCloudflare bool
 	nodeAccessSocket  string
 }
@@ -186,6 +189,9 @@ func main() {
 	if err := s.initializeSubscriptionEndpoint(); err != nil {
 		log.Fatalf("subscription endpoint: %v", err)
 	}
+	s.managementListen = *listen
+	store.SetManagementListen(*listen)
+	svc.ManagementListen = *listen
 	s.edgeStatusPath = *edgeStatus
 	s.routes()
 
@@ -201,6 +207,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go s.routeListBackground(ctx)
+	go s.observeNodeEvents(ctx)
 	if mon != nil && (s.monitorEdge || s.monitorCloudflare) {
 		go collectMonitoring(ctx, mon, *edgeStatus, *cloudflare)
 	}
@@ -235,6 +242,7 @@ func (s *server) routes() {
 	s.mux.HandleFunc("/api/v1/links", s.auth(s.handleLinks))
 	s.mux.HandleFunc("/api/v1/links/revoke", s.auth(s.handleLinkRevoke))
 	s.mux.HandleFunc("/api/v1/policy", s.auth(s.handlePolicy))
+	s.mux.HandleFunc("/api/v1/policy/previous", s.auth(s.handlePolicyPrevious))
 	s.mux.HandleFunc("/api/v1/policy/lists", s.auth(s.handleRouteLists))
 	s.mux.HandleFunc("/api/v1/policy/lists/refresh", s.auth(s.handleRouteLists))
 	s.mux.HandleFunc("/api/v1/policy/presets", s.auth(s.handleRoutePresets))
@@ -262,6 +270,13 @@ func (s *server) routes() {
 	s.mux.HandleFunc("/api/v1/nodes/revoke", s.auth(s.handleNodeRevoke))
 	s.mux.HandleFunc("/api/v1/audit", s.auth(s.handleAudit))
 	s.mux.HandleFunc("/api/v1/capabilities", s.auth(s.handleCapabilities))
+	s.mux.HandleFunc("/api/v1/observed-exits", s.auth(s.handleObservedExits))
+	s.mux.HandleFunc(eventExchangePath, s.handleSharedEvents)
+	s.mux.HandleFunc("/api/v1/panel/event-links", s.auth(s.handleEventLinks))
+	s.mux.HandleFunc("/api/v1/panel/events", s.auth(s.handleRemoteEvents))
+	s.mux.HandleFunc("/api/v1/node-events", s.auth(s.handleNodeEvents))
+	s.mux.HandleFunc("/api/v1/node-report", s.handleNodeReport)
+	s.mux.HandleFunc("/api/v1/client-transports", s.auth(s.handleClientTransports))
 	s.mux.HandleFunc("/api/v1/transit-profiles", s.auth(s.handleTransitProfiles))
 	s.mux.HandleFunc("/api/v1/transit-profiles/revoke", s.auth(s.handleTransitProfileRevoke))
 	s.mux.HandleFunc("/api/v1/links/set-profile", s.auth(s.handleLinkSetProtocol))
@@ -642,24 +657,17 @@ func (s *server) handleLinks(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"links": links})
 	case http.MethodPost:
 		var req struct {
+			controlstore.TransportOrder
 			EdgeID    string  `json:"edge_id"`
 			ExitID    string  `json:"exit_id"`
 			Transport string  `json:"transport"`
 			Priority  int     `json:"priority"`
 			ProfileID *string `json:"profile_id"`
 		}
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10)).Decode(&req); err != nil {
-			http.Error(w, `{"error":"VALIDATION_FAILED"}`, http.StatusBadRequest)
+		if !decodeLinkRequest(w, r, &req) {
 			return
 		}
-		if local := os.Getenv("ARA_LOCAL_SUB_EDGE"); local != "" && local == req.EdgeID && os.Getenv("ARA_REQUIRE_SERVING_ROUTES") == "1" {
-			if _, err := s.store.AllocateRoutePort(req.EdgeID, req.ExitID); err != nil {
-				writeErr(w, err)
-				return
-			}
-		}
-
-		l, err := s.store.AddLink(req.EdgeID, req.ExitID, req.Transport, req.Priority, req.ProfileID)
+		l, err := s.store.AddLinkWithOrder(req.EdgeID, req.ExitID, req.Transport, req.Priority, req.ProfileID, req.TransportOrder)
 		if err != nil {
 			writeErr(w, err)
 			return

@@ -16,13 +16,13 @@
   const fmt = value => Number.isFinite(value) ? number.format(value) : '—';
   const stateLabel = state => ({
     healthy: pi('Доступен', 'Reachable'),
-    suspect: pi('Нестабильно', 'Unstable'),
+    suspect: pi('Работает нестабильно', 'Unstable'),
     recovering: pi('Восстанавливается', 'Recovering'),
-    degraded: pi('Ухудшение', 'Degraded'),
-    quarantined: pi('Карантин', 'Quarantined'),
+    degraded: pi('Качество связи снизилось', 'Degraded'),
+    quarantined: pi('Временно исключён', 'Quarantined'),
     down: pi('Недоступен', 'Unreachable'),
-    stale: pi('Устарело', 'Stale'),
-  })[state] || pi('Нет наблюдений', 'No observation');
+    stale: pi('Данные устарели', 'Stale'),
+  })[state] || pi('Нет данных', 'No observation');
 
   function empty(title, hint) {
     return '<div class="plot-area plot-empty"><strong>' + title + '</strong><span>' + hint + '</span></div>';
@@ -95,9 +95,9 @@
     const reachable = freshNodes.filter(s => s.state === 'healthy').length;
     byID('summary').innerHTML =
       '<span class="pill ok">' + pi('Панель доступна', 'Control Center reachable') + '</span>' +
-      '<b>' + (freshNodes.length ? reachable + ' / ' + freshNodes.length + ' ' + pi('наблюдаемых выходов доступны', 'observed exits reachable')
-        : pi('Нет свежих наблюдений выходов', 'No fresh exit observations')) + '</b>' +
-      (records.length ? '<span class="muted">' + pi('Последняя точка · ', 'Latest sample · ') + clock.format(records.at(-1).time) + '</span>' : '');
+      '<b>' + (freshNodes.length ? reachable + ' / ' + freshNodes.length + ' ' + pi('выходов доступны', 'observed exits reachable')
+        : pi('Нет актуальных данных о выходных узлах', 'No fresh exit observations')) + '</b>' +
+      (records.length ? '<span class="muted">' + pi('Данные на ', 'Latest sample · ') + clock.format(records.at(-1).time) + '</span>' : '');
 
     if (traffic.length) {
       const last = traffic.at(-1);
@@ -106,11 +106,11 @@
         pi('Отдача', 'Upload') + ' <b>' + fmt(last.up_mbps) + '</b> Mbit/s</span></div>' +
         graph([{style: 'plot-primary', points: traffic.map(s => ({at: s.time, value: s.down_mbps}))},
           {style: 'plot-upload', points: traffic.map(s => ({at: s.time, value: s.up_mbps}))}], 'Mbit/s', start, now, chartInterval) +
-        '<p class="monitor-note">' + pi('Среднее за интервал сбора · последняя точка ', 'Mean over collection interval · latest sample ') + clock.format(last.time) + '</p>';
+        '<p class="monitor-note">' + pi('Среднее за интервал · последнее измерение ', 'Mean over collection interval · latest sample ') + clock.format(last.time) + '</p>';
     } else {
       byID('traffic').innerHTML = empty(pi('Нет данных за этот период', 'No data for this period'),
-        observations.edge_enabled ? pi('Нужны два свежих снимка счётчиков Edge.', 'Waiting for two fresh Edge counter snapshots.')
-          : pi('Подключите файл статуса Edge в настройках запуска панели.', 'Connect the Edge status file in Control Center startup settings.'));
+        observations.edge_enabled ? pi('Для расчёта скорости нужны два последовательных измерения входного узла.', 'Waiting for two fresh Edge counter snapshots.')
+          : pi('В параметрах запуска панели укажите путь к файлу состояния входного узла.', 'Connect the Edge status file in Control Center startup settings.'));
     }
 
     const selection = targetSelect.value;
@@ -130,21 +130,21 @@
       const percentiles = period.value==='1h' && ordered.length >= 20 ? '<span>p50 <b>' + percentile(.5) + '</b> · p95 <b>' +
         percentile(.95) + '</b> ms</span>' : '';
       byID('latency').innerHTML = '<div class="plot-legend"><span><i class="legend-swatch"></i>' +
-        (period.value==='1h'?pi('Последний замер', 'Latest measurement'):pi('Среднее в последнем интервале','Mean in last interval')) + ' <b>' + fmt(successful.at(-1).rtt_ms) + ' ms</b></span>' + percentiles + '</div>' +
+        (period.value==='1h'?pi('Последний замер', 'Latest measurement'):pi('Среднее за последний интервал','Mean in last interval')) + ' <b>' + fmt(successful.at(-1).rtt_ms) + ' ms</b></span>' + percentiles + '</div>' +
         graph([{style: 'plot-primary', points: latency.map(s => ({at: s.time, value: s.rtt_ms}))}], 'ms', start, now, chartInterval) +
         '<p class="monitor-note">' + (selected?.kind === 'node'
-          ? pi('Тестовый HTTP-обмен через выход от Edge', 'HTTP canary through the exit from Edge')
-          : pi('Время установки TCP-соединения от панели', 'TCP connect time from Control Center')) + '</p>';
+          ? pi('Время ответа на HTTP-запрос с входного узла через выбранный выход', 'HTTP canary through the exit from Edge')
+          : pi('Время установки TCP-соединения с панели', 'TCP connect time from Control Center')) + '</p>';
     } else {
       byID('latency').innerHTML = empty(pi('Нет успешных замеров', 'No successful measurements'),
-        pi('Точки появятся после успешных проверок.', 'Points appear after successful probes.'));
+        pi('График появится после первой успешной проверки.', 'Points appear after successful probes.'));
     }
     byID('nodes').innerHTML = nodes.length ? nodes.map(s => row(s, probes.filter(p => p.kind === 'node' && p.target === s.target), now, interval)).join('') :
-      '<p class="muted">' + pi('Пока нет данных от Edge.', 'Waiting for observations from Edge.') + '</p>';
+      '<p class="muted">' + pi('Данные от входного узла ещё не поступили.', 'Waiting for observations from Edge.') + '</p>';
     byID('external').innerHTML = external.length ? external.map(target => row(target, probes.filter(s => s.kind === 'target' && s.target === target.target), now, interval)).join('') :
       '<p class="muted">' + (observations.cloudflare_enabled
-        ? pi('Ожидаем первую проверку.', 'Waiting for the first probe.')
-        : pi('Проверка выключена. Включение: --monitor-cloudflare.', 'Probe is off. Enable with --monitor-cloudflare.')) + '</p>';
+        ? pi('Первая проверка ещё не завершена.', 'Waiting for the first probe.')
+        : pi('Для этой проверки запустите панель с параметром --monitor-cloudflare.', 'Probe is off. Enable with --monitor-cloudflare.')) + '</p>';
   }
 
   async function load() {
@@ -159,7 +159,7 @@
       loadedPeriod = choice;
       if (choice===period.value) render();
     } catch {
-      byID('summary').textContent = pi('История мониторинга недоступна. Повторите обновление.', 'Monitoring history unavailable. Try refreshing.');
+      byID('summary').textContent = pi('Не удалось загрузить историю мониторинга. Обновите страницу.', 'Monitoring history unavailable. Try refreshing.');
       if (!observations) {
         byID('traffic').innerHTML = byID('latency').innerHTML = empty(pi('Данные недоступны', 'Data unavailable'), '');
       }

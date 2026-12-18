@@ -2,7 +2,7 @@
   {
     "id": "google",
     "title": "Google · YouTube · Gemini",
-    "pack": "stream ai google attachment",
+    "pack": "stream ai google attachment ai-full",
     "action": "FOREIGN_POOL",
     "suffix": [
       "google.com",
@@ -65,7 +65,48 @@
       "notebooklm.google",
       "antigravity.google",
       "ai.google.dev",
-      "googleplay.com"
+      "googleplay.com",
+      "chrome.com",
+      "chromium.org",
+      "firebase.com",
+      "google.dev",
+      "google.org",
+      "withgoogle.com",
+      "gemma.ai",
+      "g.ai",
+      "youtube-3rd-party.com",
+      "youtubegaming.com",
+      "youtubego.com",
+      "youtubemobilesupport.com",
+      "withyoutube.com",
+      "youtube.ru",
+      "youtube.kz",
+      "youtube.com.ua",
+      "youtube.de",
+      "youtube.nl",
+      "youtube.fr",
+      "youtube.co.uk",
+      "youtube.co.jp",
+      "youtube.com.tr",
+      "youtube.ca",
+      "youtube.com.au",
+      "youtube.com.br",
+      "youtube.it",
+      "youtube.es",
+      "youtube.com.tw",
+      "youtube.ge",
+      "youtube.am",
+      "youtube.by",
+      "youtube.ae",
+      "youtube.co.in",
+      "youtube.pl",
+      "youtube.com.mx",
+      "youtube.co.kr",
+      "youtube.ch",
+      "youtube.at",
+      "youtube.com.hk",
+      "youtube.be",
+      "youtube.se"
     ],
     "extra_exact": [
       "stitch.withgoogle.com"
@@ -87,7 +128,11 @@
     "examples": [
       "project.web.app"
     ],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "firebase.dev",
+      "firebase.io"
+    ]
   },
   {
     "id": "telegram",
@@ -136,7 +181,9 @@
       "tg.dev",
       "ton.org",
       "toncenter.com",
-      "usercontent.dev"
+      "usercontent.dev",
+      "tx.me",
+      "telega.one"
     ]
   },
   {
@@ -156,7 +203,10 @@
     ],
     "optional": false,
     "extra_suffix": [
-      "whatsapp.org"
+      "whatsapp.org",
+      "whatsapp.tv",
+      "whatsapp.cc",
+      "whatsappbrand.com"
     ]
   },
   {
@@ -187,7 +237,20 @@
       "ig.me",
       "fbcdn.com",
       "fbsbx.com",
-      "fbsbx.net"
+      "fbsbx.net",
+      "meta.ai",
+      "meta.com",
+      "oculus.com",
+      "workplace.com",
+      "workplace.net",
+      "igsonar.com",
+      "igtv.com",
+      "instagram-engineering.com",
+      "fbmessenger.com",
+      "m.me",
+      "metaaiusercontent.com",
+      "metaaivm.com",
+      "llama.com"
     ]
   },
   {
@@ -209,13 +272,26 @@
       "x.ai",
       "grok.com",
       "tweetdeck.com",
-      "twitteroauth.com"
+      "twitteroauth.com",
+      "cms-twdigitalassets.com",
+      "periscope.tv",
+      "pscp.tv",
+      "twitter.jp",
+      "twittercommunity.com",
+      "twitterinc.com",
+      "twitterstat.us",
+      "twtrdns.net",
+      "twttr.com",
+      "twttr.net"
+    ],
+    "extra_exact": [
+      "twitter.map.fastly.net"
     ]
   },
   {
     "id": "grok",
     "title": "Grok",
-    "pack": "stream ai",
+    "pack": "stream ai ai-full",
     "action": "FOREIGN_POOL",
     "suffix": [
       "x.ai",
@@ -223,7 +299,14 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": false
+    "optional": false,
+    "extra_suffix": [
+      "grokbot.com",
+      "grokipedia.com"
+    ],
+    "extra_exact": [
+      "grok.x.com"
+    ]
   },
   {
     "id": "discord",
@@ -250,16 +333,27 @@
     "extra_suffix": [
       "discord-activities.com",
       "discordactivities.com",
-      "dis.gd"
+      "dis.gd",
+      "discord.co",
+      "discord.design",
+      "discord.dev",
+      "discord.gifts",
+      "discord.new",
+      "discord.store",
+      "discord.tools",
+      "discordmerch.com",
+      "discordpartygames.com",
+      "discordsays.com"
     ],
     "extra_exact": [
-      "discord-attachments-uploads-prd.storage.googleapis.com"
+      "discord-attachments-uploads-prd.storage.googleapis.com",
+      "hammerandchisel.ssl.zendesk.com"
     ]
   },
   {
     "id": "tiktok",
     "title": "TikTok",
-    "pack": "stream attachment",
+    "pack": "stream attachment social-games",
     "action": "FOREIGN_POOL",
     "suffix": [
       "tiktok.com",
@@ -269,7 +363,8 @@
     ],
     "exact": [],
     "examples": [
-      "www.tiktok.com"
+      "www.tiktok.com",
+      "sf16-website-login.neutral.ttwstatic.com"
     ],
     "optional": false,
     "extra_suffix": [
@@ -283,7 +378,28 @@
       "tiktok-row.net",
       "tiktokstaticb.com",
       "ttcdn-us.com",
-      "ttlivecdn.com"
+      "ttlivecdn.com",
+      "tiktokeu-cdn.com",
+      "tiktokvapp.com",
+      "tiktokw.eu",
+      "tiktokw.us",
+      "ttwstatic.com",
+      "tiktokcdn.com.akamaized.net",
+      "tiktokcdn.com.edgesuite.net",
+      "tiktokcdn-us.com.edgesuite.net",
+      "tiktokv.com.edgekey.net",
+      "tiktokv.com.edgesuite.net",
+      "musical.ly",
+      "tik-tokapi.com",
+      "tiktok-minis.com",
+      "tiktokglobalshopv.com",
+      "tiktokminis.us",
+      "tiktokshop.com",
+      "ttoverseaus.net"
+    ],
+    "extra_exact": [
+      "p16-tiktokcdn-com.akamaized.net",
+      "p16-tiktok-dm-sticker-sign-sg.ibyteimg.com"
     ]
   },
   {
@@ -348,7 +464,13 @@
       "sc-static.net",
       "sc-prod.net",
       "snapar.com",
-      "snapkit.com"
+      "snapkit.com",
+      "sc-gw.com",
+      "snap-dev.net",
+      "snapkit.co"
+    ],
+    "extra_exact": [
+      "impala-media-production.s3.amazonaws.com"
     ]
   },
   {
@@ -363,12 +485,21 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": false
+    "optional": false,
+    "extra_suffix": [
+      "licdn.cn",
+      "linkedin.cn"
+    ],
+    "extra_exact": [
+      "l-0005.dc-msedge.net",
+      "l-0005.l-msedge.net",
+      "e122475.dscg.akamaiedge.net"
+    ]
   },
   {
     "id": "openai",
     "title": "OpenAI · ChatGPT · Sora · Codex",
-    "pack": "ai attachment",
+    "pack": "ai attachment ai-full",
     "action": "FOREIGN_POOL",
     "suffix": [
       "openai.com",
@@ -401,7 +532,9 @@
     "optional": false,
     "extra_suffix": [
       "chatgpt.site",
-      "openai.org"
+      "openai.org",
+      "searchgpt.com",
+      "openaifoundation.org"
     ],
     "extra_exact": [
       "host.livekit.cloud",
@@ -412,7 +545,15 @@
       "setup.workos.com",
       "images.workoscdn.com",
       "workos.imgix.net",
-      "challenges.cloudflare.com"
+      "challenges.cloudflare.com",
+      "openai.com.cdn.cloudflare.net",
+      "openaiapi-site.azureedge.net",
+      "openaiassets.blob.core.windows.net",
+      "openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net",
+      "openaicom.imgix.net",
+      "openaicomproductionae4b.blob.core.windows.net",
+      "production-openaicom-storage.azureedge.net",
+      "humb.apple.com"
     ]
   },
   {
@@ -431,12 +572,17 @@
       "rum.browser-intake-datadoghq.com"
     ],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_exact": [
+      "o207216.ingest.us.sentry.io",
+      "o33249.ingest.us.sentry.io",
+      "openai.qualtrics.com"
+    ]
   },
   {
     "id": "claude",
     "title": "Claude · Anthropic",
-    "pack": "ai attachment",
+    "pack": "ai attachment ai-full",
     "action": "FOREIGN_POOL",
     "suffix": [
       "anthropic.com",
@@ -450,7 +596,9 @@
     "examples": [
       "api.anthropic.com",
       "platform.claude.com",
-      "bridge.claudeusercontent.com"
+      "bridge.claudeusercontent.com",
+      "claude.ai",
+      "servd-anthropic-website.b-cdn.net"
     ],
     "optional": false,
     "extra_suffix": [
@@ -460,13 +608,20 @@
       "claude.site",
       "claudemcpclient.com",
       "ant.dev",
-      "claudepages.dev"
+      "claudepages.dev",
+      "antspace.dev",
+      "claudeacademy.com",
+      "claudestudio.com",
+      "anthropic.team"
+    ],
+    "extra_exact": [
+      "servd-anthropic-website.b-cdn.net"
     ]
   },
   {
     "id": "perplexity",
     "title": "Perplexity",
-    "pack": "ai attachment",
+    "pack": "ai attachment ai-full",
     "action": "FOREIGN_POOL",
     "suffix": [
       "perplexity.ai"
@@ -488,7 +643,7 @@
   {
     "id": "copilot",
     "title": "Microsoft Copilot",
-    "pack": "ai attachment",
+    "pack": "ai attachment ai-full",
     "action": "FOREIGN_POOL",
     "suffix": [
       "copilot.microsoft.com",
@@ -503,13 +658,19 @@
     ],
     "optional": false,
     "extra_exact": [
-      "designer.microsoft.com"
+      "designer.microsoft.com",
+      "location.microsoft.com"
+    ],
+    "extra_suffix": [
+      "copilot.com",
+      "bingapis.com",
+      "bingstatic.com"
     ]
   },
   {
     "id": "mistral",
     "title": "Mistral · Le Chat",
-    "pack": "ai",
+    "pack": "ai ai-full",
     "action": "FOREIGN_POOL",
     "suffix": [
       "mistral.ai"
@@ -524,7 +685,7 @@
   {
     "id": "deepseek",
     "title": "DeepSeek",
-    "pack": "extra",
+    "pack": "extra ai-full",
     "action": "FOREIGN_POOL",
     "suffix": [
       "deepseek.com"
@@ -534,12 +695,15 @@
       "chat.deepseek.com",
       "api.deepseek.com"
     ],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "deepseeksvc.com"
+    ]
   },
   {
     "id": "kimi",
     "title": "Kimi · Moonshot",
-    "pack": "extra",
+    "pack": "extra ai-full",
     "action": "FOREIGN_POOL",
     "suffix": [
       "kimi.com",
@@ -653,7 +817,7 @@
   {
     "id": "z-ai",
     "title": "Z.AI",
-    "pack": "ai attachment",
+    "pack": "ai attachment ai-full",
     "action": "FOREIGN_POOL",
     "suffix": [
       "z.ai"
@@ -690,7 +854,19 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": false
+    "optional": false,
+    "extra_suffix": [
+      "gcld-line.com",
+      "line.biz",
+      "linecorp.com",
+      "linefriends.com",
+      "linegame.jp",
+      "linemyshop.com",
+      "linetv.tw"
+    ],
+    "extra_exact": [
+      "line.naver.jp"
+    ]
   },
   {
     "id": "freedom-bank",
@@ -708,7 +884,7 @@
   {
     "id": "remote-access",
     "title": "AnyDesk · TeamViewer · Tailscale · ZeroTier",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "anydesk.com",
@@ -727,7 +903,7 @@
   {
     "id": "work-chat",
     "title": "Zoom · Slack · Microsoft Teams",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "zoom.us",
@@ -741,12 +917,23 @@
       "teams.microsoft.com"
     ],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "slack-core.com",
+      "slack-files.com",
+      "slack-msgs.com",
+      "slack-redir.net",
+      "slackhq.com",
+      "microsoftteams.com"
+    ],
+    "extra_exact": [
+      "statics.teams.cdn.office.net"
+    ]
   },
   {
     "id": "github",
     "title": "GitHub · GitHub Copilot",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "github.com",
@@ -763,12 +950,57 @@
       "github-cloud.s3.amazonaws.com"
     ],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "dependabot.com",
+      "gh.io",
+      "ghe.com",
+      "git.io",
+      "github.ai",
+      "github.blog",
+      "github.community",
+      "githubapp.com",
+      "githubpreview.dev",
+      "githubsupport.com",
+      "octocaptcha.com",
+      "opensource.guide",
+      "repo.new"
+    ],
+    "extra_exact": [
+      "github-api.arkoselabs.com",
+      "github-production-release-asset-2e65be.s3.amazonaws.com",
+      "github-production-repository-file-5c1aeb.s3.amazonaws.com",
+      "github-production-repository-image-32fea6.s3.amazonaws.com",
+      "github-production-upload-manifest-file-7fdce7.s3.amazonaws.com",
+      "github-production-user-asset-6210df.s3.amazonaws.com",
+      "production-copilot-host-westus.webpubsub.azure.com",
+      "copilotprodattachments.blob.core.windows.net",
+      "productionresultssa0.blob.core.windows.net",
+      "productionresultssa1.blob.core.windows.net",
+      "productionresultssa2.blob.core.windows.net",
+      "productionresultssa3.blob.core.windows.net",
+      "productionresultssa4.blob.core.windows.net",
+      "productionresultssa5.blob.core.windows.net",
+      "productionresultssa6.blob.core.windows.net",
+      "productionresultssa7.blob.core.windows.net",
+      "productionresultssa8.blob.core.windows.net",
+      "productionresultssa9.blob.core.windows.net",
+      "productionresultssa10.blob.core.windows.net",
+      "productionresultssa11.blob.core.windows.net",
+      "productionresultssa12.blob.core.windows.net",
+      "productionresultssa13.blob.core.windows.net",
+      "productionresultssa14.blob.core.windows.net",
+      "productionresultssa15.blob.core.windows.net",
+      "productionresultssa16.blob.core.windows.net",
+      "productionresultssa17.blob.core.windows.net",
+      "productionresultssa18.blob.core.windows.net",
+      "productionresultssa19.blob.core.windows.net"
+    ]
   },
   {
     "id": "gitlab",
     "title": "GitLab",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "gitlab.com",
@@ -778,12 +1010,15 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_exact": [
+      "gitlab-assets.oss-cn-hongkong.aliyuncs.com"
+    ]
   },
   {
     "id": "cursor",
     "title": "Cursor",
-    "pack": "extra attachment",
+    "pack": "extra attachment ai-full software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "cursor.com",
@@ -799,7 +1034,7 @@
   {
     "id": "docker",
     "title": "Docker",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "docker.io",
@@ -810,12 +1045,20 @@
       "cdn.auth0.com"
     ],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "compose-spec.io",
+      "dockerstatic.com"
+    ],
+    "extra_exact": [
+      "docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com",
+      "docker-pinata-support.s3.amazonaws.com"
+    ]
   },
   {
     "id": "homebrew",
     "title": "Homebrew",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "brew.sh"
@@ -827,7 +1070,7 @@
   {
     "id": "vscode",
     "title": "Visual Studio Code",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "code.visualstudio.com",
@@ -843,12 +1086,25 @@
       "vscode.download.prss.microsoft.com"
     ],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "vscode-webview.net",
+      "vscodeedu.app",
+      "vscodeedu.com"
+    ],
+    "extra_exact": [
+      "vscode-sync-insiders.trafficmanager.net",
+      "vscode-sync.trafficmanager.net",
+      "vscode.blob.core.windows.net",
+      "vscode.search.windows.net",
+      "vsmarketplacebadge.apphb.com",
+      "default.exp-tas.com"
+    ]
   },
   {
     "id": "nodejs",
     "title": "Node.js · npm",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "npmjs.com",
@@ -864,7 +1120,7 @@
   {
     "id": "python",
     "title": "Python · pip · uv",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "pypi.org",
@@ -874,12 +1130,17 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "pypa.io",
+      "pypi.io",
+      "pycon.org"
+    ]
   },
   {
     "id": "powershell",
     "title": "PowerShell · NuGet",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "powershellgallery.com",
@@ -889,12 +1150,20 @@
       "cdn.oneget.org"
     ],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "dot.net",
+      "mono-project.com"
+    ],
+    "extra_exact": [
+      "builds.dotnet.microsoft.com",
+      "dotnetcli.trafficmanager.net"
+    ]
   },
   {
     "id": "windows-update",
     "title": "Windows Update · WinGet",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "windowsupdate.com",
@@ -915,7 +1184,7 @@
   {
     "id": "microsoft365",
     "title": "Microsoft 365 · Office",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "officecdn.microsoft.com",
@@ -924,12 +1193,24 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "office.com",
+      "office.net",
+      "office365.com",
+      "msauth.net",
+      "msftauth.net",
+      "msftauthimages.net"
+    ],
+    "extra_exact": [
+      "officecdn-microsoft-com.akamaized.net",
+      "officemkt.download.prss.microsoft.com"
+    ]
   },
   {
     "id": "jetbrains",
     "title": "JetBrains",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "jetbrains.com"
@@ -938,12 +1219,32 @@
       "api.jetbrains.ai"
     ],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "intellij.com",
+      "intellij.net",
+      "intellij.org",
+      "jb.gg",
+      "jetbrains.cloud",
+      "jetbrains.dev",
+      "jetbrains.net",
+      "jetbrains.org",
+      "jetbrains.space",
+      "jetbrains.team",
+      "jetbrains.ai",
+      "kotl.in",
+      "kotlinlang.org",
+      "ktor.io",
+      "myjetbrains.com",
+      "youtrack.cloud",
+      "datalore.io",
+      "grazie.ai"
+    ]
   },
   {
     "id": "rust",
     "title": "Rust · Cargo",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "rust-lang.org",
@@ -951,12 +1252,16 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "rustup.rs",
+      "docs.rs"
+    ]
   },
   {
     "id": "go",
     "title": "Go",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "go.dev",
@@ -964,12 +1269,20 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "godoc.org",
+      "go-lang.com",
+      "go-lang.net",
+      "go-lang.org",
+      "golang.com",
+      "golang.net"
+    ]
   },
   {
     "id": "kubernetes",
     "title": "Kubernetes · Helm",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "kubernetes.io"
@@ -981,12 +1294,15 @@
       "charts.helm.sh"
     ],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "k8s.io"
+    ]
   },
   {
     "id": "hashicorp",
     "title": "HashiCorp · Terraform",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "terraform.io",
@@ -999,7 +1315,7 @@
   {
     "id": "linux-repositories",
     "title": "Debian · Ubuntu · OpenWrt",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "debian.org",
@@ -1010,12 +1326,25 @@
       "packages.microsoft.com"
     ],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "ubuntu.net",
+      "archlinux.org",
+      "archlinuxarm.org",
+      "fedorainfracloud.org",
+      "fedoraproject.org",
+      "getfedora.org",
+      "redhat.com",
+      "redhat.org"
+    ],
+    "extra_exact": [
+      "debian.map.fastlydns.net"
+    ]
   },
   {
     "id": "network-equipment",
     "title": "MikroTik · Ubiquiti",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "mikrotik.com",
@@ -1029,7 +1358,7 @@
   {
     "id": "monitoring-backup",
     "title": "Zabbix · Veeam",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "zabbix.com",
@@ -1042,7 +1371,7 @@
   {
     "id": "cloud-management",
     "title": "Cloudflare · AWS · DigitalOcean · Hetzner",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "cloudflare.com",
@@ -1055,7 +1384,12 @@
       "console.cloud.google.com"
     ],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "cloudflarestatus.com",
+      "cloudflaresupport.com",
+      "cloudflareregistrar.com"
+    ]
   },
   {
     "id": "twitch",
@@ -1073,7 +1407,39 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": false
+    "optional": false,
+    "extra_suffix": [
+      "twitchcon.com"
+    ],
+    "extra_exact": [
+      "d1g1f25tn8m2e6.cloudfront.net",
+      "d1m7jfoe9zdc1j.cloudfront.net",
+      "d1mhjrowxxagfy.cloudfront.net",
+      "d1ndex63qxojbr.cloudfront.net",
+      "d1oca24q5dwo6d.cloudfront.net",
+      "d1w2poirtb3as9.cloudfront.net",
+      "d1xhnb4ptk05mw.cloudfront.net",
+      "d1ymi26ma8va5x.cloudfront.net",
+      "d2aba1wr3818hz.cloudfront.net",
+      "d2dylwb3shzel1.cloudfront.net",
+      "d2e2de1etea730.cloudfront.net",
+      "d2nvs31859zcd8.cloudfront.net",
+      "d2um2qdswy1tb0.cloudfront.net",
+      "d2vjef5jvl6bfs.cloudfront.net",
+      "d2xmjdvx03ij56.cloudfront.net",
+      "d36nr0u3xmc4mm.cloudfront.net",
+      "d3aqoihi2n8ty8.cloudfront.net",
+      "d3c27h4odz752x.cloudfront.net",
+      "d3stzm2eumvgb4.cloudfront.net",
+      "d3vd9lfkzbru3h.cloudfront.net",
+      "d6d4ismr40iw.cloudfront.net",
+      "d6tizftlrpuof.cloudfront.net",
+      "ddacn6pr5v0tl.cloudfront.net",
+      "dgeft87wbj63p.cloudfront.net",
+      "dqrpb9wgowsf5.cloudfront.net",
+      "ds0h3roq6wcgc.cloudfront.net",
+      "dykkng5hnh52u.cloudfront.net"
+    ]
   },
   {
     "id": "spotify",
@@ -1090,7 +1456,24 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": false
+    "optional": false,
+    "extra_suffix": [
+      "byspotify.com",
+      "spotify-everywhere.com",
+      "spotify.link",
+      "spotifycharts.com",
+      "spotifycodes.com",
+      "tospotify.com"
+    ],
+    "extra_exact": [
+      "audio-ak-spotify-com.akamaized.net",
+      "audio4-ak-spotify-com.akamaized.net",
+      "heads-ak-spotify-com.akamaized.net",
+      "heads4-ak-spotify-com.akamaized.net",
+      "spotify.map.fastly.net",
+      "spotify.map.fastlylb.net",
+      "spotify.com.edgesuite.net"
+    ]
   },
   {
     "id": "netflix",
@@ -1109,7 +1492,24 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": false
+    "optional": false,
+    "extra_suffix": [
+      "netflixtechblog.com",
+      "netflixdnstest0.com",
+      "netflixdnstest1.com",
+      "netflixdnstest2.com",
+      "netflixdnstest3.com",
+      "netflixdnstest4.com",
+      "netflixdnstest5.com",
+      "netflixdnstest6.com",
+      "netflixdnstest7.com",
+      "netflixdnstest8.com",
+      "netflixdnstest9.com",
+      "netflixdnstest10.com"
+    ],
+    "extra_exact": [
+      "netflix.com.edgesuite.net"
+    ]
   },
   {
     "id": "reddit",
@@ -1124,12 +1524,24 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": false
+    "optional": false,
+    "extra_suffix": [
+      "redditblog.com",
+      "reddithelp.com",
+      "redditinc.com",
+      "redditmail.com",
+      "redditspace.com",
+      "redditstatus.com"
+    ],
+    "extra_exact": [
+      "reddit.app.link",
+      "reddit.map.fastly.net"
+    ]
   },
   {
     "id": "roblox",
     "title": "Roblox",
-    "pack": "extra attachment",
+    "pack": "extra attachment games",
     "action": "FOREIGN_POOL",
     "suffix": [
       "roblox.com",
@@ -1139,12 +1551,51 @@
     ],
     "exact": [],
     "examples": [],
-    "optional": true
+    "optional": true,
+    "extra_suffix": [
+      "rblx.co",
+      "rblx.com",
+      "rblx.org",
+      "rbx.com",
+      "rbxlabs.com",
+      "robloxlabs.com",
+      "roblox.ca",
+      "roblox.cl",
+      "roblox.co.jp",
+      "roblox.co.uk",
+      "roblox.de",
+      "roblox.dk",
+      "roblox.eu",
+      "roblox.fr",
+      "roblox.hu",
+      "roblox.it",
+      "roblox.jp",
+      "roblox.kr",
+      "roblox.mx",
+      "roblox.net",
+      "roblox.org",
+      "roblox.ph",
+      "roblox.pt",
+      "roblox.sk",
+      "roblox.tv",
+      "roblox.uk",
+      "roblox.us",
+      "roblox.vn"
+    ],
+    "extra_exact": [
+      "roblox-api.arkoselabs.com",
+      "d1unuk07s6td74.cloudfront.net",
+      "d348twzf7a8p5.cloudfront.net",
+      "devforum-uploads.s3.dualstack.us-east-2.amazonaws.com",
+      "doy2mn9upadnk.cloudfront.net",
+      "roblox-poc.global.ssl.fastly.net",
+      "robloxcorp.s.llnwi.net"
+    ]
   },
   {
     "id": "it-forums",
     "title": "Stack Overflow · IT docs",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "stackoverflow.com",
@@ -1166,7 +1617,7 @@
   {
     "id": "security-tools",
     "title": "CISA · NVD · OSV · AbuseIPDB · Censys",
-    "pack": "extra attachment",
+    "pack": "extra attachment software",
     "action": "FOREIGN_POOL",
     "suffix": [
       "virustotal.com",
@@ -1197,6 +1648,1077 @@
     ],
     "exact": [],
     "examples": [],
+    "optional": true,
+    "extra_suffix": [
+      "medium.systems"
+    ]
+  },
+  {
+    "id": "brawl-stars",
+    "title": "Brawl Stars · Supercell ID",
+    "pack": "social-games games",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "brawlstars.com",
+      "brawlstarsgame.com",
+      "supercellid.com",
+      "id.supercell.com",
+      "accounts.supercell.com"
+    ],
+    "exact": [
+      "supercell.com",
+      "store.supercell.com",
+      "event.supercell.com",
+      "support.supercell.com",
+      "api.supercell.com"
+    ],
+    "examples": [
+      "game.brawlstarsgame.com",
+      "game-assets.brawlstarsgame.com",
+      "id.supercell.com"
+    ],
+    "optional": true,
+    "extra_suffix": [
+      "supercell.net",
+      "supercellcreators.com",
+      "supercellgames.com",
+      "supercellstore.com",
+      "supr.cl"
+    ],
+    "extra_exact": [
+      "supercell.helpshift.com",
+      "supercell.zendesk.com"
+    ]
+  },
+  {
+    "id": "pornhub",
+    "title": "Pornhub · 18+",
+    "pack": "adult",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "pornhub.com",
+      "pornhub.org",
+      "pornhubpremium.com",
+      "phncdn.com",
+      "phprcdn.com"
+    ],
+    "exact": [],
+    "examples": [
+      "www.pornhub.com",
+      "ei.phncdn.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "xvideos",
+    "title": "XVideos · 18+",
+    "pack": "adult",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "xvideos.com",
+      "xvideos-cdn.com",
+      "xv-ru.com"
+    ],
+    "exact": [],
+    "examples": [
+      "www.xvideos.com",
+      "static-hw.xvideos-cdn.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "meta-ai",
+    "title": "Meta AI · Llama",
+    "pack": "ai-full",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "meta.ai",
+      "llama.com",
+      "metaaiusercontent.com",
+      "metaaivm.com",
+      "muse.ai",
+      "vibes.ai"
+    ],
+    "exact": [
+      "ai.meta.com",
+      "aidemos.meta.com"
+    ],
+    "examples": [
+      "meta.ai",
+      "llama.com",
+      "ai.meta.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "github-copilot",
+    "title": "GitHub Copilot",
+    "pack": "ai-full software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "githubcopilot.com"
+    ],
+    "exact": [
+      "github.com",
+      "api.github.com",
+      "github.githubassets.com",
+      "avatars.githubusercontent.com",
+      "copilot-proxy.githubusercontent.com",
+      "origin-tracker.githubusercontent.com",
+      "copilot-workspace.githubnext.com",
+      "production-copilot-host-westus.webpubsub.azure.com",
+      "copilotprodattachments.blob.core.windows.net",
+      "default.exp-tas.com"
+    ],
+    "examples": [
+      "githubcopilot.com",
+      "github.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "jetbrains-ai",
+    "title": "JetBrains AI · Grazie",
+    "pack": "ai-full software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "jetbrains.ai",
+      "grazie.ai"
+    ],
+    "exact": [
+      "grazie.aws.intellij.net"
+    ],
+    "examples": [
+      "jetbrains.ai",
+      "grazie.ai",
+      "grazie.aws.intellij.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "huggingface",
+    "title": "Hugging Face",
+    "pack": "ai-full software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "huggingface.co",
+      "hf.co",
+      "hf.space"
+    ],
+    "exact": [],
+    "examples": [
+      "huggingface.co",
+      "hf.co"
+    ],
+    "optional": true
+  },
+  {
+    "id": "windsurf",
+    "title": "Windsurf · Codeium",
+    "pack": "ai-full software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "windsurf.com",
+      "windsurf.build",
+      "codeium.com",
+      "codeiumdata.com"
+    ],
+    "exact": [],
+    "examples": [
+      "windsurf.com",
+      "windsurf.build"
+    ],
+    "optional": true
+  },
+  {
+    "id": "qwen",
+    "title": "Qwen",
+    "pack": "ai-full",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "qwen.ai",
+      "qwen.com",
+      "qwenlm.ai"
+    ],
+    "exact": [],
+    "examples": [
+      "qwen.ai",
+      "qwen.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "poe",
+    "title": "Poe",
+    "pack": "ai-full",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "poe.com",
+      "poecdn.net"
+    ],
+    "exact": [],
+    "examples": [
+      "poe.com",
+      "poecdn.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "elevenlabs",
+    "title": "ElevenLabs",
+    "pack": "ai-full",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "elevenlabs.io",
+      "elevenlabs.com",
+      "elevenlabsusercontent.com"
+    ],
+    "exact": [],
+    "examples": [
+      "elevenlabs.io",
+      "elevenlabs.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "midjourney",
+    "title": "Midjourney",
+    "pack": "ai-full",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "midjourney.com"
+    ],
+    "exact": [],
+    "examples": [
+      "midjourney.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "openrouter",
+    "title": "OpenRouter",
+    "pack": "ai-full",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "openrouter.ai"
+    ],
+    "exact": [],
+    "examples": [
+      "openrouter.ai"
+    ],
+    "optional": true
+  },
+  {
+    "id": "groq",
+    "title": "Groq · Cerebras · Cohere",
+    "pack": "ai-full",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "groq.com",
+      "cerebras.ai",
+      "cohere.ai",
+      "cohere.com"
+    ],
+    "exact": [],
+    "examples": [
+      "groq.com",
+      "cerebras.ai"
+    ],
+    "optional": true
+  },
+  {
+    "id": "manus",
+    "title": "Manus · MiniMax",
+    "pack": "ai-full",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "manus.im",
+      "manuscdn.com",
+      "minimax.io"
+    ],
+    "exact": [],
+    "examples": [
+      "manus.im",
+      "manuscdn.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "ollama",
+    "title": "Ollama · LM Studio · AnythingLLM",
+    "pack": "ai-full software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "ollama.com",
+      "lmstudio.ai",
+      "anythingllm.com"
+    ],
+    "exact": [],
+    "examples": [
+      "ollama.com",
+      "lmstudio.ai"
+    ],
+    "optional": true
+  },
+  {
+    "id": "ai-coding",
+    "title": "Cline · OpenCode · Kiro · CodeRabbit · Devin",
+    "pack": "ai-full software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "cline.bot",
+      "opencode.ai",
+      "kiro.dev",
+      "coderabbit.ai",
+      "devin.ai",
+      "context7.com",
+      "qoder.com",
+      "trae.ai",
+      "deepwiki.com",
+      "deepwiki.org",
+      "agentclientprotocol.com"
+    ],
+    "exact": [
+      "coderabbit.gallery.vsassets.io"
+    ],
+    "examples": [
+      "cline.bot",
+      "opencode.ai",
+      "coderabbit.gallery.vsassets.io"
+    ],
+    "optional": true
+  },
+  {
+    "id": "ai-tools",
+    "title": "LangChain · CrewAI · Dify · OpenClaw",
+    "pack": "ai-full software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "langchain.com",
+      "crewai.com",
+      "dify.ai",
+      "openclaw.ai",
+      "clawhub.ai"
+    ],
+    "exact": [],
+    "examples": [
+      "langchain.com",
+      "crewai.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "ai-images",
+    "title": "ComfyUI · OpenArt · Clipdrop",
+    "pack": "ai-full",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "comfy.org",
+      "comfyci.org",
+      "comfyregistry.org",
+      "openart.ai",
+      "clipdrop.co"
+    ],
+    "exact": [],
+    "examples": [
+      "comfy.org",
+      "comfyci.org"
+    ],
+    "optional": true
+  },
+  {
+    "id": "ai-research",
+    "title": "Arena · Artificial Analysis · YouMind",
+    "pack": "ai-full",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "arena.ai",
+      "artificialanalysis.ai",
+      "youmind.ai",
+      "youmind.com",
+      "youmind.site"
+    ],
+    "exact": [],
+    "examples": [
+      "arena.ai",
+      "artificialanalysis.ai"
+    ],
+    "optional": true
+  },
+  {
+    "id": "kaggle",
+    "title": "Kaggle",
+    "pack": "ai-full software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "kaggle.com",
+      "kaggle.io",
+      "kaggle.net",
+      "kaggleusercontent.com"
+    ],
+    "exact": [],
+    "examples": [
+      "kaggle.com",
+      "kaggle.io"
+    ],
+    "optional": true
+  },
+  {
+    "id": "steam",
+    "title": "Steam · Valve · Dota 2",
+    "pack": "games",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "steampowered.com",
+      "steamcommunity.com",
+      "steamcontent.com",
+      "steamstatic.com",
+      "steamusercontent.com",
+      "steamserver.net",
+      "steamconnecttest.com",
+      "steamgames.com",
+      "steamdeck.com",
+      "steamos.cloud",
+      "s.team",
+      "steam.tv",
+      "steam-api.com",
+      "steam-chat.com",
+      "valve.net",
+      "valvesoftware.com",
+      "dota2.com"
+    ],
+    "exact": [
+      "steambroadcast.akamaized.net",
+      "steamcdn-a.akamaihd.net",
+      "steamcommunity-a.akamaihd.net",
+      "steammobile.akamaized.net",
+      "steampipe-kr.akamaized.net",
+      "steampipe-partner.akamaized.net",
+      "steampipe.akamaized.net",
+      "steamstore-a.akamaihd.net",
+      "steamusercontent-a.akamaihd.net"
+    ],
+    "examples": [
+      "steampowered.com",
+      "steamcommunity.com",
+      "steambroadcast.akamaized.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "epic-games",
+    "title": "Epic Games · Fortnite · Unreal Engine",
+    "pack": "games",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "epicgames.com",
+      "epicgames.dev",
+      "epicgamescdn.com",
+      "fortnite.com",
+      "unrealengine.com",
+      "fab.com",
+      "eac-cdn.com",
+      "easy.ac",
+      "easyanticheat.net",
+      "unrealtournament.com"
+    ],
+    "exact": [
+      "egdownload.fastly-edge.com",
+      "fortnite-vod.akamaized.net"
+    ],
+    "examples": [
+      "epicgames.com",
+      "epicgames.dev",
+      "egdownload.fastly-edge.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "riot-games",
+    "title": "Riot Games · Valorant · League of Legends",
+    "pack": "games",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "riotgames.com",
+      "riotgames.net",
+      "riotcdn.net",
+      "riotgames.tv",
+      "rgpub.io",
+      "riotpoints.com",
+      "rstatic.net",
+      "leagueoflegends.com",
+      "leagueoflegends.net",
+      "lolesports.com",
+      "lolstatic.com",
+      "lolusercontent.com",
+      "pvp.net",
+      "playvalorant.com",
+      "riotforgegames.com"
+    ],
+    "exact": [
+      "lolstatic-a.akamaihd.net"
+    ],
+    "examples": [
+      "riotgames.com",
+      "riotgames.net",
+      "lolstatic-a.akamaihd.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "supercell",
+    "title": "Clash of Clans · Clash Royale · Hay Day",
+    "pack": "games",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "clashofclans.com",
+      "clashroyale.com",
+      "clashroyaleapp.com",
+      "hayday.com",
+      "haydaygame.com",
+      "boombeach.com",
+      "squadbusters.com",
+      "supercellid.com",
+      "supercell.net",
+      "supercellgames.com",
+      "supercellstore.com",
+      "supr.cl"
+    ],
+    "exact": [
+      "id.supercell.com",
+      "accounts.supercell.com",
+      "store.supercell.com",
+      "support.supercell.com"
+    ],
+    "examples": [
+      "clashofclans.com",
+      "clashroyale.com",
+      "id.supercell.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "minecraft",
+    "title": "Minecraft · Mojang",
+    "pack": "games",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "minecraft.net",
+      "minecraft-services.net",
+      "minecraftservices.com",
+      "minecraftshop.com",
+      "mojang.com"
+    ],
+    "exact": [],
+    "examples": [
+      "minecraft.net",
+      "minecraft-services.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "xbox",
+    "title": "Xbox · Game Pass",
+    "pack": "games",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "xbox.com",
+      "xboxlive.com",
+      "xboxservices.com",
+      "xboxgamepass.com",
+      "xboxgamestudios.com",
+      "xboxplayanywhere.com",
+      "xboxstudios.com",
+      "xboxone.com",
+      "xbox360.com",
+      "gamepass.com",
+      "xbx.lv"
+    ],
+    "exact": [],
+    "examples": [
+      "xbox.com",
+      "xboxlive.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "playstation",
+    "title": "PlayStation Network",
+    "pack": "games",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "playstation.com",
+      "playstation.net",
+      "playstationnetwork.com",
+      "sonyentertainmentnetwork.com"
+    ],
+    "exact": [],
+    "examples": [
+      "playstation.com",
+      "playstation.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "nintendo",
+    "title": "Nintendo · Switch",
+    "pack": "games",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "nintendo.com",
+      "nintendo.net",
+      "nintendonetwork.net",
+      "nintendoswitch.com",
+      "nintendoswitch.net",
+      "nintendo.co.jp",
+      "nintendo.co.uk",
+      "nintendo-europe.com",
+      "nintendostore.com",
+      "nintendo.ru",
+      "nintendo.de",
+      "nintendo.eu",
+      "nintendo.fr",
+      "nintendo.it",
+      "nintendo.es"
+    ],
+    "exact": [],
+    "examples": [
+      "nintendo.com",
+      "nintendo.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "ea",
+    "title": "EA · EA Sports · Apex Legends",
+    "pack": "games",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "ea.com",
+      "eaplay.com",
+      "easports.com",
+      "electronicarts.com",
+      "playapex.com",
+      "eamobile.com",
+      "eaaccess.com"
+    ],
+    "exact": [],
+    "examples": [
+      "ea.com",
+      "eaplay.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "adobe",
+    "title": "Adobe · Creative Cloud · Acrobat",
+    "pack": "software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "adobe.com",
+      "adobe.ly",
+      "acrobat.com",
+      "adobecontent.io",
+      "adobedc.net",
+      "adobeexchange.com",
+      "adobelogin.com",
+      "adobeoobe.com",
+      "adobesign.com",
+      "adobesigncdn.com",
+      "adobestock.com",
+      "adobeprojectm.com",
+      "adobexdplatform.com",
+      "assetsadobe.com"
+    ],
+    "exact": [],
+    "examples": [
+      "adobe.com",
+      "adobe.ly"
+    ],
+    "optional": true
+  },
+  {
+    "id": "mozilla",
+    "title": "Mozilla · Firefox",
+    "pack": "software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "mozilla.com",
+      "mozilla.org",
+      "mozilla.net",
+      "firefox.com",
+      "firefoxusercontent.com",
+      "mozillademos.org"
+    ],
+    "exact": [
+      "mozilla.map.fastly.net",
+      "mozilla-ohttp.fastly-edge.com"
+    ],
+    "examples": [
+      "mozilla.com",
+      "mozilla.org",
+      "mozilla.map.fastly.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "java",
+    "title": "Java · Java.net",
+    "pack": "software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "java.com",
+      "java.net"
+    ],
+    "exact": [],
+    "examples": [
+      "java.com",
+      "java.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "atlassian",
+    "title": "Atlassian · Jira · Bitbucket · Trello",
+    "pack": "software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "atlassian.com",
+      "atlassian.net",
+      "atlassian-dev.net",
+      "bitbucket.io",
+      "bitbucket.org",
+      "jira.com",
+      "trello.com",
+      "trellocdn.com"
+    ],
+    "exact": [],
+    "examples": [
+      "atlassian.com",
+      "atlassian.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "notion",
+    "title": "Notion",
+    "pack": "software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "notion.so",
+      "notion.com",
+      "notion-static.com",
+      "notion-status.com",
+      "notion.new",
+      "notion.site",
+      "notionusercontent.com"
+    ],
+    "exact": [],
+    "examples": [
+      "notion.so",
+      "notion.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "figma",
+    "title": "Figma",
+    "pack": "software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "figma.com"
+    ],
+    "exact": [],
+    "examples": [
+      "figma.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "canva",
+    "title": "Canva · Affinity",
+    "pack": "software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "canva.com",
+      "canvastatus.com",
+      "affinity.studio"
+    ],
+    "exact": [
+      "affinity.api.serifservices.com"
+    ],
+    "examples": [
+      "canva.com",
+      "canvastatus.com",
+      "affinity.api.serifservices.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "dropbox",
+    "title": "Dropbox · DocSend",
+    "pack": "software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "dropbox.com",
+      "dropboxapi.com",
+      "dropboxcaptcha.com",
+      "dropboxstatic.com",
+      "dropboxusercontent.com",
+      "dropbox-dns.com",
+      "dropboxbusiness.com",
+      "dropboxmail.com",
+      "db.tt",
+      "docsend.com"
+    ],
+    "exact": [
+      "dropbox.zendesk.com",
+      "paper-attachments.s3.amazonaws.com"
+    ],
+    "examples": [
+      "dropbox.com",
+      "dropboxapi.com",
+      "dropbox.zendesk.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "proton-mail",
+    "title": "Proton Mail",
+    "pack": "software",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "proton.me",
+      "protonmail.ch",
+      "protonmail.com",
+      "pm.me",
+      "protonstatus.com",
+      "protonweb.com"
+    ],
+    "exact": [],
+    "examples": [
+      "proton.me",
+      "protonmail.ch"
+    ],
+    "optional": true
+  },
+  {
+    "id": "disney-plus",
+    "title": "Disney+",
+    "pack": "stream",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "disneyplus.com",
+      "disney-plus.net",
+      "disneyaccount.com",
+      "disneystreaming.com",
+      "disneysubscription.com",
+      "dssott.com",
+      "streamingdisney.net",
+      "bamgrid.com",
+      "bamtech.net"
+    ],
+    "exact": [],
+    "examples": [
+      "disneyplus.com",
+      "disney-plus.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "prime-video",
+    "title": "Prime Video",
+    "pack": "stream",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "primevideo.com",
+      "amazonvideo.com",
+      "aiv-cdn.net",
+      "pv-cdn.net",
+      "prime-video.com",
+      "primevideo.tv"
+    ],
+    "exact": [
+      "prod.service.minerva.devices.a2z.com"
+    ],
+    "examples": [
+      "primevideo.com",
+      "amazonvideo.com",
+      "prod.service.minerva.devices.a2z.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "max",
+    "title": "HBO Max",
+    "pack": "stream",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "hbomax.com",
+      "hbomax.eu",
+      "hbomaxcdn.com",
+      "max.com",
+      "hbo.com",
+      "hbo.eu",
+      "hbogo.com",
+      "hbonow.com",
+      "hbolacontent.net",
+      "hboprod.com"
+    ],
+    "exact": [
+      "hbo.com.c.footprint.net",
+      "hbo.com.edgesuite.net",
+      "hbo.map.fastly.net",
+      "hbomax-images.warnermediacdn.com",
+      "hbomaxdash.s.llnwi.net"
+    ],
+    "examples": [
+      "hbomax.com",
+      "hbomax.eu",
+      "hbo.com.c.footprint.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "hulu",
+    "title": "Hulu",
+    "pack": "stream",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "hulu.com",
+      "hulu.jp",
+      "hulu.tv",
+      "hulu.us",
+      "huluapp.com",
+      "huluim.com",
+      "huluplus.com",
+      "hulustream.com",
+      "hulutv.com"
+    ],
+    "exact": [
+      "hulu.playback.edge.bamgrid.com"
+    ],
+    "examples": [
+      "hulu.com",
+      "hulu.jp",
+      "hulu.playback.edge.bamgrid.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "vimeo",
+    "title": "Vimeo",
+    "pack": "stream",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "vimeo.com",
+      "vimeocdn.com",
+      "vimeoondemand.com",
+      "vimeostatus.com",
+      "livestream.com",
+      "vhx.tv"
+    ],
+    "exact": [],
+    "examples": [
+      "vimeo.com",
+      "vimeocdn.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "soundcloud",
+    "title": "SoundCloud",
+    "pack": "stream",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "soundcloud.com",
+      "soundcloud.cloud",
+      "sndcdn.com"
+    ],
+    "exact": [],
+    "examples": [
+      "soundcloud.com",
+      "soundcloud.cloud"
+    ],
+    "optional": true
+  },
+  {
+    "id": "deezer",
+    "title": "Deezer",
+    "pack": "stream",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "deezer.com",
+      "dzcdn.net"
+    ],
+    "exact": [],
+    "examples": [
+      "deezer.com",
+      "dzcdn.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "tidal",
+    "title": "TIDAL",
+    "pack": "stream",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "tidal.com",
+      "tidalhifi.com",
+      "wimpmusic.com"
+    ],
+    "exact": [],
+    "examples": [
+      "tidal.com",
+      "tidalhifi.com"
+    ],
+    "optional": true
+  },
+  {
+    "id": "pinterest",
+    "title": "Pinterest",
+    "pack": "stream",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "pinterest.com",
+      "pin.it",
+      "pinimg.com",
+      "pinterest.net",
+      "pinterest.ru",
+      "pinterest.co.uk",
+      "pinterest.de",
+      "pinterest.fr",
+      "pinterest.es",
+      "pinterest.jp",
+      "pinterest.nl",
+      "pinterest.it",
+      "pinterest.ca",
+      "pinterest.com.au"
+    ],
+    "exact": [
+      "pinimg.com.cdn.cloudflare.net",
+      "pinterest.map.fastly.net"
+    ],
+    "examples": [
+      "pinterest.com",
+      "pin.it",
+      "pinimg.com.cdn.cloudflare.net"
+    ],
+    "optional": true
+  },
+  {
+    "id": "tumblr",
+    "title": "Tumblr",
+    "pack": "stream",
+    "action": "FOREIGN_POOL",
+    "suffix": [
+      "tumblr.com"
+    ],
+    "exact": [],
+    "examples": [
+      "tumblr.com"
+    ],
     "optional": true
   }
 ]

@@ -19,3 +19,7 @@
 !SOURCES.md
 !licenses/
 !licenses/**
+
+!release/
+!release/engine/
+!release/engine/**

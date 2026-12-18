@@ -26,20 +26,29 @@ func (c *bufferedIngress) CloseWrite() error {
 }
 
 func (dp *edgeDatapath) handleAccess(conn net.Conn, pinned string) {
-	if dp.configSnapshot().TrojanIngress {
-		_ = conn.SetDeadline(time.Now().Add(15 * time.Second))
-		reader := bufio.NewReader(conn)
-		first, err := reader.Peek(1)
-		if err != nil {
-			_ = conn.Close()
-			return
-		}
-		conn = &bufferedIngress{Conn: conn, reader: reader}
-		if first[0] != 0 {
-			dp.handleTrojan(conn, pinned)
-			return
-		}
+	// The outer TLS socket is shared. VLESS begins with version 0, Trojan
+	// with a hexadecimal digest, and a WebSocket upgrade with GET.
+	_ = conn.SetDeadline(time.Now().Add(15 * time.Second))
+	reader := bufio.NewReader(conn)
+	first, err := reader.Peek(1)
+	if err != nil {
+		_ = conn.Close()
+		return
 	}
+	conn = &bufferedIngress{Conn: conn, reader: reader}
+	switch {
+	case first[0] == 0:
+		dp.serveVLESSStream(conn, pinned)
+	case first[0] == 'G':
+		serveVLESSWebSocket(conn, func(ws net.Conn) { dp.handleVLESSMethod(ws, pinned, "ws") })
+	case dp.configSnapshot().TrojanIngress || dp.hubTrojan.Load():
+		dp.handleTrojan(conn, pinned)
+	default:
+		_ = conn.Close()
+	}
+}
+
+func (dp *edgeDatapath) serveVLESSStream(conn net.Conn, pinned string) {
 	if pinned == "" {
 		dp.handleVLESS(conn)
 	} else {
@@ -52,7 +61,7 @@ func (dp *edgeDatapath) handleTrojan(conn net.Conn, pinned string) {
 	defer dp.unbind(conn)
 	var header [60]byte
 	if _, err := io.ReadFull(conn, header[:]); err != nil ||
-		header[56] != '\r' || header[57] != '\n' || header[58] != 1 {
+		header[56] != '\r' || header[57] != '\n' || (header[58] != 1 && header[58] != 3) {
 		return
 	}
 	var digest [sha256.Size224]byte
@@ -71,8 +80,19 @@ func (dp *edgeDatapath) handleTrojan(conn net.Conn, pinned string) {
 	if _, err := io.ReadFull(conn, end[:]); err != nil || end != [2]byte{'\r', '\n'} {
 		return
 	}
+	if !dp.bindMethod(conn, dev, pinned, "trojan") {
+		return
+	}
+	if header[58] == 3 {
+		if !dp.openPacketSlot(dev.DeviceID) {
+			return
+		}
+		defer dp.closePacketSlot(dev.DeviceID)
+		stream := &trojanPackets{Conn: conn, target: trojanTarget(header[59], host, port)}
+		dp.serveDatagrams(conn, stream, dev, host, port, pinned)
+		return
+	}
 	_ = conn.SetDeadline(time.Time{})
-	dp.bindIdentity(conn, dev)
 	dp.forwardPinned(conn, host, port, "trojan", pinned)
 }
 

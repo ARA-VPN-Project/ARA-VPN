@@ -5,12 +5,14 @@
 package controlstore
 
 import (
+	"aravpn/internal/portguard"
 	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
 	"fmt"
 	"net"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -20,7 +22,9 @@ import (
 
 // Store wraps the SQLite handle.
 type Store struct {
-	db *sql.DB
+	root       string
+	management portguard.Binding
+	db         *sql.DB
 }
 
 // Open creates/opens the control database with WAL mode and busy timeout.
@@ -33,7 +37,7 @@ func Open(path string) (*Store, error) {
 	// connection (concurrent federation reports otherwise hit BUSY on
 	// lock upgrade); cross-process access is covered by busy_timeout.
 	db.SetMaxOpenConns(1)
-	s := &Store{db: db}
+	s := &Store{db: db, root: filepath.Dir(path)}
 	if err := s.migrate(); err != nil {
 		db.Close()
 		return nil, err
@@ -292,9 +296,20 @@ func (s *Store) AddNodeFull(id, country, role string, priority int, ingressAddr,
 	if id == "" || strings.ContainsAny(id, " \t/") {
 		return nil, fmt.Errorf("VALIDATION_FAILED: invalid node id")
 	}
-	_, err := s.db.Exec(`INSERT INTO nodes(id, country, role, priority, created_at, ingress_addr, ingress_sni) VALUES (?,?,?,?,?,?,?)`,
+	tx, err := s.portTx()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	if err = s.validateNodePort(tx, id, ingressAddr); err != nil {
+		return nil, err
+	}
+	_, err = tx.Exec(`INSERT INTO nodes(id, country, role, priority, created_at, ingress_addr, ingress_sni) VALUES (?,?,?,?,?,?,?)`,
 		id, country, role, priority, time.Now().UTC().Format(time.RFC3339Nano), ingressAddr, ingressSNI)
 	if err != nil {
+		return nil, err
+	}
+	if err = tx.Commit(); err != nil {
 		return nil, err
 	}
 	return &Node{ID: id, Country: country, Role: role, Priority: priority, CreatedAt: time.Now().UTC(),
@@ -328,14 +343,22 @@ func (s *Store) SetNodeIngress(id, addr, sni string) error {
 	if strings.ContainsAny(sni, " /\t\r\n") {
 		return fmt.Errorf("VALIDATION_FAILED: TLS SNI must be a certificate name")
 	}
-	res, err := s.db.Exec(`UPDATE nodes SET ingress_addr=?, ingress_sni=? WHERE id=? AND revoked_at IS NULL AND COALESCE(remote_panel,'')=''`, addr, sni, id)
+	tx, err := s.portTx()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err = s.validateNodePort(tx, id, addr); err != nil {
+		return err
+	}
+	res, err := tx.Exec(`UPDATE nodes SET ingress_addr=?, ingress_sni=? WHERE id=? AND revoked_at IS NULL AND COALESCE(remote_panel,'')=''`, addr, sni, id)
 	if err != nil {
 		return err
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return fmt.Errorf("VALIDATION_FAILED: node %q not found", id)
 	}
-	return nil
+	return tx.Commit()
 }
 
 // UpsertRemoteNode stores a federation-shared node (origin panel recorded;

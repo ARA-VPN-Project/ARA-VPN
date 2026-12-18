@@ -30,6 +30,8 @@ import (
 	"aravpn/core/plan"
 	"aravpn/internal/backbone"
 	"aravpn/internal/controlstore"
+	"aravpn/internal/edgeconfval"
+	"aravpn/internal/portguard"
 )
 
 var _ = controlstore.HashToken
@@ -340,13 +342,24 @@ func (s *Service) EdgeConfigPlan(in EdgeConfigInput, now time.Time) (*plan.Plan,
 	sort.Strings(exitIDs)
 	// C04: the durable registry decides — a published endpoint never
 	// remaps; the hash derivation is only the fallback base.
+	access, err := portguard.Parse(in.AccessListen, portguard.Access)
+	if err != nil {
+		return nil, "", nil, err
+	}
+	avoid := []int{access.Port}
+	if in.SOCKSListen != "" {
+		socks, e := portguard.Parse(in.SOCKSListen, portguard.Socks)
+		if e != nil {
+			return nil, "", nil, e
+		}
+		if access.Overlaps(socks) {
+			return nil, "", nil, portguard.Conflict(socks.Port, false, access.Use, socks.Use)
+		}
+		avoid = append(avoid, socks.Port)
+	}
 	portOf := map[string]int{}
 	for _, id := range exitIDs {
-		if rp, ok := st.RoutePortOf(in.EdgeNodeID, id); ok {
-			portOf[id] = rp
-			continue
-		}
-		rp, rerr := st.AllocateRoutePort(in.EdgeNodeID, id)
+		rp, rerr := st.AllocateRoutePort(in.EdgeNodeID, id, avoid...)
 		if rerr != nil {
 			return nil, "", nil, rerr
 		}
@@ -362,7 +375,7 @@ func (s *Service) EdgeConfigPlan(in EdgeConfigInput, now time.Time) (*plan.Plan,
 	}
 	var routes []edgeRoute
 	for _, id := range exitIDs {
-		routes = append(routes, edgeRoute{Listen: fmt.Sprintf("%s:%d", routeHost, portOf[id]), ExitID: id})
+		routes = append(routes, edgeRoute{Listen: net.JoinHostPort(routeHost, fmt.Sprint(portOf[id])), ExitID: id})
 	}
 	// B21: the accepted policy document travels with the generated config
 	// (the Edge enforces the panel's source of truth, not a local copy)
@@ -404,6 +417,11 @@ func (s *Service) EdgeConfigPlan(in EdgeConfigInput, now time.Time) (*plan.Plan,
 	}
 	if in.PolicyFile != "" {
 		cfg["policy_file"] = in.PolicyFile
+	}
+	if b, err := json.Marshal(cfg); err != nil {
+		return nil, "", nil, err
+	} else if err = edgeconfval.ValidatePorts(b); err != nil {
+		return nil, "", nil, err
 	}
 	ch, err := json.Marshal(map[string]any{"edge_panel_id": in.EdgePanelID, "config": cfg})
 	if err != nil {
@@ -460,6 +478,11 @@ func (e *edgeConfigExecutor) Check(p *plan.Plan, now time.Time) error {
 	}
 	if ch.EdgePanelID == "" || ch.Config == nil {
 		return fmt.Errorf("VALIDATION_FAILED: edge_panel_id and config are required")
+	}
+	if raw, err := json.Marshal(ch.Config); err != nil {
+		return err
+	} else if err = edgeconfval.ValidatePorts(raw); err != nil {
+		return err
 	}
 	// B21: re-check the pinned published policy revision at APPLY time —
 	// a plan staged before a policy change must not publish stale rules.

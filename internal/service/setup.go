@@ -17,13 +17,14 @@ import (
 
 	"aravpn/core/plan"
 	"aravpn/core/policy"
+	"aravpn/core/transportprofile"
 	"aravpn/internal/txlog"
 )
 
 // SetupDoc is the on-disk setup request. Every section is optional; an
 // empty document is a validation error (nothing to do must be explicit).
 type SetupDoc struct {
-	ProfileName string             `json:"profile_name,omitempty"`
+	ProfileName string              `json:"profile_name,omitempty"`
 	Profile     *SetupClientProfile `json:"profile,omitempty"`
 	Policy      *policy.Policy      `json:"policy,omitempty"`
 	Limits      *LimitsConfig       `json:"limits,omitempty"`
@@ -41,13 +42,16 @@ type SetupClientProfile struct {
 	UUID       string `json:"uuid"`
 	// Ingress protocol; only vless is implemented (UNSUPPORTED_CAPABILITY
 	// otherwise, validated on use).
-	Protocol  string `json:"protocol,omitempty"`
-	TUNName   string `json:"tun_name"`
-	TUNAddr4  string `json:"tun_addr4"`
-	TUNAddr6  string `json:"tun_addr6,omitempty"`
-	MTU       int    `json:"mtu"`
-	DNSServer string `json:"dns_server,omitempty"`
-	WaitMode  string `json:"wait_mode,omitempty"`
+	Protocol         string `json:"protocol,omitempty"`
+	Transport        string `json:"transport,omitempty"`
+	RealityPublicKey string `json:"reality_public_key,omitempty"`
+	RealityShortID   string `json:"reality_short_id,omitempty"`
+	TUNName          string `json:"tun_name"`
+	TUNAddr4         string `json:"tun_addr4"`
+	TUNAddr6         string `json:"tun_addr6,omitempty"`
+	MTU              int    `json:"mtu"`
+	DNSServer        string `json:"dns_server,omitempty"`
+	WaitMode         string `json:"wait_mode,omitempty"`
 }
 
 // Validate checks the document is well-formed and non-empty.
@@ -65,8 +69,19 @@ func (d *SetupDoc) Validate() error {
 	}
 	if d.Profile != nil {
 		if d.Profile.EnginePath == "" || d.Profile.ServerAddr == "" || d.Profile.ServerName == "" ||
-			d.Profile.CAPath == "" || d.Profile.UUID == "" || d.Profile.TUNName == "" || d.Profile.TUNAddr4 == "" {
+			(d.Profile.CAPath == "" && d.Profile.Transport != "reality") || d.Profile.UUID == "" || d.Profile.TUNName == "" || d.Profile.TUNAddr4 == "" {
 			return fmt.Errorf("setup: profile is missing required fields")
+		}
+		if d.Profile.Transport == "reality" {
+			tls := transportprofile.TLS{ServerName: d.Profile.ServerName, CAPath: d.Profile.CAPath, RealityPublicKey: d.Profile.RealityPublicKey, RealityShortID: d.Profile.RealityShortID}
+			if err := tls.ValidateRealityClient(); err != nil {
+				return err
+			}
+		} else if d.Profile.RealityPublicKey != "" || d.Profile.RealityShortID != "" {
+			return fmt.Errorf("VALIDATION_FAILED: выберите REALITY / REALITY parameters require REALITY transport")
+		}
+		if t := d.Profile.Transport; t != "" && t != "tcp" && t != "ws" && t != "reality" {
+			return fmt.Errorf("VALIDATION_FAILED: транспорт клиента / client transport: tcp, ws, reality")
 		}
 		if _, _, err := netSplitHostPort(d.Profile.ServerAddr); err != nil {
 			return fmt.Errorf("setup: profile server_addr: %w", err)
@@ -359,7 +374,6 @@ func (s *Service) applySetupChanges(p *plan.Plan, now time.Time) error {
 	return nil
 }
 
-
 func netSplitHostPort(addr string) (string, string, error) {
 	host, port, err := net.SplitHostPort(addr)
 	if err != nil {
@@ -375,7 +389,6 @@ func netSplitHostPort(addr string) (string, string, error) {
 	}
 	return host, port, nil
 }
-
 
 // validateOwnedStateName (B16): a user-supplied identifier used as a
 // filename inside the owned state directory must be a safe relative name:

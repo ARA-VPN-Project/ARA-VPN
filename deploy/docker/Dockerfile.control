@@ -8,7 +8,7 @@
 # because the container network namespace differs from the host —
 # exposure is controlled solely by the compose port publication
 # (127.0.0.1:<host-port>:8080) and any network policy the operator adds.
-FROM --platform=$BUILDPLATFORM golang:1.27.3-bookworm AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS build
 ARG TARGETARCH
 ARG TARGETVARIANT
 WORKDIR /src

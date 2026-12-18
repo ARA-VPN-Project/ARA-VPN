@@ -34,10 +34,16 @@ func ParseRequest(r io.Reader) (uuid [16]byte, cmd byte, addrStr string, port in
 			return
 		}
 	}
-	var rest []byte
-	if cmd, err = readByte(r); err != nil {
+	if cmd, err = readByte(r); err != nil || cmd == 3 {
 		return
 	}
+	addrStr, port, err = ReadTarget(r)
+	return
+}
+
+// ReadTarget reads the common VLESS and XUDP port + address encoding.
+func ReadTarget(r io.Reader) (addrStr string, port int, err error) {
+	var rest []byte
 	rest = make([]byte, 2+1)
 	if _, err = io.ReadFull(r, rest); err != nil {
 		return

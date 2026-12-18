@@ -158,6 +158,9 @@ func validateFollowedCatalog(catalog map[string]any, enrolledUUID string) error 
 		if !ok {
 			return fmt.Errorf("VALIDATION_FAILED: profile %d outbound malformed", i)
 		}
+		if _, err := catalogTransport(pm, ob); err != nil {
+			return err
+		}
 		if u, ok := ob["uuid"].(string); ok {
 			uuids[u] = true
 		}

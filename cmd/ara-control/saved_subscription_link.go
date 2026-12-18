@@ -1,9 +1,7 @@
 package main
 
 import (
-	"crypto/aes"
 	"crypto/cipher"
-	"encoding/hex"
 	"errors"
 	"net/http"
 	"os"
@@ -17,19 +15,7 @@ import (
 var savedSubscriptionID = regexp.MustCompile(`^sub-[a-f0-9]+$`)
 
 func (s *server) subscriptionLinkVault() (cipher.AEAD, error) {
-	key, err := privateValue(s.stateDir, "subscription-links.key", "", 32)
-	if err != nil {
-		return nil, err
-	}
-	raw, err := hex.DecodeString(key)
-	if err != nil {
-		return nil, err
-	}
-	block, err := aes.NewCipher(raw)
-	if err != nil {
-		return nil, err
-	}
-	return cipher.NewGCMWithRandomNonce(block)
+	return (service.StateDir{Root: s.stateDir}).SubscriptionLinkVault()
 }
 
 func (s *server) saveSubscriptionLink(id, token string) error {

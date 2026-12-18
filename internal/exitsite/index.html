@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 86% 0%,#1e4045,transparent 58%),#0b1722;color:#f0f7f8;font:1rem/1.6 system-ui,sans-serif}
+main{width:min(90%,44rem);padding:clamp(1.5rem,5vw,4rem);border:1px solid #ffffff24;background:#102333;border-radius:1.75rem;box-shadow:0 28px 80px #06121d60;overflow-wrap:anywhere}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+svg{width:3.5rem;height:auto;color:#83e5c4}
+nav{display:flex;gap:.45rem}
+a{color:#c3d3de;text-decoration:none;padding:.25rem .6rem;border-radius:.5rem;font-size:.85rem}
+a:hover,a:focus-visible,html[lang=ru] a[lang=ru],html[lang=en] a[lang=en]{background:#254658;color:white}
+small{display:block;color:#83e5c4;letter-spacing:.08em;text-transform:uppercase;font-size:.75rem;margin-top:3rem}
+h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.1;letter-spacing:-.04em;margin:.7rem 0 1.2rem;text-wrap:balance}
+p{margin:0;color:#c5d5df;font-size:clamp(1rem,2vw,1.15rem);white-space:pre-line}
+</style>
+</head>
+<body><main>
+<header>
+<svg viewBox="0 0 56 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+<path d="M5 32h46M12 41h32M14 25a14 14 0 1 1 28 0M28 2v3M5 11l4 3M51 11l-4 3"/>
+</svg>
+<nav><a href="?lang=ru" lang="ru" hreflang="ru">RU</a><a href="?lang=en" lang="en" hreflang="en">EN</a></nav>
+</header>
+<small>{{.Label}}</small><h1>{{.Title}}</h1><p>{{.Text}}</p>
+</main></body>
+</html>

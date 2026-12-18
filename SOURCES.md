@@ -1,4 +1,4 @@
-# Corresponding source for ARA VPN 0.1.2
+# Corresponding source for ARA VPN 0.1.3
 
 ARA VPN is licensed under AGPL-3.0-or-later. The separately supplied sing-box
 engine remains under its upstream license, GPL-3.0-or-later. Third-party
@@ -7,10 +7,10 @@ licenses and notices are preserved, not replaced by ARA's license.
 Every public binary release must provide the following downloadable assets
 alongside the binaries, at no extra charge:
 
-- `ARA-VPN-0.1.2-source.tar.gz`: ARA source, build scripts, installation scripts,
+- `ARA-VPN-0.1.3-source.tar.gz`: ARA source, build scripts, installation scripts,
   license texts, notices, dependency inventory and public instructions.
 - `THIRD-PARTY-SOURCES.tar.gz`: exact Go module source archives, including the
-  pinned engine, and the source distributions of the two recorded Go toolchains.
+  pinned engine, and the source distribution of Go 1.27.5.
 - Any additional non-Go source archives listed in `licenses/NATIVE-SOURCES.json`.
   Go module archives containing prebuilt native libraries alone are not their
   corresponding source.
@@ -21,8 +21,14 @@ all release Debian binaries, exact module versions, h1 checksums, SHA-256 hashes
 of source ZIPs, build flags and original notice paths. It is more precise than
 the historical hand-maintained dependency list. Source ZIPs use Go's standard
 module format and are verified against the embedded h1 values where present.
-The main engine module has no embedded h1; its downloaded source digest is
-recorded explicitly rather than represented as a signed upstream attestation.
+Build the pinned engine from its Go module using Go 1.27.5 on the build
+machine. Run `GOOS=linux GOARCH=amd64 sh release/engine/build.sh "$PWD/sing-box"`.
+Check its SHA-256 against `transport_engine_lock.selected_engine.sha256_binary`
+in third_party.lock.json. The Debian and Docker builds take this binary digest
+as ARA_SINGBOX_SHA256. This build uses its own dependency lock for security
+updates and excludes the upstream precompiled Chromium network stack.
+The local engine module pins the dependencies of the upstream command.
+Run the build script with its tags before running the version checks.
 
 To refresh the collection, run `release/prepare-licenses.py --help`. The script
 reads Debian archives without installing or executing their payloads. It does
@@ -37,7 +43,7 @@ build instructions and required submodules must be preserved for native parts.
 Reproducibility of an upstream native binary is not claimed solely from a hash.
 
 Public repository: https://github.com/ARA-VPN-Project/ARA-VPN
-Release assets: https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v0.1.2
+Release tag v0.1.3 follows v0.1.2 in the same repository.
 Source and binary downloads must remain available together. Validate
 unauthenticated downloads after publishing each release.
 

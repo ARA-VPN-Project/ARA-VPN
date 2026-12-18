@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -20,6 +21,7 @@ import (
 
 func TestSubscriptionEndpointReplacesPublicPath(t *testing.T) {
 	t.Setenv("ARA_SUB_CA", "system")
+	t.Setenv("ARA_LOCAL_SUB_EDGE", "")
 	dir := t.TempDir()
 	st, err := controlstore.Open(filepath.Join(dir, "control.db"))
 	if err != nil {
@@ -111,6 +113,33 @@ func TestSubscriptionEndpointReplacesPublicPath(t *testing.T) {
 			t.Fatalf("%s did not receive a VLESS subscription", app)
 		}
 	}
+	// Deliver the same subscription as a pair of VLESS links on a single route.
+	if _, err := st.AddNodeFull("egress", "NL", "foreign", 1, "exit.example:443", "exit.example"); err != nil {
+		t.Fatal(err)
+	}
+	body := map[string]any{"id": sub.ID, "profiles": []any{map[string]any{"kind": "direct", "node_id": "egress", "transport": "both"}}}
+	request("POST", "/api/v1/subscriptions/profiles", body, true, 200)
+	getLinks := func(extra string) []string {
+		raw := request("GET", path+"?format=links"+extra, nil, false, 200)
+		decoded, err := base64.StdEncoding.DecodeString(string(raw))
+		if err != nil {
+			t.Fatal("invalid links response")
+		}
+		return strings.Split(string(decoded), "\n")
+	}
+	links := getLinks("")
+	if len(links) != 2 {
+		t.Fatal("expected 2 VLESS transport links")
+	}
+	for i, typ := range []string{"tcp", "ws"} {
+		u, err := url.Parse(links[i])
+		if err != nil || u.Scheme != "vless" || u.User.Username() != dev.VlessUUID || u.Host != "exit.example:443" || u.Query().Get("security") != "tls" || u.Query().Get("type") != typ || u.Query().Get("sni") != "exit.example" {
+			t.Fatal("wrong VLESS link fields")
+		}
+		if typ == "ws" && (u.Query().Get("path") != "/ara/ws" || u.Query().Get("alpn") != "http/1.1" || u.Query().Get("host") != "exit.example") {
+			t.Fatal("wrong WebSocket URI")
+		}
+	}
 	request("GET", "/sub/"+token, nil, false, 404)
 	request("GET", "/wrong/"+token, nil, false, 404)
 	request("GET", "/premium-vpn/not-the-key", nil, false, 401)
@@ -175,7 +204,7 @@ func TestSubscriptionEndpointReplacesPublicPath(t *testing.T) {
 	}
 	follow, err = service.SubscriptionFollowChain(service.StateDir{Root: t.TempDir()}, panel.Client(), token, panel.URL+"/new-service",
 		service.FollowOptions{EnrolledUUID: dev.VlessUUID, AllowedBases: []string{destination.URL}, Deadline: 5 * time.Second})
-	if err != nil || !follow.CatalogOK || !follow.Followed || follow.Base != destination.URL+"/target-connect" {
+	if err != nil || !follow.CatalogOK || !follow.Followed || follow.Profiles != 2 || follow.Base != destination.URL+"/target-connect" {
 		t.Fatalf("transfer did not preserve the configured endpoint: %v %+v", err, follow)
 	}
 

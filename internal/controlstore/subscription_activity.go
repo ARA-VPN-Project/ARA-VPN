@@ -1,6 +1,7 @@
 package controlstore
 
 import (
+	"crypto/cipher"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -17,6 +18,8 @@ func (s *Store) migrateSubscriptionActivity() error {
 	for _, col := range []struct{ table, name, decl string }{
 		{"subscription_profiles", "download_bps", "INTEGER"},
 		{"subscription_profiles", "upload_bps", "INTEGER"},
+		{"subscription_profiles", "protocols", "TEXT NOT NULL DEFAULT 'vless'"},
+		{"subscription_profiles", "transport", profileTransportColumn},
 		{"devices", "expires_unix", "INTEGER NOT NULL DEFAULT 0"},
 		{"subscriptions", "primary_device_id", "TEXT NOT NULL DEFAULT ''"},
 	} {
@@ -24,6 +27,9 @@ func (s *Store) migrateSubscriptionActivity() error {
 			!strings.Contains(err.Error(), "duplicate column name: "+col.name) {
 			return err
 		}
+	}
+	if err := s.extendProfileTransport(); err != nil {
+		return err
 	}
 	for _, q := range []string{
 		`CREATE TABLE IF NOT EXISTS subscription_activity (
@@ -41,6 +47,12 @@ func (s *Store) migrateSubscriptionActivity() error {
 		`CREATE TABLE IF NOT EXISTS subscription_device_links (
 			token_hash TEXT PRIMARY KEY, subscription_id TEXT NOT NULL REFERENCES subscriptions(id),
 			device_id TEXT NOT NULL REFERENCES devices(id))`,
+		// 0.1.2 allowed several hashes for a single device. Keep every one
+		// until the owner explicitly requests rotation for this exact pair.
+		`CREATE INDEX IF NOT EXISTS subscription_device_pair ON subscription_device_links(subscription_id,device_id)`,
+		`CREATE TABLE IF NOT EXISTS subscription_device_link_vault (
+			token_hash TEXT PRIMARY KEY REFERENCES subscription_device_links(token_hash) ON DELETE CASCADE,
+			sealed BLOB NOT NULL)`,
 	} {
 		if _, err := s.db.Exec(q); err != nil {
 			return err
@@ -185,22 +197,88 @@ func (s *Store) SubscriptionDeviceUUID(subID, deviceID string, now time.Time) (s
 	return uuid, err
 }
 
+// IssueSubscriptionDeviceLink explicitly issues a new bearer, including for
+// hash-only callers. Viewing an existing link uses SubscriptionDeviceLink.
 func (s *Store) IssueSubscriptionDeviceLink(subID, owner, deviceID string) (string, error) {
+	return s.SubscriptionDeviceLink(subID, owner, deviceID, nil, true)
+}
+
+var ErrDeviceLinkReissue = errors.New("CONFLICT: DEVICE_LINK_REISSUE_REQUIRED")
+
+func deviceLinkContext(subID, deviceID string) []byte {
+	return []byte("ara/device-link/v1\x00" + subID + "\x00" + deviceID)
+}
+
+func insertDeviceLink(tx *sql.Tx, subID, deviceID string, vault cipher.AEAD) (string, error) {
 	token, err := randomSecret(24)
 	if err != nil {
 		return "", err
 	}
-	res, err := s.db.Exec(`INSERT INTO subscription_device_links(token_hash,subscription_id,device_id)
-		SELECT ?,s.id,d.id FROM subscriptions s JOIN devices d ON s.account_id=d.account_id
-		WHERE s.id=? AND s.owner_panel=? AND s.active=1 AND s.revoked_at IS NULL
-		AND COALESCE(s.transferred_to,'')='' AND (s.expires_at IS NULL OR julianday(s.expires_at)>julianday('now'))
-		AND d.id=? AND d.revoked_at IS NULL AND (d.expires_unix=0 OR d.expires_unix>?) AND COALESCE(d.vless_uuid,'')<>''
-		ON CONFLICT DO NOTHING`, HashToken(token), subID, owner, deviceID, time.Now().Unix())
+	hash := HashToken(token)
+	if _, err = tx.Exec(`INSERT INTO subscription_device_links(token_hash,subscription_id,device_id) VALUES(?,?,?)`, hash, subID, deviceID); err != nil {
+		return "", err
+	}
+	if vault != nil {
+		sealed := vault.Seal(nil, nil, []byte(token), deviceLinkContext(subID, deviceID))
+		if _, err = tx.Exec(`INSERT INTO subscription_device_link_vault(token_hash,sealed) VALUES(?,?)`, hash, sealed); err != nil {
+			return "", err
+		}
+	}
+	return token, nil
+}
+
+// SubscriptionDeviceLink shows an existing URL or issues the very first one.
+// Only rotate=true can discard prior hashes. A lost vault key, a corrupt copy
+// or links from 0.1.2 must never turn a QR preview into a silent rotation.
+func (s *Store) SubscriptionDeviceLink(subID, owner, deviceID string, vault cipher.AEAD, rotate bool) (string, error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return "", err
+	}
+	defer tx.Rollback()
+	// Acquire the SQLite writer lock before checking the binding. This
+	// serializes simultaneous first requests from the CLI and the panel.
+	res, err := tx.Exec(`UPDATE subscriptions SET name=name
+		WHERE id=? AND owner_panel=? AND active=1 AND revoked_at IS NULL
+		AND COALESCE(transferred_to,'')='' AND (expires_at IS NULL OR julianday(expires_at)>julianday('now'))
+		AND EXISTS (SELECT 1 FROM devices d WHERE d.account_id=subscriptions.account_id
+		AND d.id=? AND d.revoked_at IS NULL AND (d.expires_unix=0 OR d.expires_unix>unixepoch()) AND COALESCE(d.vless_uuid,'')<>'')`,
+		subID, owner, deviceID)
 	if err != nil {
 		return "", err
 	}
 	if n, err := res.RowsAffected(); err != nil || n != 1 {
 		return "", fmt.Errorf("CONFLICT: device or owned subscription is unavailable")
+	}
+	if !rotate {
+		var hash string
+		var sealed []byte
+		err := tx.QueryRow(`SELECT dl.token_hash,v.sealed FROM subscription_device_links dl
+			LEFT JOIN subscription_device_link_vault v USING(token_hash)
+			WHERE dl.subscription_id=? AND dl.device_id=? ORDER BY v.sealed IS NULL LIMIT 1`,
+			subID, deviceID).Scan(&hash, &sealed)
+		if err == nil {
+			if vault == nil || len(sealed) == 0 {
+				return "", ErrDeviceLinkReissue
+			}
+			plain, err := vault.Open(nil, nil, sealed, deviceLinkContext(subID, deviceID))
+			if err != nil || HashToken(string(plain)) != hash {
+				return "", ErrDeviceLinkReissue
+			}
+			return string(plain), nil
+		}
+		if !errors.Is(err, sql.ErrNoRows) {
+			return "", err
+		}
+	} else if _, err = tx.Exec(`DELETE FROM subscription_device_links WHERE subscription_id=? AND device_id=?`, subID, deviceID); err != nil {
+		return "", err
+	}
+	token, err := insertDeviceLink(tx, subID, deviceID, vault)
+	if err != nil {
+		return "", err
+	}
+	if err = tx.Commit(); err != nil {
+		return "", err
 	}
 	return token, nil
 }
@@ -302,6 +380,12 @@ func (s *Store) LocalTrafficUsage(now time.Time) (map[string]map[string]int64, e
 // ProvisionSubscriptionDevice atomically allocates a slot, a separate VPN
 // identity and a device-bound subscription URL. Failure leaves no orphan slot.
 func (s *Store) ProvisionSubscriptionDevice(subID, owner, name string) (*Device, string, error) {
+	return s.ProvisionSubscriptionDeviceWithVault(subID, owner, name, nil)
+}
+
+// ProvisionSubscriptionDeviceWithVault persists the encrypted copy in the
+// same transaction as the device slot and its bearer hash.
+func (s *Store) ProvisionSubscriptionDeviceWithVault(subID, owner, name string, vault cipher.AEAD) (*Device, string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" || len([]rune(name)) > 120 {
 		return nil, "", fmt.Errorf("VALIDATION_FAILED: device name required (max 120 characters)")
@@ -330,16 +414,13 @@ func (s *Store) ProvisionSubscriptionDevice(subID, owner, name string) (*Device,
 	if err != nil {
 		return nil, "", err
 	}
-	token, err := randomSecret(24)
-	if err != nil {
-		return nil, "", err
-	}
 	now := time.Now().UTC()
 	identity := formatUUID(uuid)
 	if _, err = tx.Exec(`INSERT INTO devices(id,account_id,name,created_at,vless_uuid,enrollment_used_at,identity_pubkey) VALUES(?,?,?,?,?,?,'provisioned')`, id, account, name, now.Format(time.RFC3339Nano), identity, now.Format(time.RFC3339Nano)); err != nil {
 		return nil, "", err
 	}
-	if _, err = tx.Exec(`INSERT INTO subscription_device_links(token_hash,subscription_id,device_id) VALUES(?,?,?)`, HashToken(token), subID, id); err != nil {
+	token, err := insertDeviceLink(tx, subID, id, vault)
+	if err != nil {
 		return nil, "", err
 	}
 	return &Device{ID: id, AccountID: account, Name: name, CreatedAt: now, VlessUUID: identity}, token, tx.Commit()

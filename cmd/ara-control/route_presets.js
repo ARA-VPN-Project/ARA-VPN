@@ -30,13 +30,13 @@ async function openRoutePresets() {
       return '<article class="preset-option"><label><input type="checkbox" name="selected" value="'+esc(preset.id)+
         '" data-pack="'+esc(preset.pack)+'"><strong>'+esc(preset.title)+'</strong><span class="pill '+(direct?'warn':'')+'">'+
         (direct?pi('Без VPN','Without VPN'):pi('За рубеж','Foreign exit'))+'</span></label>'+
-        (preset.optional?'<span class="preset-optional">'+pi('Отдельная опция','Optional')+'</span>':'')+
+        (preset.optional?'<span class="preset-optional">'+pi('Выбирается отдельно','Optional')+'</span>':'')+
         '<details><summary>'+pi('Домены','Domains')+' · '+size+
         (networks.length?' · '+pi('IP-сети','IP networks')+' · '+networks.length:'')+'</summary>'+
         (suffix?'<p>'+pi('Домены с поддоменами','Domains and their subdomains')+'<code>'+suffix+'</code></p>':'')+
-        (exact?'<p>'+pi('Только эти хосты','Exact hosts only')+'<code>'+exact+'</code></p>':'')+
+        (exact?'<p>'+pi('Только указанные имена','Exact hosts only')+'<code>'+exact+'</code></p>':'')+
         (cidr?'<p>'+pi('Диапазоны IP-адресов','IP address ranges')+'<code>'+cidr+'</code></p>':'')+
-        (examples?'<p>'+pi('Примеры, которые покрывает список','Examples covered by the list')+'<code>'+examples+'</code></p>':'')+
+        (examples?'<p>'+pi('Примеры адресов из списка','Examples covered by the list')+'<code>'+examples+'</code></p>':'')+
         '</details></article>';
     }).join('');
     updatePresetCount();
@@ -56,8 +56,11 @@ function filterRoutePresets(query) {
 }
 
 function choosePresetPack(pack) {
+  document.querySelector('#route-presets .preset-search').value='';filterRoutePresets('');
   for (const box of document.querySelectorAll('#route-presets input[name=selected]')) {
-    if (box.dataset.pack.split(' ').includes(pack)) box.checked = true;
+    const match=box.dataset.pack.split(' ').includes(pack);
+    if(['clear','mainstream','maximum'].includes(pack))box.checked=match;
+    else if(match)box.checked=true;
   }
   updatePresetCount();
 }
@@ -93,8 +96,8 @@ async function submitRoutePresets(event) {
     message.textContent = (result.added.length
       ? pi('Добавлено в черновик: ', 'Added to the draft: ') + result.added.join(', ') + '. '
       : '') + (result.existing.length
-      ? pi('Оставлены ваши существующие правила: ', 'Existing rules preserved: ') + result.existing.join(', ') + '. '
-      : '') + pi('Чтобы включить изменения, проверьте черновик и нажмите «Применить».',
+      ? pi('Сохранено действующих правил — ', 'Existing rules preserved: ') + result.existing.join(', ') + '. '
+      : '') + pi('Проверьте черновик, затем нажмите «Сохранить на панели» и подтвердите применение.',
         'To activate changes, validate the draft and click Apply.');
   } catch (err) {
     status.textContent = err.message;
@@ -124,7 +127,7 @@ async function downloadRoutePolicy() {
 async function openRouteLists(){
   const content=document.createElement('div');
   const hint=document.createElement('p');
-  hint.textContent=pi('Новые списки добавляются выключенными. Включите нужное правило в черновике и примените. Обновление GitHub не меняет активные правила.',
+  hint.textContent=pi('Правила из новых списков по умолчанию отключены. Включите нужные правила в черновике и сохраните изменения. Обновление каталога с GitHub не влияет на действующие правила.',
     'New lists are added disabled. Enable a rule in the draft and apply it. GitHub refresh leaves active rules intact.');
   const select=document.createElement('select');
   select.setAttribute('aria-label',pi('Список','List'));
@@ -141,7 +144,7 @@ async function openRouteLists(){
     }
     const first=[...select.options].find(item=>!item.disabled);
     select.value=first?.value||'';
-    stamp.textContent=data.lists.some(list=>list.count)?new Date(data.updated_at).toLocaleString():pi('Каталог ещё не скачан.','Catalog not downloaded yet.');
+    stamp.textContent=data.lists.some(list=>list.count)?new Date(data.updated_at).toLocaleString():pi('Каталог ещё не загружен.','Catalog not downloaded yet.');
   };
   refresh.onclick=async()=>{
     refresh.disabled=true;
@@ -160,7 +163,7 @@ async function openRouteLists(){
     });
     if(saved){
       renderRoutes();
-      document.getElementById('routes-msg').textContent=pi('Черновик обновлён. Новый список выключен.','Draft updated. New lists are disabled.');
+      document.getElementById('routes-msg').textContent=pi('Список добавлен в черновик. Включите правило, чтобы использовать список.','Draft updated. New lists are disabled.');
     }
   }catch(err){panelError(err)}
 }

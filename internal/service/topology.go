@@ -42,10 +42,11 @@ type TopologyNodeDoc struct {
 // PasswordFile/PasswordEnv carries the credential reference; the VALUE
 // never appears in the document (docs/SECURITY.md).
 type TransportProfileDoc struct {
-	Ref      string `json:"ref"`
-	NodeID   string `json:"node_id"`
-	Protocol string `json:"protocol"`
-	Security string `json:"security,omitempty"`
+	transportprofile.StreamOptions
+	Ref      string               `json:"ref"`
+	NodeID   string               `json:"node_id"`
+	Protocol string               `json:"protocol"`
+	Security string               `json:"security,omitempty"`
 	TLS      transportprofile.TLS `json:"tls"`
 	// Credential source; resolved at apply time.
 	PasswordFile string `json:"password_file,omitempty"`
@@ -55,10 +56,10 @@ type TransportProfileDoc struct {
 // TopologyLinkDoc declares an Edge→Exit association; ProfileRef names a
 // TransportProfiles entry ("" = legacy tcp VLESS+TLS default).
 type TopologyLinkDoc struct {
-	EdgeID    string `json:"edge_id"`
-	ExitID    string `json:"exit_id"`
-	Transport string `json:"transport,omitempty"` // tcp (default) | udp
-	Priority  int    `json:"priority,omitempty"`
+	EdgeID     string `json:"edge_id"`
+	ExitID     string `json:"exit_id"`
+	Transport  string `json:"transport,omitempty"` // tcp (default) | udp
+	Priority   int    `json:"priority,omitempty"`
 	ProfileRef string `json:"profile_ref,omitempty"`
 }
 
@@ -84,9 +85,14 @@ func (d *TopologyDoc) Validate() error {
 		if err := p.checkCredentialSource(); err != nil {
 			return err
 		}
-		if err := p.typedProfile().Validate(); err != nil {
+		if p.Security == string(transportprofile.SecurityREALITY) {
+			return &transportprofile.UnsupportedError{What: "use node transport add-profile to generate REALITY keys / создайте ключи REALITY через node transport add-profile"}
+		}
+		tp := p.typedProfile()
+		if err := tp.Validate(); err != nil {
 			return err
 		}
+		p.StreamOptions = tp.StreamOptions
 	}
 	nodeIDs := map[string]bool{}
 	for _, n := range d.Nodes {
@@ -150,10 +156,11 @@ func (p *TransportProfileDoc) secret() (string, error) {
 func (p *TransportProfileDoc) typedProfile() *transportprofile.Profile {
 	id := DocProfileID(p.Ref)
 	return &transportprofile.Profile{
-		ID:       id,
-		NodeID:   p.NodeID,
-		Role:     transportprofile.RoleTransit,
-		Protocol: transportprofile.Protocol(p.Protocol),
+		ID:            id,
+		StreamOptions: p.StreamOptions,
+		NodeID:        p.NodeID,
+		Role:          transportprofile.RoleTransit,
+		Protocol:      transportprofile.Protocol(p.Protocol),
 		Transport: func() transportprofile.Transport {
 			if transportprofile.Protocol(p.Protocol) == transportprofile.ProtocolHysteria2 {
 				return transportprofile.TransportUDP
@@ -270,7 +277,10 @@ func (e *topologyExecutor) Apply(p *plan.Plan, now time.Time) (plan.Result, erro
 		spec := &doc.TransportProfiles[i]
 		byRef[spec.Ref] = spec
 		id := DocProfileID(spec.Ref)
-		if _, err := st.GetTransportProfile(id); err == nil {
+		if existing, err := st.GetTransportProfile(id); err == nil {
+			if existing.StreamOptions != spec.StreamOptions {
+				return plan.Result{}, fmt.Errorf("CONFLICT: stream changed, use a new profile ref / для смены потока нужен новый ref")
+			}
 			summary["profiles_skipped"]++
 			continue
 		}

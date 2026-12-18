@@ -8,11 +8,14 @@ package service
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -62,10 +65,13 @@ func profileLabels(kind, exitCountry, edgeCountry string) (ru, en string) {
 
 // SubscriptionInput is one requested catalog entry.
 type SubscriptionInput struct {
-	ClientName string `json:"name"`
-	LimitBytes *int64 `json:"limit_bytes"`
-	Kind       string `json:"kind"`    // direct | transit | policy
-	NodeID     string `json:"node_id"` // exit node for transit; ingress node for direct
+	Edit       *controlstore.ProfileEdit `json:"edit,omitempty"`
+	Protocols  string                    `json:"protocols,omitempty"`
+	Transport  string                    `json:"transport,omitempty"`
+	ClientName string                    `json:"name"`
+	LimitBytes *int64                    `json:"limit_bytes"`
+	Kind       string                    `json:"kind"`    // direct | transit | policy
+	NodeID     string                    `json:"node_id"` // exit node for transit; ingress node for direct
 	// EdgeNodeID (B23): for transit profiles — the RU ingress that serves
 	// this route. Two profiles "RU-1→DE" and "RU-2→DE" differ in EdgeNodeID
 	// and produce DIFFERENT client endpoints on the wire.
@@ -138,7 +144,7 @@ func (s *Service) SetLocalSubscriptionProfiles(id string, inputs []SubscriptionI
 		return err
 	}
 	defer st.Close()
-	profiles, err := s.resolveLocalProfiles(st, inputs, edge, ruPort)
+	profiles, err := s.resolveLocalProfilesForEdit(st, inputs, edge, ruPort, id)
 	if err != nil {
 		return err
 	}
@@ -146,6 +152,17 @@ func (s *Service) SetLocalSubscriptionProfiles(id string, inputs []SubscriptionI
 }
 
 func (s *Service) resolveLocalProfiles(st *controlstore.Store, inputs []SubscriptionInput, edge string, ruPort int) ([]controlstore.SubscriptionProfile, error) {
+	return s.resolveLocalProfilesForEdit(st, inputs, edge, ruPort, "")
+}
+
+func (s *Service) resolveLocalProfilesForEdit(st *controlstore.Store, inputs []SubscriptionInput, edge string, ruPort int, subID string) ([]controlstore.SubscriptionProfile, error) {
+	for _, in := range inputs {
+		if in.Kind == "direct" && in.NodeID == edge {
+			if err := st.ValidateDirectPort(edge, ruPort); err != nil {
+				return nil, err
+			}
+		}
+	}
 	for i := range inputs {
 		p := &inputs[i]
 		switch p.Kind {
@@ -159,7 +176,7 @@ func (s *Service) resolveLocalProfiles(st *controlstore.Store, inputs []Subscrip
 			}
 		}
 	}
-	profiles, err := s.resolveSubscriptionProfilesFor(st, inputs, true)
+	profiles, err := s.resolveSubscriptionProfilesFor(st, inputs, true, ruPort)
 	if err != nil {
 		return nil, err
 	}
@@ -187,16 +204,48 @@ func (s *Service) resolveLocalProfiles(st *controlstore.Store, inputs []Subscrip
 			profiles[i].LabelEn = name
 		}
 	}
-	return profiles, nil
+	// A revision-checked edit may change a name or limit during an outage.
+	// Never grant a new method or move a permission to a different route here.
+	if subID != "" {
+		old, err := st.ListSubscriptionProfiles(subID)
+		if err != nil {
+			return nil, err
+		}
+		revision := controlstore.ProfileRevision(old)
+		var changed []controlstore.SubscriptionProfile
+		for _, p := range profiles {
+			if e := p.Edit; e != nil && e.Revision == revision && e.Seq > 0 && e.Seq <= len(old) {
+				prev := old[e.Seq-1]
+				if prev.Seq == e.Seq && controlstore.ProfileKey(prev) == controlstore.ProfileKey(p) && prev.SNI == p.SNI && prev.Protocols == p.Protocols && prev.Transport == p.Transport {
+					continue
+				}
+			}
+			changed = append(changed, p)
+		}
+		return profiles, s.checkProfileConnections(changed)
+	}
+	return profiles, s.checkProfileConnections(profiles)
 }
 
 func (s *Service) resolveSubscriptionProfiles(st *controlstore.Store, inputs []SubscriptionInput) ([]controlstore.SubscriptionProfile, error) {
-	return s.resolveSubscriptionProfilesFor(st, inputs, false)
+	profiles, err := s.resolveSubscriptionProfilesFor(st, inputs, false)
+	if err != nil {
+		return nil, err
+	}
+	return profiles, s.checkProfileConnections(profiles)
 }
 
-func (s *Service) resolveSubscriptionProfilesFor(st *controlstore.Store, inputs []SubscriptionInput, local bool) ([]controlstore.SubscriptionProfile, error) {
+func (s *Service) resolveSubscriptionProfilesFor(st *controlstore.Store, inputs []SubscriptionInput, local bool, reserved ...int) ([]controlstore.SubscriptionProfile, error) {
 	profs := make([]controlstore.SubscriptionProfile, 0, len(inputs))
 	for _, in := range inputs {
+		if _, explicit, err := controlstore.SelectedConnections(in.Protocols); err != nil {
+			return nil, err
+		} else if explicit && in.Transport != "" && in.Transport != "tcp" {
+			return nil, fmt.Errorf("VALIDATION_FAILED: для only: укажите варианты в protocols и уберите transport / omit transport when selecting an exact set")
+		}
+		if _, err := controlstore.ProfileTransport(in.Transport); err != nil {
+			return nil, err
+		}
 		switch in.Kind {
 		case "policy":
 			edge, err := st.GetNode(in.NodeID)
@@ -208,7 +257,7 @@ func (s *Service) resolveSubscriptionProfilesFor(st *controlstore.Store, inputs 
 			}
 			profs = append(profs, controlstore.SubscriptionProfile{
 				LabelRU: "По правилам · " + edge.ID, LabelEn: "By routing rules · " + edge.ID,
-				Kind: "transit", NodeID: edge.ID, IngressAddr: edge.IngressAddr, SNI: edge.IngressSNI, Protocol: "vless",
+				Kind: "transit", NodeID: edge.ID, IngressAddr: edge.IngressAddr, SNI: edge.IngressSNI, Protocol: "vless", Transport: in.Transport, Protocols: in.Protocols,
 			})
 		case "direct":
 			n, err := st.GetNode(in.NodeID)
@@ -221,7 +270,7 @@ func (s *Service) resolveSubscriptionProfilesFor(st *controlstore.Store, inputs 
 			ru, en := profileLabels("direct", n.Country, "")
 			profs = append(profs, controlstore.SubscriptionProfile{
 				LabelRU: ru, LabelEn: en, Kind: "direct", NodeID: n.ID,
-				IngressAddr: n.IngressAddr, SNI: n.IngressSNI, Protocol: "vless",
+				IngressAddr: n.IngressAddr, SNI: n.IngressSNI, Protocol: "vless", Transport: in.Transport, Protocols: in.Protocols,
 			})
 		case "transit":
 			// transit profile: edge = an RU-role node with ingress; when
@@ -267,26 +316,13 @@ func (s *Service) resolveSubscriptionProfilesFor(st *controlstore.Store, inputs 
 			// (edge, exit) → port: a published endpoint never remaps when
 			// the exit set changes; the hash derivation is only the
 			// deterministic fallback.
-			routePort := 0
-			if rp, rerr := st.AllocateRoutePort(edge.ID, in.NodeID); rerr == nil {
-				routePort = rp
-			} else {
-				links, lerr := st.ListLinks()
-				if lerr == nil {
-					var edgeExits []string
-					for _, l := range links {
-						if l.EdgeID == edge.ID {
-							edgeExits = append(edgeExits, l.ExitID)
-						}
-					}
-					if p, perr := RoutePortForExit(edgeExits, in.NodeID); perr == nil {
-						routePort = p
-					}
-				}
+			routePort, rerr := st.AllocateRoutePort(edge.ID, in.NodeID, reserved...)
+			if rerr != nil {
+				return nil, rerr
 			}
 			profs = append(profs, controlstore.SubscriptionProfile{
 				LabelRU: ru, LabelEn: en, Kind: "transit", NodeID: in.NodeID,
-				IngressAddr: edge.IngressAddr, SNI: edge.IngressSNI, Protocol: "vless",
+				IngressAddr: edge.IngressAddr, SNI: edge.IngressSNI, Protocol: "vless", Transport: in.Transport, Protocols: in.Protocols,
 				RoutePort: routePort,
 			})
 		default:
@@ -298,6 +334,7 @@ func (s *Service) resolveSubscriptionProfilesFor(st *controlstore.Store, inputs 
 	}
 	seenProfiles := map[string]bool{}
 	for i, in := range inputs {
+		profs[i].Edit = in.Edit
 		key := controlstore.ProfileKey(profs[i])
 		if seenProfiles[key] {
 			return nil, fmt.Errorf("VALIDATION_FAILED: duplicate profile route")
@@ -378,7 +415,14 @@ func (s *Service) SubscriptionSetProfiles(subID string, inputs []SubscriptionInp
 // UUID (it is the client's credential by design, same as a config export).
 func (s *Service) SubscriptionCatalogView(sub *controlstore.Subscription, profs []controlstore.SubscriptionProfile, uuid, sni string, caPath string) (map[string]any, error) {
 	entries := []map[string]any{}
-	for _, p := range profs {
+	pub, err := s.PublishedProfiles(profs)
+	if err != nil {
+		return nil, err
+	}
+	if len(profs) > 0 && len(pub) == 0 {
+		return nil, fmt.Errorf("UNSUPPORTED_CAPABILITY: у клиента ARA нет доступных вариантов VLESS / no VLESS profiles available for the ARA client")
+	}
+	for _, p := range pub {
 		addr := p.IngressAddr
 		// B23: transit profiles use their DEDICATED route port — DE and NL
 		// through one RU ingress are distinct wire endpoints, so the
@@ -393,8 +437,13 @@ func (s *Service) SubscriptionCatalogView(sub *controlstore.Subscription, profs 
 			sniForProfile = sni
 		}
 		cp := clientengine.Profile{
-			ServerAddr: addr, ServerName: sniForProfile, CAPath: caPath,
+			ServerAddr: addr, ServerName: sniForProfile, CAPath: caPath, Transport: p.Transport,
 			UUID: uuid, TUNName: "ara-tun", TUNAddr4: "10.99.0.1/30", MTU: 1400,
+		}
+		if p.Transport == "reality" {
+			cp.CAPath = ""
+			cp.RealityPublicKey = p.PublicKey
+			cp.RealityShortID = p.ShortID
 		}
 		cfg, err := clientengine.ConfigFor(cp)
 		if err != nil {
@@ -402,8 +451,8 @@ func (s *Service) SubscriptionCatalogView(sub *controlstore.Subscription, profs 
 		}
 		entries = append(entries, map[string]any{
 			"seq": p.Seq, "label_ru": p.LabelRU, "label_en": p.LabelEn,
-			"kind": p.Kind, "node_id": p.NodeID, "protocol": p.Protocol,
-			"client_config": cfg,
+			"kind": p.Kind, "node_id": p.NodeID, "protocol": p.Protocol, "transport": p.Transport,
+			"client_config": cfg, "route_key": p.RouteKey,
 		})
 	}
 	return map[string]any{
@@ -424,10 +473,25 @@ type FedCall struct {
 	HTTP  *http.Client
 }
 
-// NewFedCall builds a federation client (B44): redirects are refused —
-// a panel endpoint never delegates via HTTP 3xx, so the signed request
-// and its administrative payload cannot be forwarded to another origin.
-// HTTP bases are allowed only when explicitly listed (lab scope).
+// FederationIPv6Only applies to outgoing panel calls, independently of
+// public client listeners, host routing and subscription transport choices.
+func FederationIPv6Only() bool { return os.Getenv("ARA_FEDERATION_IPV6_ONLY") == "1" }
+
+// Keep the URL hostname intact for TLS SNI and certificate verification.
+// Dial only tcp6 even for a dual-stack DNS answer. Do not inherit system
+// proxy settings or share the ordinary transport's pooled IPv4 connections.
+func federationIPv6Transport() *http.Transport {
+	dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}
+	return &http.Transport{
+		DialContext: func(ctx context.Context, _ string, addr string) (net.Conn, error) {
+			return dialer.DialContext(ctx, "tcp6", addr)
+		},
+		ForceAttemptHTTP2:   true,
+		TLSHandshakeTimeout: 10 * time.Second,
+		IdleConnTimeout:     30 * time.Second,
+	}
+}
+
 // NewFedCall enforces the inter-panel transport contract (B44): HTTPS is
 // the ONLY administrative transport; plain HTTP is refused unless the base
 // is an explicit LOOPBACK endpoint (lab scope — the operator runs panels
@@ -437,12 +501,16 @@ func NewFedCall(base string, ident *fedauth.Identity) *FedCall {
 	if err := ValidateFedBase(base); err != nil {
 		return &FedCall{Base: base, Ident: ident, HTTP: &http.Client{Transport: fedBaseError{err}}}
 	}
-	return &FedCall{Base: base, Ident: ident, HTTP: &http.Client{
+	client := &http.Client{
 		Timeout: 10 * time.Second,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			return http.ErrUseLastResponse
 		},
-	}}
+	}
+	if FederationIPv6Only() {
+		client.Transport = federationIPv6Transport()
+	}
+	return &FedCall{Base: strings.TrimRight(base, "/"), Ident: ident, HTTP: client}
 }
 
 // fedBaseError refuses every request with the stored contract error.
@@ -456,8 +524,27 @@ func (e fedBaseError) RoundTrip(*http.Request) (*http.Response, error) {
 // redeem, quota and dispatch clients.
 func ValidateFedBase(base string) error {
 	u, err := url.Parse(base)
-	if err != nil || u.Host == "" {
-		return fmt.Errorf("VALIDATION_FAILED: federation base URL invalid: %q", base)
+	if err != nil || u.Hostname() == "" || u.User != nil || strings.ContainsAny(base, "?#") ||
+		strings.HasSuffix(u.Host, ":") {
+		return fmt.Errorf("VALIDATION_FAILED: неверный адрес панели / invalid federation base URL")
+	}
+	if port := u.Port(); port != "" {
+		n, e := strconv.ParseUint(port, 10, 16)
+		if e != nil || n == 0 {
+			return fmt.Errorf("VALIDATION_FAILED: неверный порт панели / invalid federation port")
+		}
+	}
+	host := u.Hostname()
+	addr, parseErr := netip.ParseAddr(host)
+	if strings.HasPrefix(u.Host, "[") {
+		if parseErr != nil || !addr.Is6() || addr.Zone() != "" {
+			return fmt.Errorf("VALIDATION_FAILED: неверный адрес IPv6 / invalid IPv6 literal")
+		}
+	} else if strings.ContainsAny(host, ":[]") {
+		return fmt.Errorf("VALIDATION_FAILED: заключите IPv6 в скобки / bracket IPv6 literals")
+	}
+	if FederationIPv6Only() && parseErr == nil && addr.Unmap().Is4() {
+		return fmt.Errorf("VALIDATION_FAILED: нужен IPv6 или имя с записью AAAA / federation requires IPv6 or an AAAA hostname")
 	}
 	switch u.Scheme {
 	case "https":
@@ -467,7 +554,7 @@ func ValidateFedBase(base string) error {
 		if h == "127.0.0.1" || h == "localhost" || h == "::1" {
 			return nil // explicit loopback/lab scope only
 		}
-		return fmt.Errorf("VALIDATION_FAILED: federation base must be HTTPS (loopback http allowed only): %q", base)
+		return fmt.Errorf("VALIDATION_FAILED: federation base must be HTTPS (loopback http allowed only)")
 	default:
 		return fmt.Errorf("VALIDATION_FAILED: federation base scheme %q not allowed", u.Scheme)
 	}

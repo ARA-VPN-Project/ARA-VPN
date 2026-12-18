@@ -8,13 +8,18 @@
 package service
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
+	"github.com/google/uuid"
+	"regexp"
+	"slices"
 	"time"
 
 	"aravpn/core/plan"
 	"aravpn/core/transportprofile"
 	"aravpn/internal/controlstore"
+	"aravpn/internal/portguard"
 )
 
 // OpenControlStore opens the control-plane DB of this state dir. The CLI
@@ -24,34 +29,39 @@ func (s *Service) OpenControlStore() (*controlstore.Store, error) {
 	if err := s.State.Ensure(); err != nil {
 		return nil, err
 	}
-	return controlstore.Open(s.State.ControlDB())
+	st, err := controlstore.Open(s.State.ControlDB())
+	if err == nil && s.ManagementListen != "" {
+		st.SetManagementListen(s.ManagementListen)
+	}
+	return st, err
 }
 
 // TransitCapabilities is the advertised matrix for CLI/UI (RU/EN text
-// resolves client-side). Reality+vision stays out until a lab-proven
-// engine configuration exists; hysteria2 ingress is not advertised.
+// resolves client-side). REALITY runs on plain VLESS/TCP only.
 func TransitCapabilities() map[string]any {
 	return map[string]any{
+		"transit_ipv6_only": true,
 		"transit": []map[string]any{
-			{"protocol": "vless", "transport": "tcp", "security": "tls", "status": "implemented"},
-			{"protocol": "trojan", "transport": "tcp", "security": "tls", "status": "implemented"},
+			{"protocol": "vless", "transport": "tcp", "security": "tls", "securities": []string{"tls", "reality"}, "reality_streams": []string{"tcp"}, "streams": []string{"tcp", "ws", "grpc"}, "reality_flows": []string{"", transportprofile.FlowVision}, "status": "implemented"},
+			{"protocol": "trojan", "transport": "tcp", "security": "tls", "streams": []string{"tcp", "ws", "grpc"}, "status": "implemented"},
+			{"protocol": "anytls", "transport": "tcp", "security": "tls", "streams": []string{"tcp"}, "status": "implemented"},
 			{"protocol": "hysteria2", "transport": "udp", "security": "tls", "status": "implemented_lab_validated"},
 		},
 		"ingress": []map[string]any{
-			{"protocol": "vless", "transport": "tcp", "security": "tls", "status": "implemented"},
+			{"protocol": "vless", "transport": "tcp", "security": "tls", "securities": []string{"tls", "reality"}, "reality_streams": []string{"tcp"}, "streams": []string{"tcp", "ws"}, "status": "implemented"},
+			{"protocol": "anytls", "transport": "tcp", "security": "tls", "status": "requires_local_gateway"},
+			{"protocol": "trojan", "transport": "tcp", "security": "tls", "status": "requires_local_gateway"},
+			{"protocol": "hysteria2", "transport": "udp", "security": "tls", "status": "requires_local_gateway"},
 		},
-		"unsupported": []map[string]any{
-			{"protocol": "trojan", "role": "ingress", "reason": "UNSUPPORTED_CAPABILITY: edge terminates access identity itself"},
-			{"protocol": "hysteria2", "role": "ingress", "reason": "UNSUPPORTED_CAPABILITY: lab transport experiment, not a product profile"},
-			{"security": "reality", "reason": "UNSUPPORTED_CAPABILITY: separate capability pending a lab-proven engine configuration"},
-		},
+		"unsupported": []map[string]any{},
 	}
 }
 
 // TransitOp is one typed transit mutation.
 type TransitOp struct {
-	Action string `json:"action"` // set-link-profile | add-profile | revoke-profile
-	LinkID string `json:"link_id,omitempty"`
+	Selection *controlstore.Link `json:"selection,omitempty"`
+	Action    string             `json:"action"` // set-link-profile | add-profile | revoke-profile
+	LinkID    string             `json:"link_id,omitempty"`
 	// Profile is the full typed profile (add-profile); on
 	// set-link-profile it is the referenced existing profile id in
 	// ProfileID.
@@ -65,6 +75,7 @@ type TransitOp struct {
 
 // TransitSnapshot is the Before state enabling rollback.
 type TransitSnapshot struct {
+	Selection *controlstore.Link `json:"selection,omitempty"`
 	// Links maps link id → current profile_id (nil = legacy default).
 	Links map[string]*string `json:"links,omitempty"`
 	// CreatedProfileIDs are profiles this plan creates; rollback revokes them.
@@ -80,19 +91,25 @@ type transitChanges struct {
 // TransitProfileInput is the operator-facing request for add-profile.
 // Secret travels beside the plan, never inside it.
 type TransitProfileInput struct {
+	transportprofile.StreamOptions
 	NodeID   string
 	Protocol string
 	Security string
 	TLS      transportprofile.TLS
 	// Secret is the credential value (trojan/hysteria2 password, vless
 	// uuid); caller reads it from stdin/file/fd.
-	Secret string
+	Secret         string `json:"-"`
+	GenerateSecret bool
 }
 
-// TransitPlanSetLinkProfile stages a protocol switch for one link
-// (Edge→Exit). The network transport of the target profile must match the
-// link; the plan carries the Before snapshot for rollback.
+// TransitPlanSetLinkProfile keeps the original single-profile API.
 func (s *Service) TransitPlanSetLinkProfile(linkID, profileID string, now time.Time) (*plan.Plan, string, error) {
+	return s.TransitPlanSetLinkOrder(linkID, profileID, controlstore.TransportOrder{}, now)
+}
+
+// TransitPlanSetLinkOrder captures just this link, including the complete
+// adapter order and mode, for an atomic, reversible change.
+func (s *Service) TransitPlanSetLinkOrder(linkID, profileID string, order controlstore.TransportOrder, now time.Time) (*plan.Plan, string, error) {
 	st, err := s.OpenControlStore()
 	if err != nil {
 		return nil, "", err
@@ -102,33 +119,26 @@ func (s *Service) TransitPlanSetLinkProfile(linkID, profileID string, now time.T
 	if err != nil {
 		return nil, "", fmt.Errorf("VALIDATION_FAILED: link %s: %w", linkID, err)
 	}
+	var pid *string
 	if profileID != "" {
-		p, err := st.GetTransportProfile(profileID)
-		if err != nil {
-			return nil, "", err
-		}
-		if string(p.Transport) != link.Transport {
-			return nil, "", fmt.Errorf("VALIDATION_FAILED: profile %s is %s, link transport is %s", profileID, p.Transport, link.Transport)
-		}
+		pid = &profileID
 	}
-	before := TransitSnapshot{Links: map[string]*string{}}
-	links, err := st.ListLinks()
+	next, err := st.PlanLinkSelection(link, pid, order)
 	if err != nil {
 		return nil, "", err
 	}
-	for _, l := range links {
-		pid := l.ProfileID
-		before.Links[l.ID] = pid
+	op := TransitOp{Action: "set-link-profile", LinkID: linkID, Selection: next}
+	if next.ProfileID != nil {
+		op.ProfileID = *next.ProfileID
 	}
-	ch, err := json.Marshal(transitChanges{
-		Before: before,
-		After:  TransitOp{Action: "set-link-profile", LinkID: linkID, ProfileID: profileID},
-	})
+	ch, err := json.Marshal(transitChanges{Before: TransitSnapshot{Selection: link}, After: op})
 	if err != nil {
 		return nil, "", err
 	}
 	return s.stageTransitPlan("set-link-profile:"+linkID, ch, now)
 }
+
+var transitUUID = regexp.MustCompile(`^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$`)
 
 // TransitPlanAddProfile stages a new typed profile for an exit node. The
 // secret (if provided) is staged into the protected store immediately and
@@ -140,11 +150,12 @@ func (s *Service) TransitPlanAddProfile(in TransitProfileInput, now time.Time) (
 	}
 	defer st.Close()
 	p := &transportprofile.Profile{
-		NodeID:   in.NodeID,
-		Role:     transportprofile.RoleTransit,
-		Protocol: transportprofile.Protocol(in.Protocol),
-		Security: transportprofile.Security(in.Security),
-		TLS:      &in.TLS,
+		NodeID:        in.NodeID,
+		StreamOptions: in.StreamOptions,
+		Role:          transportprofile.RoleTransit,
+		Protocol:      transportprofile.Protocol(in.Protocol),
+		Security:      transportprofile.Security(in.Security),
+		TLS:           &in.TLS,
 	}
 	id, err := randomProfileID()
 	if err != nil {
@@ -152,17 +163,56 @@ func (s *Service) TransitPlanAddProfile(in TransitProfileInput, now time.Time) (
 	}
 	p.ID = id
 	p.CredentialRef = controlstore.TransitSecretRef(id)
+	if in.GenerateSecret {
+		if in.Secret != "" {
+			return nil, "", fmt.Errorf("VALIDATION_FAILED: choose one credential source / выберите один источник данных доступа")
+		}
+		if p.Protocol == transportprofile.ProtocolVLESS {
+			generated, err := uuid.NewRandom()
+			if err != nil {
+				return nil, "", err
+			}
+			in.Secret = generated.String()
+		} else {
+			in.Secret = rand.Text()
+		}
+	}
+	var private string
+	if p.Security == transportprofile.SecurityREALITY {
+		if in.TLS.RealityPublicKey != "" || in.TLS.RealityShortID != "" {
+			return nil, "", fmt.Errorf("VALIDATION_FAILED: REALITY keys are generated locally / ключи REALITY создаются локально")
+		}
+		if !transitUUID.MatchString(in.Secret) {
+			return nil, "", fmt.Errorf("VALIDATION_FAILED: VLESS requires a UUID / для VLESS требуется UUID")
+		}
+		private, p.TLS.RealityPublicKey, p.TLS.RealityShortID, err = transportprofile.NewRealityIdentity()
+		if err != nil {
+			return nil, "", err
+		}
+	}
 	if err := p.Validate(); err != nil {
 		return nil, "", err
 	}
 	if in.Secret == "" {
 		return nil, "", fmt.Errorf("VALIDATION_FAILED: credential secret is required (pass via stdin/file; empty credentials are never guessed)")
 	}
-	if err := st.SetTransitSecret(p.ID, in.Secret); err != nil {
+	exists, err := st.NodeExists(in.NodeID)
+	if err != nil {
+		return nil, "", err
+	}
+	if !exists {
+		return nil, "", fmt.Errorf("VALIDATION_FAILED: unknown or revoked exit / выход отсутствует или отозван")
+	}
+	if p.Security == transportprofile.SecurityREALITY {
+		err = st.StageRealitySecrets(p, in.Secret, private)
+	} else {
+		err = st.SetTransitSecret(p.ID, in.Secret)
+	}
+	if err != nil {
 		return nil, "", err
 	}
 	ch, err := json.Marshal(transitChanges{
-		Before: TransitSnapshot{},
+		Before: TransitSnapshot{CreatedProfileIDs: []string{p.ID}},
 		After:  TransitOp{Action: "add-profile", Profile: p, SecretStaged: true},
 	})
 	if err != nil {
@@ -252,6 +302,12 @@ func (e *transitExecutor) Check(p *plan.Plan, now time.Time) error {
 		if err != nil {
 			return err
 		}
+		if ch.After.Selection != nil {
+			if link.RevokedAt != nil || (!link.SameSelection(ch.Before.Selection) && !link.SameSelection(ch.After.Selection)) {
+				return fmt.Errorf("PLAN_STALE: link changed / настройки связи уже изменены")
+			}
+			break
+		}
 		if ch.After.ProfileID != "" {
 			prof, err := st.GetTransportProfile(ch.After.ProfileID)
 			if err != nil {
@@ -269,6 +325,11 @@ func (e *transitExecutor) Check(p *plan.Plan, now time.Time) error {
 		}
 		if err := ch.After.Profile.Validate(); err != nil {
 			return err
+		}
+		if ch.After.Profile.Security == transportprofile.SecurityREALITY {
+			if _, err := st.RealityPrivateKey(ch.After.Profile); err != nil {
+				return err
+			}
 		}
 		// the secret must have been staged at plan time
 		if _, err := st.TransitSecret(ch.After.Profile.ID); err != nil {
@@ -336,7 +397,12 @@ func (e *transitExecutor) Apply(p *plan.Plan, now time.Time) (plan.Result, error
 			id := ch.After.ProfileID
 			pid = &id
 		}
-		l, err := st.SetLinkProfile(ch.After.LinkID, pid)
+		var l *controlstore.Link
+		if ch.After.Selection != nil {
+			l, err = st.ApplyLinkSelection(ch.Before.Selection, ch.After.Selection)
+		} else {
+			l, err = st.SetLinkProfile(ch.After.LinkID, pid)
+		}
 		if err != nil {
 			return plan.Result{}, err
 		}
@@ -378,6 +444,12 @@ func (e *transitExecutor) Apply(p *plan.Plan, now time.Time) (plan.Result, error
 			target = srcCh.After.LinkID
 		}
 		restored := 0
+		if srcCh.Before.Selection != nil {
+			if _, err := st.ApplyLinkSelection(srcCh.After.Selection, srcCh.Before.Selection); err != nil {
+				return plan.Result{}, fmt.Errorf("rollback link %s: %w", target, err)
+			}
+			restored++
+		}
 		for linkID, pid := range srcCh.Before.Links {
 			if linkID != target {
 				continue // unrelated link: keep the later change
@@ -388,7 +460,9 @@ func (e *transitExecutor) Apply(p *plan.Plan, now time.Time) (plan.Result, error
 			restored++
 		}
 		for _, profID := range srcCh.Before.CreatedProfileIDs {
-			_ = st.RevokeTransportProfile(profID) // already gone: fine
+			if err := st.RevokeUnusedTransportProfile(profID); err != nil {
+				return plan.Result{}, err
+			}
 		}
 		summary["restored_links"] = fmt.Sprint(restored)
 	}
@@ -455,6 +529,12 @@ func (s *Service) TransitRollback(sourcePlanID string, now time.Time) (*plan.Res
 // running legacy edge keeps its static config, but the managed renderer
 // refuses to invent one.
 func (s *Service) TransitRender(linkID string, ep transportprofile.Endpoint, socksHost string, socksPort int, serverCertPath, serverKeyPath string) (adapter map[string]any, inbound map[string]any, err error) {
+	return s.TransitRenderCandidate(linkID, "", ep, socksHost, socksPort, serverCertPath, serverKeyPath)
+}
+
+// TransitRenderCandidate prepares both ends with a proposed profile without
+// changing the current link. An empty profileID selects the stored binding.
+func (s *Service) TransitRenderCandidate(linkID, profileID string, ep transportprofile.Endpoint, socksHost string, socksPort int, serverCertPath, serverKeyPath string) (adapter map[string]any, inbound map[string]any, err error) {
 	st, err := s.OpenControlStore()
 	if err != nil {
 		return nil, nil, err
@@ -463,6 +543,17 @@ func (s *Service) TransitRender(linkID string, ep transportprofile.Endpoint, soc
 	link, err := st.GetLink(linkID)
 	if err != nil {
 		return nil, nil, err
+	}
+	return renderTransitSelection(st, *link, profileID, ep, socksHost, socksPort, serverCertPath, serverKeyPath)
+}
+
+func renderTransitSelection(st *controlstore.Store, link controlstore.Link, profileID string, ep transportprofile.Endpoint, socksHost string, socksPort int, serverCertPath, serverKeyPath string) (adapter map[string]any, inbound map[string]any, err error) {
+	linkID := link.ID
+	if link.RevokedAt != nil {
+		return nil, nil, fmt.Errorf("VALIDATION_FAILED: link revoked / связь отозвана")
+	}
+	if profileID != "" {
+		link.ProfileID = &profileID
 	}
 	if link.ProfileID == nil {
 		if link.Transport == "udp" {
@@ -477,11 +568,23 @@ func (s *Service) TransitRender(linkID string, ep transportprofile.Endpoint, soc
 	if prof.RevokedAt != nil {
 		return nil, nil, fmt.Errorf("VALIDATION_FAILED: link %s references revoked profile %s", linkID, prof.ID)
 	}
+	if prof.NodeID != link.ExitID || (string(prof.Transport) != link.Transport && !slices.Contains(link.ProfileIDs, prof.ID)) || prof.Role != transportprofile.RoleTransit {
+		return nil, nil, fmt.Errorf("VALIDATION_FAILED: incompatible exit or transport / не совпадает выход или транспорт")
+	}
+	if err := st.ValidateTransitPorts(link, portguard.Binding{Host: socksHost, Port: socksPort, Use: portguard.Adapter}, portguard.Binding{Host: ep.Host, Port: ep.Port, UDP: string(prof.Transport) == "udp", Use: portguard.Exit}); err != nil {
+		return nil, nil, err
+	}
 	secret, err := st.TransitSecret(prof.ID)
 	if err != nil {
 		return nil, nil, err
 	}
 	cred := transportprofile.Credential{UUID: secret, Password: secret}
+	if prof.Security == transportprofile.SecurityREALITY {
+		cred.RealityPrivateKey, err = st.RealityPrivateKey(prof)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
 	adapter, err = transportprofile.RenderExitAdapter(prof, ep, cred, socksHost, socksPort)
 	if err != nil {
 		return nil, nil, err

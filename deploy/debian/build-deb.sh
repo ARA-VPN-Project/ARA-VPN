@@ -26,6 +26,20 @@ mkdir -p "$OUT"
 GO="${ARA_GO:-go}"
 
 build_bin() {
+    # Optional cross-compiled input. Verify the manifest supplied by the
+    # trusted build host before staging each executable on a packaging host.
+    if [ -n "${ARA_PREBUILT_DIR:-}" ]; then
+        case "$ARA_PREBUILT_DIR" in /*) ;; *) echo "Absolute prebuilt directory required" >&2; exit 1 ;; esac
+        [ -n "${ARA_PREBUILT_MANIFEST_SHA256:-}" ] && [ "$(sha256sum "$ARA_PREBUILT_DIR/SHA256SUMS" | cut -d" " -f1)" = "$ARA_PREBUILT_MANIFEST_SHA256" ] || {
+            echo "Invalid build manifest" >&2; exit 1;
+        }
+        expected=$(awk -v name="$1" '$2==name {s=$1; n++} END{if(n==1) print s}' "$ARA_PREBUILT_DIR/SHA256SUMS")
+        install -m 0755 "$ARA_PREBUILT_DIR/$1" "$2"
+        [ -n "$expected" ] && [ "$(sha256sum "$2" | cut -d" " -f1)" = "$expected" ] || {
+            echo "Prebuilt hash mismatch for $1" >&2; exit 1;
+        }
+        return
+    fi
     "$GO" build -trimpath -ldflags="-s -w -X main.version=$VERSION" -o "$2" "./cmd/$1"
 }
 
@@ -35,7 +49,11 @@ install_legal_docs() {
     mkdir -p "$legal_dir"
     install -m 0644 LICENSE NOTICE TRADEMARKS.md SOURCES.md "$legal_dir/"
     cp -R licenses "$legal_dir/licenses"
-    cp NOTICE "$legal_dir/copyright"
+    # A private packaging workspace may be mounted under umask 077.
+    # Only public licence payloads should inherit public permissions.
+    find "$legal_dir/licenses" -type d -exec chmod 0755 {} +
+    find "$legal_dir/licenses" -type f -exec chmod 0644 {} +
+    install -m 0644 NOTICE "$legal_dir/copyright"
 }
 
 # --- ara-cli (client CLI + agent) -------------------------------------
@@ -139,7 +157,7 @@ exit 0
 EOF
 chmod 0755 "$STAGE/deb/DEBIAN/postinst" "$STAGE/deb/DEBIAN/prerm" "$STAGE/deb/DEBIAN/postrm"
 
-dpkg-deb --root-owner-group --build "$STAGE/deb" "$OUT/ara_${VERSION}_${ARCH}.deb"
+dpkg-deb -Zxz -z3 --root-owner-group --build "$STAGE/deb" "$OUT/ara_${VERSION}_${ARCH}.deb"
 echo "built $OUT/ara_${VERSION}_${ARCH}.deb"
 
 # --- ara-control (server) ---------------------------------------------
@@ -206,7 +224,7 @@ exit 0
 EOF
 chmod 0755 "$STAGE2/deb/DEBIAN/postinst" "$STAGE2/deb/DEBIAN/prerm" "$STAGE2/deb/DEBIAN/postrm"
 
-dpkg-deb --root-owner-group --build "$STAGE2/deb" "$OUT/ara-control_${VERSION}_${ARCH}.deb"
+dpkg-deb -Zxz -z3 --root-owner-group --build "$STAGE2/deb" "$OUT/ara-control_${VERSION}_${ARCH}.deb"
 echo "built $OUT/ara-control_${VERSION}_${ARCH}.deb"
 
 # --- ara-edge (data plane) ---------------------------------------------
@@ -304,7 +322,7 @@ exit 0
 EOF
 chmod 0755 "$STAGE3/deb/DEBIAN/postinst" "$STAGE3/deb/DEBIAN/prerm" "$STAGE3/deb/DEBIAN/postrm"
 
-dpkg-deb --root-owner-group --build "$STAGE3/deb" "$OUT/ara-edge_${VERSION}_${ARCH}.deb"
+dpkg-deb -Zxz -z3 --root-owner-group --build "$STAGE3/deb" "$OUT/ara-edge_${VERSION}_${ARCH}.deb"
 echo "built $OUT/ara-edge_${VERSION}_${ARCH}.deb"
 
 # --- ara-engine (SINGLE OWNER of the pinned engine) ---------------------
@@ -333,5 +351,5 @@ Description: ARA VPN pinned transport engine
 Homepage: https://invalid.example/ara
 EOF
 
-dpkg-deb --root-owner-group --build "$STAGE4/deb" "$OUT/ara-engine_${VERSION}_${ARCH}.deb"
+dpkg-deb -Zxz -z3 --root-owner-group --build "$STAGE4/deb" "$OUT/ara-engine_${VERSION}_${ARCH}.deb"
 echo "built $OUT/ara-engine_${VERSION}_${ARCH}.deb"

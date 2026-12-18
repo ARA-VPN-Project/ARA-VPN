@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -56,38 +57,49 @@ func (s *server) handleSubscriptionDeviceAccess(w http.ResponseWriter, r *http.R
 	var err error
 	result := map[string]any{"device_id": input.DeviceID}
 	switch input.Action {
-	case "add":
+	case "add", "link", "rotate-link":
+		w.Header().Set("Cache-Control", "no-store")
 		endpoint, eerr := s.subscriptionEndpoint()
 		if eerr != nil {
 			writeErr(w, eerr)
 			return
 		}
-		dev, token, eerr := s.store.ProvisionSubscriptionDevice(input.SubscriptionID, owner, input.Name)
-		if eerr != nil {
-			writeErr(w, eerr)
+		if input.Action == "rotate-link" && endpoint.Base() == "" {
+			writeErr(w, errors.New("CONFLICT: SUBSCRIPTION_ENDPOINT_REQUIRED"))
 			return
 		}
-		s.audit.Append(controlstore.AuditEntry{Actor: "operator", Action: "subscription.device.add", ObjectID: dev.ID, Result: "ok"})
-		writeIssuedSubscription(w, http.StatusCreated, endpoint, token, map[string]any{"device_id": dev.ID, "device_name": dev.Name})
+		vault, eerr := s.subscriptionLinkVault()
+		if eerr != nil {
+			writeErr(w, errors.New("CONFLICT: LINK_VAULT_UNAVAILABLE"))
+			return
+		}
+		if input.Action == "add" {
+			dev, token, eerr := s.store.ProvisionSubscriptionDeviceWithVault(input.SubscriptionID, owner, input.Name, vault)
+			if eerr != nil {
+				writeErr(w, eerr)
+				return
+			}
+			s.audit.Append(controlstore.AuditEntry{Actor: "operator", Action: "subscription.device.add", ObjectID: dev.ID, Result: "ok"})
+			writeIssuedSubscription(w, http.StatusCreated, endpoint, token, map[string]any{"device_id": dev.ID, "device_name": dev.Name})
+			return
+		}
+		token, err := s.store.SubscriptionDeviceLink(input.SubscriptionID, owner, input.DeviceID, vault, input.Action == "rotate-link")
+		if errors.Is(err, controlstore.ErrDeviceLinkReissue) {
+			result["requires_rotation"] = true
+			writeJSON(w, http.StatusOK, result)
+			return
+		}
+		if err != nil {
+			writeErr(w, err)
+			return
+		}
+		s.audit.Append(controlstore.AuditEntry{Actor: "operator", Action: "subscription.device." + input.Action, ObjectID: input.DeviceID, Result: "ok"})
+		writeIssuedSubscription(w, http.StatusOK, endpoint, token, result)
 		return
 	case "expiry":
 		err = s.store.SetSubscriptionDeviceExpiry(input.SubscriptionID, owner, input.DeviceID, input.Expires)
 	case "revoke":
 		err = s.store.RevokeSubscriptionDevice(input.SubscriptionID, owner, input.DeviceID)
-	case "link":
-		endpoint, eerr := s.subscriptionEndpoint()
-		if eerr != nil {
-			writeErr(w, eerr)
-			return
-		}
-		token, err := s.store.IssueSubscriptionDeviceLink(input.SubscriptionID, owner, input.DeviceID)
-		if err != nil {
-			writeErr(w, err)
-			return
-		}
-		s.audit.Append(controlstore.AuditEntry{Actor: "operator", Action: "subscription.device.link", ObjectID: input.DeviceID, Result: "ok"})
-		writeIssuedSubscription(w, http.StatusOK, endpoint, token, result)
-		return
 	default:
 		err = fmt.Errorf("VALIDATION_FAILED: unknown device action")
 	}

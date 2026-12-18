@@ -176,12 +176,7 @@ func cmdEdgeSync(svc *service.Service, g *globals, tail []string, lang i18n.Lang
 	req.Header.Set("X-ARA-Timestamp", fmt.Sprint(ts))
 	req.Header.Set("X-ARA-Nonce", nonce)
 	req.Header.Set("X-ARA-Signature", ident.Sign(http.MethodGet, path, ts, nonce, nil))
-	resp, err := (&http.Client{
-		Timeout: 10 * time.Second,
-		CheckRedirect: func(*http.Request, []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
-	}).Do(req)
+	resp, err := service.NewFedCall(baseURL, ident).HTTP.Do(req)
 	if err != nil {
 		return fail(g, lang, schema.CodeUnavailable, "error."+schema.CodeUnavailable, nil, err)
 	}

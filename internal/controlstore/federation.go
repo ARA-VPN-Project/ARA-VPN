@@ -212,7 +212,7 @@ func (s *Store) AddLinkedPanel(panelID, pubKey, scopes string) error {
 		return fmt.Errorf("VALIDATION_FAILED: panel id and public key are required")
 	}
 	_, err := s.db.Exec(`INSERT INTO linked_panels(panel_id, public_key, scopes, linked_at) VALUES (?,?,?,?)
-		ON CONFLICT(panel_id) DO UPDATE SET public_key=excluded.public_key, scopes=excluded.scopes, revoked_at=NULL`,
+		ON CONFLICT(panel_id) DO UPDATE SET public_key=excluded.public_key, scopes=excluded.scopes, linked_at=excluded.linked_at, revoked_at=NULL`,
 		panelID, pubKey, scopes, time.Now().UTC().Format(time.RFC3339Nano))
 	return err
 }
@@ -304,17 +304,20 @@ type Subscription struct {
 
 // SubscriptionProfile is one catalog entry (direct or transit).
 type SubscriptionProfile struct {
-	SourcePanel string `json:"source_panel,omitempty"`
-	EdgeNodeID  string `json:"edge_node_id,omitempty"`
-	LimitBytes  *int64 `json:"limit_bytes,omitempty"`
-	Seq         int    `json:"seq"`
-	LabelRU     string `json:"label_ru"`
-	LabelEn     string `json:"label_en"`
-	Kind        string `json:"kind"` // direct | transit
-	NodeID      string `json:"node_id"`
-	IngressAddr string `json:"ingress_addr"`
-	SNI         string `json:"sni"`
-	Protocol    string `json:"protocol"`
+	Edit        *ProfileEdit `json:"-"` // optional compare-and-save hints, never persisted or exported
+	Protocols   string       `json:"protocols"`
+	SourcePanel string       `json:"source_panel,omitempty"`
+	EdgeNodeID  string       `json:"edge_node_id,omitempty"`
+	LimitBytes  *int64       `json:"limit_bytes,omitempty"`
+	Seq         int          `json:"seq"`
+	LabelRU     string       `json:"label_ru"`
+	LabelEn     string       `json:"label_en"`
+	Kind        string       `json:"kind"` // direct | transit
+	NodeID      string       `json:"node_id"`
+	IngressAddr string       `json:"ingress_addr"`
+	SNI         string       `json:"sni"`
+	Protocol    string       `json:"protocol"`
+	Transport   string       `json:"transport"` // tcp, ws, both, reality, tcp-reality or all. Delivery only.
 	// SubscriptionID is filled by all-rows listings (route grants).
 	SubscriptionID string `json:"subscription_id,omitempty"`
 	// RoutePort (B23): the dedicated Edge access port pinned to THIS
@@ -539,7 +542,7 @@ func (s *Store) ListSubscriptions() ([]Subscription, error) {
 // ListSubscriptionProfilesAll returns every subscription's profiles
 // (edge compiler: per-subscription route grants and route ports).
 func (s *Store) ListSubscriptionProfilesAll() ([]SubscriptionProfile, error) {
-	rows, err := s.db.Query(`SELECT subscription_id, seq, label_ru, label_en, kind, node_id, ingress_addr, COALESCE(sni,''), protocol, route_port, download_bps, upload_bps, limit_bytes FROM subscription_profiles ORDER BY subscription_id, seq`)
+	rows, err := s.db.Query(`SELECT subscription_id, seq, label_ru, label_en, kind, node_id, ingress_addr, COALESCE(sni,''), protocol, transport, protocols, route_port, download_bps, upload_bps, limit_bytes FROM subscription_profiles ORDER BY subscription_id, seq`)
 	if err != nil {
 		return nil, err
 	}
@@ -548,7 +551,7 @@ func (s *Store) ListSubscriptionProfilesAll() ([]SubscriptionProfile, error) {
 	for rows.Next() {
 		var p SubscriptionProfile
 		var subID string
-		if err := rows.Scan(&subID, &p.Seq, &p.LabelRU, &p.LabelEn, &p.Kind, &p.NodeID, &p.IngressAddr, &p.SNI, &p.Protocol, &p.RoutePort, &p.DownloadBPS, &p.UploadBPS, &p.LimitBytes); err != nil {
+		if err := rows.Scan(&subID, &p.Seq, &p.LabelRU, &p.LabelEn, &p.Kind, &p.NodeID, &p.IngressAddr, &p.SNI, &p.Protocol, &p.Transport, &p.Protocols, &p.RoutePort, &p.DownloadBPS, &p.UploadBPS, &p.LimitBytes); err != nil {
 			return nil, err
 		}
 		p.SubscriptionID = subID
@@ -598,6 +601,10 @@ func (s *Store) SetOwnedSubscriptionProfiles(id, owner string, profiles []Subscr
 }
 
 func replaceSubscriptionProfiles(tx *sql.Tx, subID string, profs []SubscriptionProfile) error {
+	prior, err := priorDelivery(tx, subID, profs)
+	if err != nil {
+		return err
+	}
 	if _, err := tx.Exec(`DELETE FROM subscription_profiles WHERE subscription_id=?`, subID); err != nil {
 		return err
 	}
@@ -610,8 +617,34 @@ func replaceSubscriptionProfiles(tx *sql.Tx, subID string, profs []SubscriptionP
 			p.NodeID == "" || p.IngressAddr == "" || p.Protocol == "" {
 			return fmt.Errorf("VALIDATION_FAILED: subscription_profiles[%d] incomplete", i)
 		}
-		if _, err := tx.Exec(`INSERT INTO subscription_profiles(subscription_id, seq, label_ru, label_en, kind, node_id, ingress_addr, sni, protocol, route_port, download_bps, upload_bps, limit_bytes, created_at)
-			VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, subID, i+1, p.LabelRU, p.LabelEn, p.Kind, p.NodeID, p.IngressAddr, p.SNI, p.Protocol, p.RoutePort, p.DownloadBPS, p.UploadBPS, p.LimitBytes, now); err != nil {
+		if prev, ok := prior[ProfileKey(p)]; ok {
+			if p.Edit != nil && p.Edit.KeepName {
+				p.LabelRU, p.LabelEn = prev.LabelRU, prev.LabelEn
+			}
+			if p.Edit != nil && p.Edit.KeepVolume {
+				p.LimitBytes = prev.LimitBytes
+			}
+			if p.Transport == "" {
+				p.Transport = prev.Transport
+			}
+			if p.Protocols == "" {
+				p.Protocols = prev.Protocols
+			}
+		}
+		protocols, e := ProfileProtocols(p.Protocols)
+		if e != nil {
+			return e
+		}
+		choice, e := ProfileTransport(p.Transport)
+		// Exact rows never inherit an unrelated legacy transport, even on import.
+		if strings.HasPrefix(protocols, "only:") {
+			choice = "tcp"
+		}
+		if e != nil {
+			return e
+		}
+		if _, err := tx.Exec(`INSERT INTO subscription_profiles(subscription_id, seq, label_ru, label_en, kind, node_id, ingress_addr, sni, protocol, transport, protocols, route_port, download_bps, upload_bps, limit_bytes, created_at)
+			VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, subID, i+1, p.LabelRU, p.LabelEn, p.Kind, p.NodeID, p.IngressAddr, p.SNI, p.Protocol, choice, protocols, p.RoutePort, p.DownloadBPS, p.UploadBPS, p.LimitBytes, now); err != nil {
 			return err
 		}
 	}
@@ -620,7 +653,13 @@ func replaceSubscriptionProfiles(tx *sql.Tx, subID string, profs []SubscriptionP
 
 // ListSubscriptionProfiles returns the ordered catalog.
 func (s *Store) ListSubscriptionProfiles(subID string) ([]SubscriptionProfile, error) {
-	rows, err := s.db.Query(`SELECT seq, label_ru, label_en, kind, node_id, ingress_addr, COALESCE(sni,''), protocol, route_port, download_bps, upload_bps, limit_bytes
+	return listSubscriptionProfiles(s.db, subID)
+}
+
+func listSubscriptionProfiles(db interface {
+	Query(string, ...any) (*sql.Rows, error)
+}, subID string) ([]SubscriptionProfile, error) {
+	rows, err := db.Query(`SELECT seq, label_ru, label_en, kind, node_id, ingress_addr, COALESCE(sni,''), protocol, transport, protocols, route_port, download_bps, upload_bps, limit_bytes
 		FROM subscription_profiles WHERE subscription_id=? ORDER BY seq`, subID)
 	if err != nil {
 		return nil, err
@@ -629,7 +668,7 @@ func (s *Store) ListSubscriptionProfiles(subID string) ([]SubscriptionProfile, e
 	var out []SubscriptionProfile
 	for rows.Next() {
 		var p SubscriptionProfile
-		if err := rows.Scan(&p.Seq, &p.LabelRU, &p.LabelEn, &p.Kind, &p.NodeID, &p.IngressAddr, &p.SNI, &p.Protocol, &p.RoutePort, &p.DownloadBPS, &p.UploadBPS, &p.LimitBytes); err != nil {
+		if err := rows.Scan(&p.Seq, &p.LabelRU, &p.LabelEn, &p.Kind, &p.NodeID, &p.IngressAddr, &p.SNI, &p.Protocol, &p.Transport, &p.Protocols, &p.RoutePort, &p.DownloadBPS, &p.UploadBPS, &p.LimitBytes); err != nil {
 			return nil, err
 		}
 		out = append(out, p)
@@ -1584,9 +1623,21 @@ func (s *Store) PrepareSubscriptionImport(sub *Subscription, tokenHash string, p
 	}
 	for i := range profiles {
 		p := profiles[i]
-		if _, ierr := tx.Exec(`INSERT INTO subscription_profiles(subscription_id, seq, label_ru, label_en, kind, node_id, ingress_addr, sni, protocol, route_port, download_bps, upload_bps, limit_bytes, created_at)
-			VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-			sub.ID, p.Seq, p.LabelRU, p.LabelEn, p.Kind, p.NodeID, p.IngressAddr, p.SNI, p.Protocol, p.RoutePort, p.DownloadBPS, p.UploadBPS, p.LimitBytes, now); ierr != nil {
+		protocols, e := ProfileProtocols(p.Protocols)
+		if e != nil {
+			return e
+		}
+		choice, e := ProfileTransport(p.Transport)
+		// Exact rows never inherit an unrelated legacy transport, even on import.
+		if strings.HasPrefix(protocols, "only:") {
+			choice = "tcp"
+		}
+		if e != nil {
+			return e
+		}
+		if _, ierr := tx.Exec(`INSERT INTO subscription_profiles(subscription_id, seq, label_ru, label_en, kind, node_id, ingress_addr, sni, protocol, transport, protocols, route_port, download_bps, upload_bps, limit_bytes, created_at)
+			VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+			sub.ID, p.Seq, p.LabelRU, p.LabelEn, p.Kind, p.NodeID, p.IngressAddr, p.SNI, p.Protocol, choice, protocols, p.RoutePort, p.DownloadBPS, p.UploadBPS, p.LimitBytes, now); ierr != nil {
 			return ierr
 		}
 	}
@@ -1640,50 +1691,17 @@ func (s *Store) migrateRoutePorts() error {
 // one on first use. Allocation probes from the exit's hash base and skips
 // ports already bound to OTHER routes of this edge and the well-known
 // management range.
-func (s *Store) AllocateRoutePort(edgeNodeID, nodeID string) (int, error) {
-	if err := s.migrateRoutePorts(); err != nil {
-		return 0, err
-	}
-	var port int
-	err := s.db.QueryRow(`SELECT port FROM route_ports WHERE edge_node_id=? AND node_id=?`, edgeNodeID, nodeID).Scan(&port)
-	if err == nil {
-		return port, nil
-	}
-	if err != sql.ErrNoRows {
-		return 0, err
-	}
-	taken := map[int]bool{}
-	rows, err := s.db.Query(`SELECT port FROM route_ports WHERE edge_node_id=?`, edgeNodeID)
+func (s *Store) AllocateRoutePort(edgeNodeID, nodeID string, additional ...int) (int, error) {
+	tx, err := s.portTx()
 	if err != nil {
 		return 0, err
 	}
-	for rows.Next() {
-		var p int
-		if err := rows.Scan(&p); err != nil {
-			rows.Close()
-			return 0, err
-		}
-		taken[p] = true
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
+	defer tx.Rollback()
+	p, err := s.allocateRoute(tx, edgeNodeID, nodeID, additional)
+	if err != nil {
 		return 0, err
 	}
-	base := RoutePortHashBase(nodeID)
-	for i := 0; i < 24000; i++ {
-		cand := base + i
-		if cand > 65535 {
-			return 0, fmt.Errorf("VALIDATION_FAILED: route port space exhausted for edge %s", edgeNodeID)
-		}
-		if !taken[cand] {
-			if _, ierr := s.db.Exec(`INSERT INTO route_ports(edge_node_id, node_id, port, created_at) VALUES (?,?,?,?)`,
-				edgeNodeID, nodeID, cand, time.Now().UTC().Format(time.RFC3339Nano)); ierr != nil {
-				return 0, ierr
-			}
-			return cand, nil
-		}
-	}
-	return 0, fmt.Errorf("VALIDATION_FAILED: no free route port for %s on edge %s", nodeID, edgeNodeID)
+	return p, tx.Commit()
 }
 
 // RoutePortOf returns the allocated port (false when never allocated).

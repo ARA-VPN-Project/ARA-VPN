@@ -5,12 +5,63 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"reflect"
+	"slices"
+	"strings"
 
 	"aravpn/core/policy"
 )
 
 //go:embed route_presets.json
 var routePresetJSON []byte
+
+// The stock 0.1.2 and locally extended catalogs share rule IDs. This
+// frozen subset contains only historical -extra lists that grew in 0.1.3.
+// Each list is sorted so policy canonicalization preserves its identity.
+//
+//go:embed route_presets_before_013.json
+var priorPresetJSON []byte
+
+var priorPresetLists = func() map[string][][]string {
+	var sets map[string][][]string
+	if err := json.Unmarshal(priorPresetJSON, &sets); err != nil {
+		panic(err)
+	}
+	return sets
+}()
+
+// Only an intact previous catalog rule qualifies for an additive delta.
+// Compare all metadata as well as the complete match set, never just its
+// length or a subset. Leave the input policy and its backing arrays alone.
+func presetDelta013(previous, template policy.Rule, kind string, current []string) []string {
+	var values []string
+	switch kind {
+	case "suffix":
+		values, previous.DomainSuffix = previous.DomainSuffix, nil
+	case "host":
+		values, previous.DomainExact = previous.DomainExact, nil
+	default:
+		return nil
+	}
+	if !reflect.DeepEqual(previous, template) {
+		return nil
+	}
+	sorted := slices.Clone(values)
+	slices.Sort(sorted)
+	for _, stock := range priorPresetLists[template.ID] {
+		if !slices.Equal(sorted, stock) {
+			continue
+		}
+		var delta []string
+		for _, value := range current {
+			if !slices.Contains(stock, value) {
+				delta = append(delta, value)
+			}
+		}
+		return delta
+	}
+	return nil
+}
 
 type routePreset struct {
 	StrictForeign bool          `json:"strict_foreign,omitempty"`
@@ -32,6 +83,15 @@ var routePresets = func() []routePreset {
 	if err := json.Unmarshal(routePresetJSON, &catalog); err != nil {
 		panic(err)
 	}
+	for i := range catalog {
+		item := &catalog[i]
+		if item.Action == policy.ActionForeignPool {
+			item.Pack += " maximum"
+			if !strings.Contains(" "+item.Pack+" ", " adult ") {
+				item.Pack += " mainstream"
+			}
+		}
+	}
 	return catalog
 }()
 
@@ -50,9 +110,9 @@ func addRoutePresets(candidate policy.Policy, selected []string) (presetDraft, e
 	for _, id := range selected {
 		wanted[id] = true
 	}
-	known := make(map[string]bool, len(candidate.Rules))
+	known := make(map[string]policy.Rule, len(candidate.Rules))
 	for _, rule := range candidate.Rules {
-		known[rule.ID] = true
+		known[rule.ID] = rule
 	}
 	for _, preset := range routePresets {
 		if !wanted[preset.ID] {
@@ -77,14 +137,27 @@ func addRoutePresets(candidate policy.Policy, selected []string) (presetDraft, e
 				// Add catalog extensions as separate rules without rewriting it.
 				id += "-extra"
 			}
-			if known[id] {
-				existing = true
-				continue
-			}
 			rule := policy.Rule{ID: id, Enabled: true, Action: preset.Action, Comment: preset.Title}
 			if preset.StrictForeign {
 				noFallback := false
 				rule.AllowRUFallback = &noFallback
+			}
+			// A previously imported delta, even an edited or disabled one,
+			// takes precedence. Do not recreate a removed base beside it.
+			if _, exists := known[id+"-v013"]; match.update && exists {
+				existing = true
+				continue
+			}
+			if previous, exists := known[id]; exists {
+				existing = true
+				if !match.update {
+					continue
+				}
+				match.values = presetDelta013(previous, rule, match.kind, match.values)
+				if len(match.values) == 0 {
+					continue
+				}
+				rule.ID += "-v013"
 			}
 			// The policy combines different match types with AND.
 			// Separate rules make exact hosts, suffixes and CIDRs alternatives.

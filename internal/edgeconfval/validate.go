@@ -49,6 +49,9 @@ type config struct {
 // required and unique, exits are required with ids and SOCKS addresses,
 // the SOCKS listener requires SOCKS credentials.
 func Validate(b []byte) error {
+	if err := ValidatePorts(b); err != nil {
+		return err
+	}
 	var c config
 	dec := json.NewDecoder(strings.NewReader(string(b)))
 	if err := dec.Decode(&c); err != nil {

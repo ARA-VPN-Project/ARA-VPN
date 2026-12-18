@@ -12,6 +12,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"time"
 
@@ -163,15 +164,18 @@ func (s *server) handlePolicyDiffPlan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.audit.Append(policyAudit("policy.plan", cand, plan.ID))
+	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusAccepted, map[string]any{
 		"plan_id": plan.ID, "plan_hash": hash, "expires_at": plan.ExpiresAt,
-		"expected_revision": plan.Preconditions["policy.revision"],
+		"expected_revision":      plan.Preconditions["policy.revision"],
+		"affected_subscriptions": s.affectedPolicySubscriptions(r.Context(), svc, time.Now().UTC()),
 	})
 }
 
 // handlePolicyApplyApply: POST plan_id+plan_hash → apply; typed
 // PLAN_STALE/PLAN_EXPIRED surface to the editor as a reload prompt.
 func (s *server) handlePolicyApplyApply(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	if r.Method != http.MethodPost {
 		http.Error(w, `{"error":"VALIDATION_FAILED"}`, http.StatusMethodNotAllowed)
 		return
@@ -180,7 +184,8 @@ func (s *server) handlePolicyApplyApply(w http.ResponseWriter, r *http.Request) 
 		PlanID string `json:"plan_id"`
 		Hash   string `json:"plan_hash"`
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10)).Decode(&req); err != nil || req.PlanID == "" {
+	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10))
+	if err := d.Decode(&req); err != nil || d.Decode(new(any)) != io.EOF || !policyPlanID.MatchString(req.PlanID) || req.Hash == "" {
 		http.Error(w, `{"error":"VALIDATION_FAILED"}`, http.StatusBadRequest)
 		return
 	}
@@ -189,7 +194,7 @@ func (s *server) handlePolicyApplyApply(w http.ResponseWriter, r *http.Request) 
 		writeErr(w, err)
 		return
 	}
-	res, err := svc.PolicyApply(req.PlanID, req.Hash)
+	res, err := s.applyEditedPolicy(svc, req.PlanID, req.Hash)
 	if err != nil {
 		writeErr(w, err) // PLAN_STALE etc — typed for the UI
 		return

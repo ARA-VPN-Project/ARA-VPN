@@ -71,6 +71,21 @@ button.danger{background:var(--bad)}
 button:disabled{opacity:.45;cursor:default}
 input,select,textarea{background:var(--card);color:var(--fg);border:1px solid var(--line);
   border-radius:var(--r);padding:7px 10px;font-size:14px;font-family:inherit}
+/* WebKit's native single-line select otherwise ignores min-height.
+   Keep the same border, text inset and baseline as adjacent input fields. */
+:is(.layout,dialog) :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=image]),select:not([multiple])){
+  box-sizing:border-box;height:42px;padding:0 12px;border-radius:10px;line-height:1.35;
+  min-width:0;max-width:100%;font-size:14px;font-weight:400;
+}
+:is(.layout,dialog) select:not([multiple]){
+  -webkit-appearance:none;appearance:none;cursor:pointer;padding-right:34px;
+  background-image:linear-gradient(45deg,transparent 46%,var(--sub) 47%,var(--sub) 68%,transparent 69%),linear-gradient(-45deg,transparent 46%,var(--sub) 47%,var(--sub) 68%,transparent 69%);
+  background-repeat:no-repeat;background-size:6px 6px;background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;
+  text-overflow:ellipsis;
+}
+@media(max-width:720px){
+  :is(.layout,dialog) :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select:not([multiple]),textarea){font-size:16px}
+}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{
   outline:2px solid var(--acc);outline-offset:1px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -141,7 +156,7 @@ function spark(el, values, color){
 }
 function langToggle(){
   const next=document.documentElement.lang==='ru'?'en':'ru';
-  localStorage.removeItem('ara_lang');
+  try{localStorage.removeItem('ara_lang')}catch{}
   document.cookie='ara_lang='+next+'; Path=/; SameSite=Lax; Max-Age=31536000'+(location.protocol==='https:'?'; Secure':'');
   location.reload();
 }
@@ -150,11 +165,11 @@ function themeToggle(){
     (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
   const next=cur==='dark'?'light':'dark';
   document.documentElement.setAttribute('data-theme',next);
-  localStorage.setItem('ara_theme',next);
+  try{localStorage.setItem('ara_theme',next)}catch{}
 }
 (function(){
   const l=(document.cookie.match(/(?:^|; )ara_lang=(ru|en)(?:;|$)/)||[])[1];if(l)document.documentElement.lang=l;
-  const th=localStorage.getItem('ara_theme');if(th)document.documentElement.setAttribute('data-theme',th);
+  try{const th=localStorage.getItem('ara_theme');if(th)document.documentElement.setAttribute('data-theme',th)}catch{}
 })();`
 
 func HTML(lang, title, body string) string {

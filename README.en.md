@@ -1,54 +1,48 @@
-<p align="center"><img src="docs/assets/hero.svg" width="1120" alt="ARA VPN — your internet, your route. A self-hosted VPN network with entry nodes, exit nodes and service rules."></p>
+<p align="center"><img src="docs/assets/hero.svg" width="1120" alt="ARA VPN, a self-hosted network with an entry point and multiple exits"></p>
 
 <h1 align="center">ARA VPN</h1>
-<p align="center"><strong>One entry point. Multiple exits. A route for each service.</strong></p>
-<p align="center"><a href="README.md">Русский</a> · <a href="docs/GETTING_STARTED.md">Installation</a> · <a href="https://github.com/ARA-VPN-Project/ARA-VPN/releases/latest">Download</a> · <a href="docs/SCREENSHOTS.md">Screenshots</a></p>
+<p align="center"><strong>Run your own VPN to reach blocked sites</strong><br>Choose a route for each service and decide what happens when the connection drops.</p>
 
-**Build a self-hosted VPN network for censorship circumvention.** Connect an entry node to an overseas exit, choose service rules and share one subscription with several useful profiles. Keep your infrastructure, access credentials and routing under your control, without a mandatory ARA cloud account.
+<p align="center">
+<a href="https://github.com/ARA-VPN-Project/ARA-VPN/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.3-2563eb?style=flat-square"></a>
+<a href="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml"><img alt="CI" src="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml/badge.svg"></a>
+<a href="LICENSE"><img alt="AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-16866d?style=flat-square"></a>
+<a href="docs/GETTING_STARTED.md"><img alt="Debian native" src="https://img.shields.io/badge/platform-Debian-a81d33?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.3.md"><img alt="amd64: Intel and AMD 64-bit, native Debian tested" src="https://img.shields.io/badge/amd64-Intel_%2F_AMD_64--bit-2563eb?style=flat-square"></a>
+</p>
 
-**For VPS operators, homelabs and small teams.** ARA is useful when entry/exit routing, subscriptions and access limits belong in one managed network. A single fixed VPN connection may not need this full control layer.
+[Русский](README.md) · [Install](#install) · [Release notes](docs/RELEASE_0.1.3.md) · [Screenshots](docs/SCREENSHOTS.md)
 
-![ARA VPN routing interface](docs/screenshots/routes-desktop.png)
+A video plays at home and stalls as soon as you switch to mobile data. With ARA VPN you can change how your phone reaches the entry server independently of how that server reaches the internet. Keep the same subscription link when you change the route.
 
-## Four ways to use it
+![Client listeners and an automatic backup connection](docs/screenshots/network-013.png)
 
-| Scenario | How it works | What you need |
-|---|---|---|
-| Entry VPS + overseas exit | Devices connect to a nearby entry. Selected services leave through an overseas node; other traffic follows your policy. Add another exit for different rules. | Reachable Debian servers and the appropriate transport/TLS configuration |
-| Home entry + Netherlands exit | A Debian host at home receives connections and forwards selected traffic overseas. Other traffic may leave through your home connection. | A public, reachable home IP and a router that supports port forwarding. CGNAT cannot be solved by a port-forward rule alone; dynamic addresses also need current DNS/DDNS. |
-| One overseas node | A standard VPN connection straight to that exit, with authentication and limits. | One reachable Debian node; no home entry is required |
-| Family or small team | One subscription, separate device identities, a shared budget, optional per-profile speed and volume limits. | Give each device its own identity; copying one QR does not create separate physical-device tracking |
+## Two paths to the same exit
 
-![Example routing topology](docs/assets/routes.svg)
+Start with two servers. Your phone connects to the entry point. The entry server sends selected sites through the exit you choose. Give the servers two ways to reach each other, for example Hysteria2 over UDP and Trojan over TCP. If UDP becomes unavailable, new connections can use the TCP path. Try AnyTLS as a third option and measure each path in both directions before choosing an order.
 
-## What you manage
+All three paths can fail together if the exit itself goes offline. Add an independent exit for that case, or block the affected traffic if it must stay in the chosen country. Client-side DIRECT rules apply on the device.
 
-- Service presets, domain/CIDR rules, named exits and explicit failure behavior.
-- Direct VPN and multi-hop profiles in one subscription, share links and QR.
-- Accounts, devices, registration slots, expiration, revocation, rates and volume.
-- Linked Control Centers with delegated permissions and one authoritative subscription owner.
-- Node availability, latency, traffic history and bounded segment speed tests.
-- A web UI in Russian/English and CLI/API for repeatable administration.
+## What to build
+
+- **One VPS** gives your first device a direct VPN connection.
+- **Two VPSs** let you keep an entry point nearby and choose a different exit for specific services.
+- **A home entry and a rented exit** require a reachable public IP at home and a router that can forward the required TCP and UDP ports. Port forwarding alone cannot get through carrier-grade NAT.
+- **A family or team network** can give each device its own access. Revoke a lost phone while keeping a laptop online.
+
+Put two profiles in one subscription, one for service rules and one for a fixed exit. Set a separate speed and data allowance for each. The user's overall limit applies across profiles. Available choices include VLESS over TCP or WebSocket with TLS, VLESS REALITY, Trojan, Hysteria2 and AnyTLS. Check support in your client first.
+
+![Choosing protocols for a subscription](docs/screenshots/protocols-013.png)
 
 ## Install
 
-**Current release: v0.1.2.** The command below is for a fresh installation. Existing installations must follow the [upgrade procedure](docs/RELEASE_0.1.2.md), which preserves access and configuration.
+For a fresh Debian 13 amd64 server with systemd, curl, OpenSSL and iproute2, run the following command as an administrator.
 
 ```sh
 curl -q -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/ARA-VPN-Project/ARA-VPN/main/install.sh | sudo sh
 ```
 
-Use Debian with systemd. The main qualified platform is Debian 13 amd64; ARMv7 has user-mode QEMU qualification. The wizard accepts a hostname or IP, proposes panel port **29445**, configures the selected TLS mode and prints the full private panel URL, username and initial password. Loopback is the default bind; remote exposure is an explicit choice.
-
-Configure the exit first, then the ingress, link them, apply routing and issue a subscription. **Installing packages does not automatically bootstrap an arbitrary remote transport topology.** Initial listener/adapter preparation remains a console step. Daily access and routing management is available in the panel. [Full installation guide](docs/GETTING_STARTED.md) · [CLI and agent instructions](docs/AGENT_QUICKSTART.md).
-
-A domain is optional, but clients must trust your certificate. A public DNS name is convenient for ACME and HTTPS subscriptions. Home installations need a Debian computer/VM; this is not firmware for arbitrary consumer routers.
-
-### Verify your first connection
-
-Start with one route and one device. Sign in, issue a compatible subscription, connect the client and verify its actual egress IP. Check a routed service, a destination using the default route and the selected failure behavior. A fetched subscription or a green panel does not prove a working tunnel.
-
-For a preflight without installation, download the launcher and explicitly select `--check`:
+For a preview without installation, save the launcher and explicitly pass `--check`. Omitting `sudo` alone does not select preview mode.
 
 ```sh
 curl -q -fsSL --proto '=https' --proto-redir '=https' \
@@ -57,31 +51,22 @@ curl -q -fsSL --proto '=https' --proto-redir '=https' \
 sh ara-install.sh server --check
 ```
 
-## Architectures
+The wizard asks for a domain or IP, port and certificate. Save the private login URL and credentials. Clients must be able to reach the subscription URL and trust its certificate. Set up your exit before linking it to the entry server. [Role guide](docs/INSTALL_ROLES.md) · [First hour](docs/QUICK_START_013.md)
 
-- **amd64 / x86-64 (Intel and AMD 64-bit):** native Debian packages and real runtime qualification.
-- **armhf / ARMv7:** packages, tests and real payload through emulated Edge/Exit under QEMU user mode.
-- **arm64 / AArch64:** a build target exists; qualified release packages are not included in v0.1.2.
+Test one device first. Confirm the exit IP, load two sites that should take different routes, then check what happens to a new connection during a failure. The charts below use demo data.
 
-## See the interface
+![Monitoring a link](docs/screenshots/overview-013.png)
 
-<table><tr><td><img src="docs/screenshots/presets-desktop.png" alt="Service presets"></td><td><img src="docs/screenshots/subscription-desktop.png" alt="Direct and multi-hop subscription profiles"></td></tr><tr><td>Review services before adding rules.</td><td>Offer several useful routes through one subscription.</td></tr></table>
+## Upgrading from 0.1.2
 
-[Full gallery](docs/SCREENSHOTS.md) · [Use cases](docs/USE_CASES.md) · [Transport roles](docs/PROTOCOLS.md)
+Back up your database, keys and configuration. Verify the [signed release files](docs/PUBLICATION.md), update the existing components together on each host and check an existing subscription before moving on. The fresh installer rejects a different installed version. [Upgrade notes](docs/RELEASE_0.1.3.md) · [Ingress CLI](docs/INGRESS_CLI.md)
 
-## Scope and evidence
+Version 0.1.3 includes Debian amd64 packages. The [previous ARMv7 release](https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v0.1.2) was tested under QEMU. ARM64 is a build target with no qualified package in this release.
 
-ARA orchestrates standard transports; it is not a new VPN protocol. Client ingress capabilities differ from inter-node transport capabilities. A successful subscription fetch is not proof of a working tunnel. Test egress, limits and failures in your own topology. No universal censorship/DPI bypass is promised.
+## License and feedback
 
-The current release is v0.1.2. Its [acceptance report](docs/ACCEPTANCE_0.1.2.md) covers large-journal recovery, package installation and access preservation on upgrade. The routing baseline remains the separately documented native Debian scope of 0.1.1. [Actual clean installation from GitHub passed](docs/PUBLIC_INSTALL_0.1.1.md). An independent sing-box client was used for interoperability checks. Docker runtime, physical ARMv7 and individual mobile applications are not claimed as separately qualified. [Acceptance report](docs/ACCEPTANCE_0.1.1.md).
+ARA VPN is licensed under [AGPL-3.0-or-later](LICENSE). Dependencies retain their own licenses. [Notices](NOTICE) · [Source archives](SOURCES.md)
 
-## License
-
-ARA-authored code: **[AGPL-3.0-or-later](LICENSE)**. Commercial use is permitted subject to the license. Dependencies retain their own terms; sing-box remains GPL-3.0-or-later. [Notices](NOTICE) · [Corresponding source](SOURCES.md).
-
-## Feedback
-
-[Report a setup problem or describe your workflow](https://github.com/ARA-VPN-Project/ARA-VPN/issues/new). Include ARA version, Debian version, architecture, node role and the failing step. Remove credentials, subscription URLs, QR codes and private configuration before posting.
+[Report an issue](https://github.com/ARA-VPN-Project/ARA-VPN/issues) with your client and server versions and the step that failed. Remove credentials, subscription links, QR codes and private addresses first.
 
 Maintained by [Viacheslav Fomenko](https://github.com/viacheslav-fomenko) · [More projects](https://github.com/viacheslav-fomenko#choose-a-project).
-

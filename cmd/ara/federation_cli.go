@@ -173,11 +173,14 @@ func cmdSubscription(svc *service.Service, g *globals, tail []string, lang i18n.
   ara subscription create --account ACC --name N [--limit-bytes N] [--ttl-seconds N] --profile direct:de-1 --profile transit:nl-1
   ara subscription list | show --id | url --id --token T [--base URL] | qr --id --token T --base URL [--png f.png]
   ara subscription endpoint [--origin https://vpn.example --name connect]
-  ara subscription set-profiles --id --profile kind:node ...
+  ara subscription set-profiles --id SUB --profile kind:node[/tcp|/ws|/both|/tcp-reality|/reality|/all][+mixed] ...
+  ara subscription set-profiles --id SUB --profile policy:edge/only:hysteria2,anytls
+  ara subscription set-profiles --id SUB --profiles-file profiles.json
   ara subscription set-rate --id --download-bps N [--upload-bps N] | set-device-limit --id --device D --limit-bytes N
   ara subscription set-device-slots --id SUB --max-devices N
   ara subscription activity --id SUB --days 1|7
-  ara subscription device-expiry|device-revoke|device-link --id SUB --device D
+  ara subscription device-expiry|device-revoke --id SUB --device D
+  ara subscription device-link --id SUB --device D [--base URL] [--rotate]
   ara subscription device-add --id SUB --name NAME [--base URL]
   ara subscription delete --id SUB | set-quota --id SUB --limit-bytes N|unlimited
   ara subscription revoke --id | transfer --id --to-panel P --base URL | quota --id`)
@@ -228,8 +231,12 @@ func cmdSubscription(svc *service.Service, g *globals, tail []string, lang i18n.
 		}
 		var sub *controlstore.Subscription
 		var token string
-		if tail[0] == "provision" {
+		if edge := os.Getenv("ARA_LOCAL_SUB_EDGE"); tail[0] == "provision" && edge != "" {
+			sub, token, err = svc.ProvisionLocalSubscription(*account, *name, limPtr, time.Duration(*ttl)*time.Second, inputs, maxDevices, edge, localRUPort())
+		} else if tail[0] == "provision" {
 			sub, token, err = svc.ProvisionSubscription(*account, *name, limPtr, time.Duration(*ttl)*time.Second, inputs, maxDevices)
+		} else if edge != "" && slices.ContainsFunc(inputs, func(p service.SubscriptionInput) bool { return p.Kind == "direct" && p.NodeID == edge }) {
+			sub, token, err = svc.CreateLocalSubscription(*account, *name, limPtr, time.Duration(*ttl)*time.Second, inputs, maxDevices, edge, localRUPort())
 		} else {
 			sub, token, err = svc.SubscriptionCreateWithDeviceLimit(*account, *name, limPtr, time.Duration(*ttl)*time.Second, inputs, maxDevices)
 		}
@@ -296,14 +303,33 @@ func cmdSubscription(svc *service.Service, g *globals, tail []string, lang i18n.
 		if err != nil {
 			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
 		}
-		profs, _ := st.ListSubscriptionProfiles(*id)
+		profs, err := st.ListSubscriptionProfiles(*id)
+		if err != nil {
+			return fail(g, lang, schema.CodeUnavailable, "error."+schema.CodeUnavailable, nil, err)
+		}
+		warnings := localDirectWarnings(svc, sub, profs)
 		used, lim, _ := st.QuotaUsage(*id)
 		if g.json {
-			return okJSON(g, map[string]any{"subscription": sub, "profiles": profs, "used_bytes": used, "limit_bytes": lim})
+			data := map[string]any{"subscription": sub, "profiles": profs, "used_bytes": used, "limit_bytes": lim}
+			if len(warnings) != 0 {
+				data["route_warnings"] = warnings
+			}
+			return okJSON(g, data)
+		}
+		for _, w := range warnings {
+			if lang == "ru" {
+				fmt.Fprintf(os.Stderr, "Предупреждение. Проверьте порт профиля %d и ARA_LOCAL_SUB_RU_PORT. Сохранено %d (0 — основной вход), настроено %d (0 — не задан).\n", w.Seq, w.RoutePort, w.ConfiguredPort)
+			} else {
+				fmt.Fprintf(os.Stderr, "Warning. Check profile %d against ARA_LOCAL_SUB_RU_PORT. Stored %d (0 means default ingress), configured %d (0 means unset).\n", w.Seq, w.RoutePort, w.ConfiguredPort)
+			}
 		}
 		fmt.Printf("%s  %s  owner=%s\n", sub.ID, sub.Name, sub.OwnerPanel)
 		for _, p := range profs {
-			fmt.Printf("  %d. %s / %s  (%s, node %s, ingress %s)\n", p.Seq, p.LabelRU, p.LabelEn, p.Kind, p.NodeID, p.IngressAddr)
+			delivery := p.Transport + ", " + p.Protocols
+			if selected, explicit, e := controlstore.SelectedConnections(p.Protocols); e == nil && explicit {
+				delivery = strings.Join(selected, ", ")
+			}
+			fmt.Printf("  %d. %s / %s  (%s, node %s, ingress %s, %s)\n", p.Seq, p.LabelRU, p.LabelEn, p.Kind, p.NodeID, profileRouteAddress(p), delivery)
 		}
 		return schema.ExitOK
 
@@ -330,7 +356,12 @@ func cmdSubscription(svc *service.Service, g *globals, tail []string, lang i18n.
 		if err != nil {
 			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
 		}
-		if err := svc.SubscriptionSetProfiles(*id, inputs); err != nil {
+		if edge := os.Getenv("ARA_LOCAL_SUB_EDGE"); edge != "" {
+			err = svc.SetLocalSubscriptionProfiles(*id, inputs, edge, localRUPort())
+		} else {
+			err = svc.SubscriptionSetProfiles(*id, inputs)
+		}
+		if err != nil {
 			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
 		}
 		if g.json {
@@ -631,16 +662,51 @@ func cmdSubscription(svc *service.Service, g *globals, tail []string, lang i18n.
 	return schema.ExitUsage
 }
 
+func localRUPort() int {
+	port, err := strconv.Atoi(os.Getenv("ARA_LOCAL_SUB_RU_PORT"))
+	if err != nil || port < 1 || port > 65535 {
+		return 0
+	}
+	return port
+}
+
 func parseSubProfiles(items []string) ([]service.SubscriptionInput, error) {
 	out := make([]service.SubscriptionInput, 0, len(items))
 	for _, it := range items {
-		parts := strings.Split(it, ":")
+		// Slash is forbidden in node IDs, including legacy names.
+		spec, opts, explicit := strings.Cut(it, "/")
+		choice, protocols, withProtocols := strings.Cut(opts, "+")
+		if strings.HasPrefix(opts, "only:") {
+			choice, protocols, withProtocols = "tcp", opts, true
+		}
+		if withProtocols {
+			if protocols == "" {
+				return nil, fmt.Errorf("VALIDATION_FAILED: укажите протоколы / specify protocols")
+			}
+			normalized, err := controlstore.ProfileProtocols(protocols)
+			if err != nil {
+				return nil, err
+			}
+			if strings.HasPrefix(protocols, "only:") && !strings.HasPrefix(opts, "only:") {
+				return nil, fmt.Errorf("VALIDATION_FAILED: укажите /only: без транспорта / use /only: without another transport")
+			}
+			protocols = normalized
+		}
+		if explicit {
+			if choice == "" {
+				return nil, fmt.Errorf("VALIDATION_FAILED: укажите транспорт / specify a transport")
+			}
+			if _, err := controlstore.ProfileTransport(choice); err != nil {
+				return nil, err
+			}
+		}
+		parts := strings.Split(spec, ":")
 		if len(parts) < 2 || len(parts) > 3 || parts[1] == "" ||
 			(parts[0] != "direct" && parts[0] != "transit" && parts[0] != "policy") ||
 			(len(parts) == 3 && (parts[0] != "transit" || parts[2] == "")) {
 			return nil, fmt.Errorf("--profile must be direct:<node>, policy:<edge> or transit:<exit>[:<edge>] (got %q)", it)
 		}
-		input := service.SubscriptionInput{Kind: parts[0], NodeID: parts[1]}
+		input := service.SubscriptionInput{Kind: parts[0], NodeID: parts[1], Transport: choice, Protocols: protocols}
 		if len(parts) == 3 {
 			input.EdgeNodeID = parts[2]
 		}
@@ -701,10 +767,14 @@ func cmdSubscriptionFollow(svc *service.Service, g *globals, tail []string, lang
 	maxHops := fs.Int("max-hops", 4, "ownership-transfer hops (A→B→C) allowed")
 	deadline := fs.Int("deadline-seconds", 20, "whole-chain deadline")
 	apply := fs.Bool("apply-profile", false, "apply the validated catalog to profiles/default.json")
+	clientTransport := fs.String("transport", "", "Транспорт первого маршрута / first route transport: tcp, ws, reality")
 	var allowHTTP allowList
 	fs.Var(&allowHTTP, "allow-http-base", "explicitly allow this http base (repeatable, lab scope)")
 	if err := fs.Parse(skipSub(tail, "follow")); err != nil {
 		return emitUsageError(g, err)
+	}
+	if *clientTransport != "" && (!*apply || *clientTransport != "ws" && *clientTransport != "tcp" && *clientTransport != "reality") {
+		return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, fmt.Errorf("--apply-profile --transport tcp|ws|reality"))
 	}
 	if *link != "" {
 		if *base != "" || *token != "" {
@@ -732,7 +802,7 @@ func cmdSubscriptionFollow(svc *service.Service, g *globals, tail []string, lang
 	res, err := service.SubscriptionFollowChain(svc.State, service.FollowHTTPClient(time.Duration(*deadline)*time.Second),
 		*token, orDefaultStr(*base, "http://127.0.0.1:8080"), service.FollowOptions{
 			MaxHops: *maxHops, Deadline: time.Duration(*deadline) * time.Second,
-			EnrolledUUID: *uuid, AllowedBases: allowHTTP, ApplyProfile: *apply,
+			EnrolledUUID: *uuid, AllowedBases: allowHTTP, ApplyProfile: *apply, Transport: *clientTransport,
 			ProfileDir: filepath.Join(svc.State.Root, "profiles"),
 		})
 	if err != nil {

@@ -10,7 +10,7 @@ not confused.
 - `NATIVE-SOURCES.json`: native code nested below Go dependencies, with exact
   source revision and release asset hash.
 - `third-party/`: original upstream notices, including Go standard library and
-  Chromium/NaiveProxy notices.
+  engine dependency notices.
 - `SING-BOX-LICENSE`: upstream sing-box copyright and license notice, including
   its name/association provision.
 - `GPL-3.0.txt`: full GNU GPL v3 text for the separately supplied engine.

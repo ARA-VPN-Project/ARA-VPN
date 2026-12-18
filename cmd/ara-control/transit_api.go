@@ -9,12 +9,15 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
+	"aravpn/core/transportprofile"
 	"aravpn/internal/controlstore"
 	"aravpn/internal/service"
 
@@ -49,23 +52,40 @@ func (s *server) handleTransitProfiles(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"profiles": profs, "capabilities": serviceCapabilities()})
 	case http.MethodPost:
 		var req struct {
-			NodeID   string `json:"node_id"`
-			Protocol string `json:"protocol"` // vless | trojan | hysteria2
+			transportprofile.StreamOptions
+			GenerateSecret       bool   `json:"generate_secret"`
+			Security             string `json:"security"`
+			RealitySite          string `json:"reality_site"`
+			RealityHandshakePort int    `json:"reality_handshake_port"`
+			Flow                 string `json:"flow"`
+			NodeID               string `json:"node_id"`
+			Protocol             string `json:"protocol"` // vless | trojan | hysteria2
 			// ServerName/CAPath are the TLS parameters; Secret is the
 			// protocol credential (trojan password etc.).
 			ServerName string `json:"server_name"`
 			CAPath     string `json:"ca_path"`
 			Secret     string `json:"secret"`
 		}
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&req); err != nil {
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
+		dec.DisallowUnknownFields()
+		if dec.Decode(&req) != nil || dec.Decode(new(any)) != io.EOF {
 			http.Error(w, `{"error":"VALIDATION_FAILED"}`, http.StatusBadRequest)
 			return
 		}
-		if req.Secret == "" {
+		if req.Secret == "" && !req.GenerateSecret {
 			http.Error(w, `{"error":"VALIDATION_FAILED: secret required"}`, http.StatusBadRequest)
 			return
 		}
-		plan, hash, err := svc.TransitPlanAddProfile(transitProfileInput(req.NodeID, req.Protocol, req.ServerName, req.CAPath, req.Secret), time.Now().UTC())
+		input := transitProfileInput(req.NodeID, req.Protocol, req.ServerName, req.CAPath, req.Secret)
+		input.StreamOptions = req.StreamOptions
+		input.GenerateSecret = req.GenerateSecret
+		if req.Security != "" {
+			input.Security = req.Security
+		}
+		input.TLS.RealitySite = req.RealitySite
+		input.TLS.RealityHandshakePort = req.RealityHandshakePort
+		input.TLS.Flow = req.Flow
+		plan, hash, err := svc.TransitPlanAddProfile(input, time.Now().UTC())
 		if err != nil {
 			writeErr(w, err)
 			return
@@ -82,7 +102,7 @@ func (s *server) handleTransitProfiles(w http.ResponseWriter, r *http.Request) {
 		defer st.Close()
 		profs, _ := st.ListTransportProfiles(req.NodeID)
 		s.audit.Append(controlstore.AuditEntry{Actor: "panel", Action: "transit.profile.add", ObjectID: req.NodeID, Result: "ok",
-			Detail: "protocol=" + req.Protocol})
+			Detail: "protocol=" + req.Protocol + " stream=" + req.Stream + " security=" + input.Security})
 		writeJSON(w, http.StatusCreated, map[string]any{"profiles": profs, "plan_id": plan.ID})
 	default:
 		http.Error(w, `{"error":"VALIDATION_FAILED"}`, http.StatusMethodNotAllowed)
@@ -119,6 +139,83 @@ func (s *server) handleTransitProfileRevoke(w http.ResponseWriter, r *http.Reque
 	writeJSON(w, http.StatusOK, map[string]any{"revoked": req.ID})
 }
 
+func decodeLinkRequest(w http.ResponseWriter, r *http.Request, target any) bool {
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10))
+	dec.DisallowUnknownFields()
+	if dec.Decode(target) != nil || dec.Decode(new(any)) != io.EOF {
+		http.Error(w, `{"error":"VALIDATION_FAILED"}`, http.StatusBadRequest)
+		return false
+	}
+	return true
+}
+
+// Live pinning requires a recent successful probe from the same link and
+// exit. Offline changes remain plans. A known managed link may only name
+// adapters from its locally installed, trusted descriptor.
+func (s *server) checkTransitDeployment(linkID, profileID string, order controlstore.TransportOrder, ready bool) error {
+	now := time.Now()
+	view, obsErr := readEdgeObservation(s.edgeStatusPath, now)
+	missing := fmt.Errorf("CONFLICT: no recent healthy adapter / нет свежей успешной проверки транспорта")
+	if ready && (obsErr != nil || profileID == "" || order.ProfileIDs != nil || order.Auto) {
+		return missing
+	}
+	for _, n := range view.Nodes {
+		t := n.Transit
+		if t == nil || t.Link != linkID {
+			continue
+		}
+		if obsErr != nil {
+			return missing
+		}
+		current, err := s.store.GetLink(linkID)
+		if err != nil {
+			return err
+		}
+		if current.ExitID != n.ID {
+			return missing
+		}
+		var pid *string
+		if profileID != "" {
+			pid = &profileID
+		}
+		next, err := s.store.PlanLinkSelection(current, pid, order)
+		if err != nil {
+			return err
+		}
+		ids := next.ProfileIDs
+		if len(ids) == 0 && next.ProfileID != nil {
+			ids = []string{*next.ProfileID}
+		}
+		if len(ids) == 0 {
+			return fmt.Errorf("CONFLICT: disable managed transit before restoring legacy / сначала отключите управление адаптерами на Edge")
+		}
+		approved := t.Approved
+		if len(approved) == 0 {
+			for _, a := range t.Adapters {
+				approved = append(approved, a.Profile)
+			}
+		}
+		for _, id := range ids {
+			if !slices.Contains(approved, id) {
+				return fmt.Errorf("CONFLICT: adapter has not been staged on Edge / сначала разверните транспорт на Edge")
+			}
+		}
+		if ready || (!next.Auto && (current.Auto || current.ProfileID == nil || *current.ProfileID != ids[0])) {
+			for _, a := range t.Adapters {
+				if a.Profile == ids[0] && a.State == "healthy" && now.Sub(a.ProbeAt) <= 15*time.Second && !a.ProbeAt.After(now.Add(time.Second)) {
+					return nil
+				}
+			}
+			return missing
+		}
+		return nil
+	}
+	if ready {
+		return missing
+	}
+	return nil
+}
+
 // handleLinkSetProtocol switches an Edge→Exit link's transport profile:
 // the typed protocol change with plan/apply through the service layer.
 func (s *server) handleLinkSetProtocol(w http.ResponseWriter, r *http.Request) {
@@ -132,19 +229,24 @@ func (s *server) handleLinkSetProtocol(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		LinkID    string `json:"link_id"`
-		ProfileID string `json:"profile_id"`
-		Legacy    bool   `json:"legacy"` // restore the legacy tcp VLESS+TLS default
+		controlstore.TransportOrder
+		LinkID       string `json:"link_id"`
+		ProfileID    string `json:"profile_id"`
+		RequireReady bool   `json:"require_ready"`
+		Legacy       bool   `json:"legacy"` // restore the legacy tcp VLESS+TLS default
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10)).Decode(&req); err != nil {
-		http.Error(w, `{"error":"VALIDATION_FAILED"}`, http.StatusBadRequest)
+	if !decodeLinkRequest(w, r, &req) {
 		return
 	}
-	target := req.ProfileID
-	if req.Legacy {
-		target = ""
+	if req.LinkID == "" || (req.Legacy && (req.ProfileID != "" || req.ProfileIDs != nil || req.Auto)) || (!req.Legacy && req.ProfileID == "" && req.ProfileIDs == nil) {
+		writeErr(w, fmt.Errorf("VALIDATION_FAILED: select profile_ids, profile_id or legacy / выберите список, профиль или стандартное подключение"))
+		return
 	}
-	plan, hash, err := svc.TransitPlanSetLinkProfile(req.LinkID, target, time.Now().UTC())
+	if err := s.checkTransitDeployment(req.LinkID, req.ProfileID, req.TransportOrder, req.RequireReady); err != nil {
+		writeErr(w, err)
+		return
+	}
+	plan, hash, err := svc.TransitPlanSetLinkOrder(req.LinkID, req.ProfileID, req.TransportOrder, time.Now().UTC())
 	if err != nil {
 		writeErr(w, err)
 		return
@@ -155,7 +257,7 @@ func (s *server) handleLinkSetProtocol(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.audit.Append(controlstore.AuditEntry{Actor: "panel", Action: "link.set_profile", ObjectID: req.LinkID, Result: "ok",
-		Detail: "profile=" + req.ProfileID})
+		Detail: fmt.Sprintf("profile=%s alternatives=%d auto=%t", res.Summary["profile"], len(req.ProfileIDs), req.Auto)})
 	writeJSON(w, http.StatusOK, map[string]any{"applied": true, "plan_id": plan.ID, "result": res})
 }
 

@@ -3,10 +3,11 @@ package transportprofile
 import (
 	"fmt"
 	"net"
+	"net/netip"
 	"strconv"
 )
 
-// Renderer for the pinned sing-box engine (third_party.lock.json: 1.14.4).
+// Renderer for the pinned sing-box engine (third_party.lock.json: 1.14.9).
 // Output shapes mirror the lab-validated configs of
 // tests/transport/transport_matrix.sh (vless/hysteria2) extended with the
 // trojan schema (https://sing-box.sagernet.org/configuration/outbound/trojan/):
@@ -20,15 +21,19 @@ import (
 // engine configs.
 type Credential struct {
 	// UUID authenticates vless.
-	UUID string
+	UUID string `json:"-"`
 	// Password authenticates trojan and hysteria2.
-	Password string
+	Password          string `json:"-"`
+	RealityPrivateKey string `json:"-"`
 }
 
 // Endpoint is the remote (server side) address of the hop.
 type Endpoint struct {
 	Host string
 	Port int
+	// IPv6Only pins the peer on the outer hop. It does not restrict the
+	// final destination, DNS at the exit, or the local SOCKS control plane.
+	IPv6Only bool
 }
 
 // ParseEndpoint parses host:port.
@@ -44,7 +49,30 @@ func ParseEndpoint(addr string) (Endpoint, error) {
 	return Endpoint{Host: h, Port: port}, nil
 }
 
+// ParseIPv6Endpoint requires one concrete [IPv6]:port. A DNS name would
+// allow a resolver or dialer to try A records on failure. Keep the TLS
+// identity separate in the selected transport profile.
+func ParseIPv6Endpoint(raw string) (Endpoint, error) {
+	addr, err := netip.ParseAddrPort(raw)
+	if err != nil {
+		return Endpoint{}, invalid("IPv6 only: expected [IPv6]:port / укажите [IPv6]:порт")
+	}
+	ep := Endpoint{Host: addr.Addr().String(), Port: int(addr.Port()), IPv6Only: true}
+	if err = ep.validate(); err != nil {
+		return Endpoint{}, err
+	}
+	return ep, nil
+}
+
 func (e Endpoint) validate() error {
+	if e.IPv6Only {
+		ip, err := netip.ParseAddr(e.Host)
+		if err != nil || !ip.Is6() || ip.Is4In6() || ip.Zone() != "" || !(ip.IsGlobalUnicast() || ip.IsLoopback()) ||
+			(!ip.IsLoopback() && netip.PrefixFrom(netip.IPv6Unspecified(), 96).Contains(ip)) {
+			return invalid("IPv6 only: expected one IPv6 unicast address / нужен конкретный одноадресный IPv6 без зоны")
+		}
+	}
+
 	if e.Host == "" {
 		return invalid("endpoint host is required")
 	}
@@ -61,7 +89,7 @@ func credFor(p *Profile, c Credential) (string, error) {
 			return "", invalid("profile %s: vless credential uuid is required", p.ID)
 		}
 		return c.UUID, nil
-	case ProtocolTrojan, ProtocolHysteria2:
+	case ProtocolTrojan, ProtocolHysteria2, ProtocolAnyTLS:
 		if c.Password == "" {
 			return "", invalid("profile %s: %s credential password is required", p.ID, p.Protocol)
 		}
@@ -108,9 +136,16 @@ func RenderOutbound(p *Profile, e Endpoint, cred Credential, tag string) (map[st
 	switch p.Protocol {
 	case ProtocolVLESS:
 		ob["uuid"] = secret
-	case ProtocolTrojan, ProtocolHysteria2:
+		// sing-box 1.14.9 defaults to XUDP if omitted. The Edge handles
+		// native VLESS command 2 with single-destination datagrams.
+		ob["packet_encoding"] = ""
+	case ProtocolTrojan, ProtocolHysteria2, ProtocolAnyTLS:
 		ob["password"] = secret
 	}
+	if p.Security == SecurityREALITY {
+		p.renderRealityOutbound(ob)
+	}
+	p.renderStream(ob)
 	return ob, nil
 }
 
@@ -127,7 +162,7 @@ func RenderInbound(p *Profile, e Endpoint, cred Credential, certPath, keyPath, t
 	if err := e.validate(); err != nil {
 		return nil, err
 	}
-	if certPath == "" || keyPath == "" {
+	if p.Security == SecurityTLS && (certPath == "" || keyPath == "") {
 		return nil, invalid("profile %s: server certificate and key paths are required", p.ID)
 	}
 	secret, err := credFor(p, cred)
@@ -138,8 +173,11 @@ func RenderInbound(p *Profile, e Endpoint, cred Credential, certPath, keyPath, t
 	switch p.Protocol {
 	case ProtocolVLESS:
 		user = map[string]any{"uuid": secret}
-	case ProtocolTrojan, ProtocolHysteria2:
+	case ProtocolTrojan, ProtocolHysteria2, ProtocolAnyTLS:
 		user = map[string]any{"password": secret}
+		if p.Protocol == ProtocolAnyTLS {
+			user["name"] = "transit"
+		}
 	}
 	in := map[string]any{
 		"type": string(p.Protocol), "tag": tag,
@@ -154,6 +192,17 @@ func RenderInbound(p *Profile, e Endpoint, cred Credential, certPath, keyPath, t
 	if sni := p.TLS.ServerName; sni != "" {
 		in["tls"].(map[string]any)["server_name"] = sni
 	}
+	if p.Security == SecurityREALITY {
+		if certPath != "" || keyPath != "" {
+			return nil, invalid("omit TLS files on REALITY / для REALITY уберите пути TLS")
+		}
+		tls, err := p.renderRealityInbound(e, cred, user)
+		if err != nil {
+			return nil, err
+		}
+		in["tls"] = tls
+	}
+	p.renderStream(in)
 	return in, nil
 }
 
@@ -186,8 +235,8 @@ func RenderExitAdapter(p *Profile, e Endpoint, cred Credential, socksListen stri
 	if socksPort <= 0 || socksPort > 65535 {
 		return nil, invalid("socks port %d out of range", socksPort)
 	}
-	if socksListen == "" {
-		return nil, invalid("socks listen host is required")
+	if !net.ParseIP(socksListen).IsLoopback() {
+		return nil, invalid("SOCKS adapter requires a loopback IP / для адаптера SOCKS нужен адрес loopback")
 	}
 	return map[string]any{
 		"log":       map[string]any{"level": "warn"},
@@ -199,5 +248,8 @@ func RenderExitAdapter(p *Profile, e Endpoint, cred Credential, socksListen stri
 
 // Description is the stable one-line summary for status/audit (no secrets).
 func (p *Profile) Description() string {
+	if p.Stream != "" && p.Stream != "tcp" {
+		return fmt.Sprintf("%s+%s/%s/%s", p.Protocol, p.Security, p.Stream, p.Transport)
+	}
 	return fmt.Sprintf("%s+%s/%s", p.Protocol, p.Security, p.Transport)
 }

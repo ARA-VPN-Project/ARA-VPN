@@ -67,7 +67,7 @@ func TestPanelRouteEditorUsesCanonicalIRAndCapturesInput(t *testing.T) {
 func TestPanelNoUnescapedInterpolationInKnownSinks(t *testing.T) {
 	src := (&server{}).panelPage("en")
 	// renderSubs/devices/invites/audit external columns must go through esc
-	for _, want := range []string{"esc(x.name)", "esc(d.name)", "esc(i.device_id)", "esc(e.actor)", "esc(e.action)", "msg.textContent=err.message", "esc(r.dest)"} {
+	for _, want := range []string{"esc(x.name)", "esc(d.name)", "esc(i.device_id)", "esc(e.actor)", "esc(e.action)", "msg.textContent=panelErrorText(err)", "status.textContent=panelErrorText(err)", "esc(r.dest)"} {
 		if !strings.Contains(src, want) {
 			t.Fatalf("sink not escaped: %s", want)
 		}

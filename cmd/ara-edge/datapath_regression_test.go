@@ -559,7 +559,7 @@ func TestEdgeVLESSUnsupportedCommandNotRelayed(t *testing.T) {
 		id := uuidBytes(dp.cfg.DeviceUUID)
 		hdr := []byte{0}
 		hdr = append(hdr, id[:]...)
-		hdr = append(hdr, 0, 3, 0, 53, 1, 8, 8, 8, 8) // cmd=3 (UDP)
+		hdr = append(hdr, 0, 255, 0, 53, 1, 192, 0, 2, 1) // unknown command
 		_, _ = a.Write(hdr)
 	}()
 	data, _ := io.ReadAll(a)

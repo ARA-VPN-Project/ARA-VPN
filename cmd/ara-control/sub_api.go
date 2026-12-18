@@ -61,7 +61,7 @@ func (s *server) handlePanelLinks(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"links": links, "panel_id": s.panelIdentity().PanelID})
+	writeJSON(w, http.StatusOK, map[string]any{"links": links, "panel_id": s.panelIdentity().PanelID, "ipv6_only": service.FederationIPv6Only()})
 }
 
 func (s *server) handlePanelRedeem(w http.ResponseWriter, r *http.Request) {
@@ -183,30 +183,31 @@ func (s *server) handleSubscriptions(w http.ResponseWriter, r *http.Request) {
 			}
 			views = append(views, view)
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"subscriptions": views, "local_edge": os.Getenv("ARA_LOCAL_SUB_EDGE"), "ru_only": localSubscriptionRUPort() != 0, "trojan": localTrojanEnabled(), "ready_routes": s.localServingRoutes()})
+		edge := os.Getenv("ARA_LOCAL_SUB_EDGE")
+		var routes map[string]int
+		if edge != "" {
+			_, routes, _ = controlstore.LocalIngressRoutes(svc.State.ControlDB(), edge)
+		}
+		writeJSON(w, http.StatusOK, map[string]any{
+			"subscriptions": views, "local_edge": edge, "ru_only": localSubscriptionRUPort() != 0,
+			"ru_port": localSubscriptionRUPort(), "route_ports": routes, "public_tls": os.Getenv("ARA_SUB_CA") == "system",
+			"trojan": s.trojanReady(), "legacy_trojan": localTrojanEnabled(), "client_transports": s.gatewayStatus(),
+			"reality_ports": svc.RealityPorts(), "ready_routes": s.localServingRoutes(),
+		})
 	case http.MethodPost:
 		var req struct {
-			AccountID   string `json:"account_id"`
-			Name        string `json:"name"`
-			LimitsBytes *int64 `json:"limits_bytes"`
-			MaxDevices  *int   `json:"max_devices"`
-			TTLSeconds  int    `json:"ttl_seconds"`
-			Profiles    []struct {
-				Kind        string `json:"kind"`
-				NodeID      string `json:"node_id"`
-				EdgeNodeID  string `json:"edge_node_id"`
-				DownloadBPS *int64 `json:"download_bps"`
-				UploadBPS   *int64 `json:"upload_bps"`
-			} `json:"profiles"`
+			AccountID   string                      `json:"account_id"`
+			Name        string                      `json:"name"`
+			LimitsBytes *int64                      `json:"limits_bytes"`
+			MaxDevices  *int                        `json:"max_devices"`
+			TTLSeconds  int                         `json:"ttl_seconds"`
+			Profiles    []service.SubscriptionInput `json:"profiles"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req); err != nil {
 			http.Error(w, `{"error":"VALIDATION_FAILED"}`, http.StatusBadRequest)
 			return
 		}
-		inputs := make([]service.SubscriptionInput, 0, len(req.Profiles))
-		for _, p := range req.Profiles {
-			inputs = append(inputs, service.SubscriptionInput{Kind: p.Kind, NodeID: p.NodeID, EdgeNodeID: p.EdgeNodeID, DownloadBPS: p.DownloadBPS, UploadBPS: p.UploadBPS})
-		}
+		inputs := req.Profiles
 		ttl := time.Duration(req.TTLSeconds) * time.Second
 		endpoint, err := s.subscriptionEndpoint()
 		if err != nil {
@@ -454,40 +455,52 @@ func (s *server) handleSubscriptionTransfer(w http.ResponseWriter, r *http.Reque
 	writeJSON(w, http.StatusOK, map[string]any{"transferred": req.ID, "to": req.TargetPanel})
 }
 
-// handleSubscriptionQR renders the JUST-ISSUED subscription URL locally
-// (core/qrencode; the token never travels to third-party services). The
-// URL exists only in the create/rotate response — the endpoint does not
-// recover stored tokens.
+// The panel posts a supplied URL, including device links. Check current
+// delivery availability both before offering a format and before rendering.
 func (s *server) handleSubscriptionQR(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
 	var input struct {
-		URL string `json:"url"`
+		URL         string `json:"url"`
+		FormatsOnly bool   `json:"formats_only"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&input); err != nil {
 		http.Error(w, `{"error":"VALIDATION_FAILED"}`, http.StatusBadRequest)
 		return
 	}
-	raw, trojan := strings.CutSuffix(input.URL, "?format=links&protocol=trojan")
-	if trojan && !localTrojanEnabled() {
-		http.Error(w, "Unsupported ingress protocol", http.StatusBadRequest)
+	raw, suffix, ok := splitQRFormat(input.URL)
+	if !ok || input.FormatsOnly && suffix != "" {
+		http.Error(w, "VALIDATION_FAILED", http.StatusBadRequest)
 		return
 	}
-	raw, standard := strings.CutSuffix(raw, "?format=links")
 	base, key, err := service.ParseSubscriptionLink(raw, "")
 	e, eerr := s.subscriptionEndpoint()
 	if err != nil || eerr != nil || e.Base() == "" || base != e.Base() {
 		http.Error(w, `{"error":"VALIDATION_FAILED: invalid subscription URL"}`, http.StatusBadRequest)
 		return
 	}
-	data := service.SubscriptionTokenURL(base, key)
-	if trojan {
-		data += "?format=links&protocol=trojan"
-	} else if standard {
-		data += "?format=links"
+	d := s.subscriptionDelivery(w, key, true)
+	if d == nil {
+		return
 	}
+	formats := s.subscriptionFormats(d)
+	if input.FormatsOnly {
+		writeJSON(w, http.StatusOK, map[string]any{"formats": formats})
+		return
+	}
+	mode := "ara"
+	if suffix == "?format=links" {
+		mode = "mobile"
+	} else if suffix != "" {
+		mode = strings.TrimPrefix(suffix, "?format=links&protocol=")
+	}
+	if formats[mode] == 0 {
+		http.Error(w, `{"error":"UNSUPPORTED_CAPABILITY"}`, http.StatusConflict)
+		return
+	}
+	data := service.SubscriptionTokenURL(base, key) + suffix
 	m, err := qrencode.Encode([]byte(data))
 	if err != nil {
 		writeErr(w, err)
@@ -558,6 +571,7 @@ func (s *server) handleLocalSubscriptionProfiles(w http.ResponseWriter, r *http.
 			writeErr(w, err)
 			return
 		}
+		revision := controlstore.ProfileRevision(profiles)
 		for i := range profiles {
 			p := &profiles[i]
 			p.SourcePanel = s.panelIdentity().PanelID
@@ -570,28 +584,17 @@ func (s *server) handleLocalSubscriptionProfiles(w http.ResponseWriter, r *http.
 				}
 			}
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"profiles": profiles, "origin_panel": s.panelIdentity().PanelID})
+		writeJSON(w, http.StatusOK, map[string]any{"profiles": profiles, "revision": revision, "origin_panel": s.panelIdentity().PanelID})
 	case http.MethodPost:
 		var req struct {
-			ID       string `json:"id"`
-			Profiles []struct {
-				Kind        string `json:"kind"`
-				NodeID      string `json:"node_id"`
-				EdgeNodeID  string `json:"edge_node_id"`
-				ClientName  string `json:"name"`
-				LimitBytes  *int64 `json:"limit_bytes"`
-				DownloadBPS *int64 `json:"download_bps"`
-				UploadBPS   *int64 `json:"upload_bps"`
-			} `json:"profiles"`
+			ID       string                      `json:"id"`
+			Profiles []service.SubscriptionInput `json:"profiles"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req); err != nil {
 			http.Error(w, "VALIDATION_FAILED", 400)
 			return
 		}
-		inputs := make([]service.SubscriptionInput, 0, len(req.Profiles))
-		for _, p := range req.Profiles {
-			inputs = append(inputs, service.SubscriptionInput{Kind: p.Kind, NodeID: p.NodeID, EdgeNodeID: p.EdgeNodeID, ClientName: p.ClientName, LimitBytes: p.LimitBytes, DownloadBPS: p.DownloadBPS, UploadBPS: p.UploadBPS})
-		}
+		inputs := req.Profiles
 		if edge != "" {
 			if err := s.verifyLocalServingRoutes(edge, inputs); err != nil {
 				writeErr(w, err)

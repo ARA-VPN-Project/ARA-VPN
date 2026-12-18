@@ -51,10 +51,12 @@ func (s StateDir) Ensure() error {
 
 // Service is the façade over one StateDir plus background client loops.
 type Service struct {
-	State      StateDir
-	stopCh     chan struct{}
-	subMu      sync.Mutex
-	subRefresh *subscriptionAutoRefreshState
+	// Actual local admin socket, independent of the public reverse-proxy origin.
+	ManagementListen string
+	State            StateDir
+	stopCh           chan struct{}
+	subMu            sync.Mutex
+	subRefresh       *subscriptionAutoRefreshState
 }
 
 // New validates the state dir is usable.

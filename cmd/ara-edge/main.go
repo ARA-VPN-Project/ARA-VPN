@@ -1,6 +1,6 @@
 // Command ara-edge is the ARA Edge data-plane component for the lab
-// vertical slice: it terminates authenticated VLESS/TLS (TCP profile) and
-// SOCKS5 (UDP-profile relay, TCP-only) access, enforces per-connection
+// vertical slice: it terminates authenticated VLESS/TLS (TCP, UDP and single-target XUDP) and
+// SOCKS5 (CONNECT only) access, enforces per-connection
 // identity (VLESS device UUID; SOCKS5 RFC 1929 user/pass), per-identity
 // policy and account/device rate/quota limits on real copied bytes,
 // verifies domain destinations through resolution + system ACL before any
@@ -11,10 +11,9 @@
 // (sing-box exit + freedom outbound).
 //
 // It does not run as root, does not touch host routing, and exposes no
-// management surface except a local status JSON file. Transport-over-UDP
-// profiles terminate on the sing-box edge process and are relayed to this
-// component's SOCKS5 TCP listener (authenticated); inner UDP is not
-// supported by the v1 slice and is never released outside the tunnel.
+// management surface except a local status JSON file.
+// UDP uses an authenticated VLESS stream followed by a fixed-target
+// SOCKS5 association on the selected exit adapter.
 package main
 
 import (
@@ -161,6 +160,7 @@ type subContext struct {
 	Devices           []deviceAuth     `json:"devices"`
 	ProfileBudgets    map[int]string   `json:"profile_budgets,omitempty"`
 	ProfileRates      map[int]rateConf `json:"profile_rates,omitempty"`
+	LocalMethods      map[int][]string `json:"local_methods,omitempty"`
 }
 
 // routeAllowed reports whether the subscription context grants the pinned
@@ -187,6 +187,7 @@ type edgeConfig struct {
 	TrojanIngress          bool              `json:"trojan_ingress,omitempty"`
 	LocalPanel             *localPanelSource `json:"local_panel,omitempty"`
 	localSubscriptionsHash [32]byte
+	returns                *returnAccess
 	AccessListen           string `json:"access_listen"`
 	SOCKSListen            string `json:"socks_listen"`
 	TLSCert                string `json:"tls_cert"`
@@ -283,6 +284,11 @@ func (c *edgeConfig) normalizeSubscriptionContexts() error {
 }
 
 func (c *edgeConfig) validate() error {
+	if data, err := json.Marshal(c); err != nil {
+		return err
+	} else if err = edgeconfval.ValidatePorts(data); err != nil {
+		return err
+	}
 	// F02: the runtime enforces the SHARED typed identity/exit rules
 	// (internal/edgeconfval) on the same JSON shape the sync validates —
 	// the two paths cannot drift.
@@ -455,6 +461,10 @@ type exitProbeMeasurement struct {
 }
 
 type edgeDatapath struct {
+	hubTrojan         atomic.Bool
+	hubMethods        gatewayMethods // protected by mu
+	udpCounts         map[string]int
+	udpTotal          int
 	profileLimiters   map[localProfileKey]*limits.AggregateLimiter
 	profilePools      map[localProfileKey]*profilePool
 	localActivityMu   sync.Mutex
@@ -462,9 +472,11 @@ type edgeDatapath struct {
 	localConnections  map[string]int
 	downloadBytes     atomic.Uint64
 	uploadBytes       atomic.Uint64
-	probeMeasurements sync.Map // exit ID → exitProbeMeasurement
+	probeMeasurements sync.Map               // exit ID → exitProbeMeasurement
+	transit           map[string]*transitSet // immutable, opt-in adapter pools by exit
 
 	mu                 sync.Mutex
+	live               map[net.Conn]liveAccess
 	cfgPtr             atomic.Pointer[edgeConfig]
 	localPanelVerified atomic.Int64
 	cfg                *edgeConfig
@@ -553,6 +565,10 @@ func newDatapath(cfg *edgeConfig) (*edgeDatapath, error) {
 		resolveExit:     dnsOverTCPThroughExit,
 	}
 	applyExitProbeDefaults(cfg)
+	dp.transit, err = loadTransitSets(cfg, os.Getenv("ARA_TRANSIT_DIR"), hcfg, now)
+	if err != nil {
+		return nil, fmt.Errorf("transit deployment: %w", err)
+	}
 	dp.topo = routing.Topology{CurrentForeignID: cfg.CurrentForeign}
 	for i := range cfg.Exits {
 		e := &cfg.Exits[i]
@@ -800,6 +816,7 @@ func (dp *edgeDatapath) configSnapshot() *edgeConfig {
 
 // publishConfig atomically publishes a new config snapshot (I02).
 func (dp *edgeDatapath) publishConfig(cfg *edgeConfig) {
+	cfg.returns = returnPermissions(cfg, dp.cfg.returns)
 	dp.cfg = cfg
 	dp.cfgPtr.Store(cfg)
 }
@@ -970,6 +987,10 @@ func (dp *edgeDatapath) lookupUUID(uuid [16]byte) (deviceAuth, bool) {
 	// config-driven revoke.
 	dp.mu.Lock()
 	defer dp.mu.Unlock()
+	return dp.lookupUUIDLocked(uuid)
+}
+
+func (dp *edgeDatapath) lookupUUIDLocked(uuid [16]byte) (deviceAuth, bool) {
 	for _, d := range dp.devices {
 		if uuidBytes(d.UUID) == uuid && (d.ExpiresUnix == 0 || time.Now().Unix() < d.ExpiresUnix) {
 			return d, true
@@ -1162,6 +1183,10 @@ func (dp *edgeDatapath) runProbes(ctx context.Context) {
 	probeOnce := func() {
 		now := time.Now()
 		for _, e := range cfg.Exits {
+			if paths := dp.transit[e.ID]; paths != nil {
+				paths.probe(ctx, e, to, dp.probeExit)
+				continue
+			}
 			tr := dp.health[e.ID]
 			if tr == nil {
 				continue
@@ -1242,7 +1267,11 @@ func (dp *edgeDatapath) selectExitFor(d policy.Destination, deviceID, pinned str
 	hs := routing.Snapshot{}
 	now := time.Now()
 	for id, tr := range dp.health {
-		hs[id] = tr.Effective(now).State
+		if paths := dp.transit[id]; paths != nil {
+			hs[id] = paths.current(now).state
+		} else {
+			hs[id] = tr.Effective(now).State
+		}
 	}
 	quotaState := routing.QuotaState{}
 	if led != nil {
@@ -1319,6 +1348,16 @@ func (dp *edgeDatapath) selectExitFor(d policy.Destination, deviceID, pinned str
 	}
 	for _, e := range cfg.Exits {
 		if e.ID == dec.ExitID {
+			// Bind only after policy, grants and quota. TCP, UDP and DNS
+			// retain the same copy of this endpoint for the whole flow.
+			if paths := dp.transit[e.ID]; paths != nil {
+				current := paths.current(time.Now())
+				if current.state != health.Healthy || current.endpoint == "" {
+					dec.ActualAction, dec.Mode, dec.Reason = policy.ActionBlock, routing.ModeBlocked, "TRANSIT_UNAVAILABLE"
+					return exitNode{}, dec, fmt.Errorf("BLOCK by policy (transit unavailable)")
+				}
+				e.SOCKSAddr = current.endpoint
+			}
 			return e, dec, nil
 		}
 	}
@@ -1338,6 +1377,7 @@ func (dp *edgeDatapath) quotaForLocked(deviceID string) quotaLedger {
 // enforcer applies rate admission and durable reservation→write→checkpoint
 // on real bytes for one authenticated device in one direction.
 type enforcer struct {
+	packetCtx      context.Context // nil for streams
 	profilePort    int
 	profileGrantID string
 	profileGranted int64
@@ -1391,12 +1431,19 @@ func (e *enforcer) admitBatch(now time.Time) error {
 	if err := e.closeBatch(now); err != nil {
 		return err
 	}
-	want := int64(quotaBatchBytes)
+	return e.reserveBytes(now, quotaBatchBytes, 0)
+}
+func (e *enforcer) reserveBytes(now time.Time, want, minimum int64) error {
+
 	b, st, _, err := e.dp.quotaFor(e.deviceID).Reserve(e.deviceID, want, now)
 	if err != nil {
-		if st.Remaining != nil && *st.Remaining > 0 && *st.Remaining < want {
-			b, _, _, err = e.dp.quotaFor(e.deviceID).Reserve(e.deviceID, *st.Remaining, now)
-			want = *st.Remaining
+		if minimum > 0 || (st.Remaining != nil && *st.Remaining > 0 && *st.Remaining < want) {
+			if minimum > 0 {
+				want = minimum
+			} else {
+				want = *st.Remaining
+			}
+			b, _, _, err = e.dp.quotaFor(e.deviceID).Reserve(e.deviceID, want, now)
 		}
 		if err != nil {
 			return fmt.Errorf("quota admission refused: %w", err)
@@ -1475,7 +1522,7 @@ func (e *enforcer) pass(dst io.Writer, b []byte) (int64, error) {
 			return 0, err
 		}
 	}
-	if e.batch == nil || e.batchUsed >= e.batchReserved {
+	if e.packetCtx == nil && (e.batch == nil || e.batchUsed >= e.batchReserved) {
 		if err := e.admitBatch(now); err != nil {
 			return 0, err
 		}
@@ -1504,13 +1551,24 @@ func (e *enforcer) pass(dst io.Writer, b []byte) (int64, error) {
 		if wait <= 0 || wait > time.Second {
 			wait = time.Second
 		}
-		time.Sleep(wait)
+		if e.packetCtx != nil {
+			select {
+			case <-e.packetCtx.Done():
+				return 0, e.packetCtx.Err()
+			case <-time.After(wait):
+			}
+		} else {
+			time.Sleep(wait)
+		}
 		now = time.Now()
 	}
-	if e.batch == nil || e.batchUsed >= e.batchReserved {
+	if e.packetCtx == nil && (e.batch == nil || e.batchUsed >= e.batchReserved) {
 		if err := e.admitBatch(now); err != nil {
 			return 0, err
 		}
+	}
+	if e.packetCtx != nil {
+		return e.writePacket(dst, b)
 	}
 	// one buffer never exceeds the batch: reads are 16 KiB, batches 512 KiB
 	consume := int64(len(b))
@@ -1560,67 +1618,46 @@ func writeAll(w io.Writer, b []byte) (int, error) {
 	return total, nil
 }
 
-func (dp *edgeDatapath) handleVLESS(conn net.Conn) {
-	defer conn.Close()
-	defer dp.unbind(conn)
-	_ = conn.SetDeadline(time.Now().Add(15 * time.Second))
-	uuid, cmd, addrStr, port, err := transport.ParseRequest(conn)
-	if err != nil {
-		log.Printf("vless: bad request: %v", err)
-		return
-	}
-	_ = conn.SetDeadline(time.Time{})
-	dev, ok := dp.lookupUUID(uuid)
-	if !ok {
-		log.Printf("vless: identity rejected")
-		return
-	}
-	if cmd != 1 {
-		// unsupported command: never relay it as TCP; acknowledge the
-		// frame (standard peers expect a response) and stop
-		_ = transport.WriteAccept(conn)
-		log.Printf("vless: unsupported command %d refused", cmd)
-		return
-	}
-	dp.bindIdentity(conn, dev)
-	if err := transport.WriteAccept(conn); err != nil {
-		return
-	}
-	dp.forward(conn, addrStr, port, "vless")
+func (dp *edgeDatapath) handleVLESS(conn net.Conn) { dp.handleVLESSPinned(conn, "") }
+
+func (dp *edgeDatapath) handleVLESSPinned(conn net.Conn, exitID string) {
+	dp.handleVLESSMethod(conn, exitID, "tcp")
 }
 
-// handleVLESSPinned serves a B23 route listener: same VLESS handling, but
-// the egress is pinned to the route's exit.
-func (dp *edgeDatapath) handleVLESSPinned(conn net.Conn, exitID string) {
+func (dp *edgeDatapath) handleVLESSMethod(conn net.Conn, exitID, method string) {
 	defer conn.Close()
 	defer dp.unbind(conn)
 	_ = conn.SetDeadline(time.Now().Add(15 * time.Second))
-	uuid, cmd, addrStr, port, err := transport.ParseRequest(conn)
+	uuid, cmd, host, port, err := transport.ParseRequest(conn)
 	if err != nil {
-		log.Printf("vless: bad request: %v", err)
 		return
 	}
-	_ = conn.SetDeadline(time.Time{})
-	dev, ok := dp.lookupUUID(uuid)
+	dev, ok := dp.bindVLESS(conn, uuid, exitID, method)
 	if !ok {
-		log.Printf("vless: identity rejected")
 		return
 	}
-	if cmd != 1 {
-		_ = transport.WriteAccept(conn)
-		log.Printf("vless: unsupported command %d refused", cmd)
-		return
-	}
-	dp.bindIdentity(conn, dev)
 	if err := transport.WriteAccept(conn); err != nil {
 		return
 	}
-	dp.forwardPinned(conn, addrStr, port, "vless-route", exitID)
+	switch cmd {
+	case 1:
+		_ = conn.SetDeadline(time.Time{})
+		via := "vless"
+		if exitID != "" {
+			via = "vless-route"
+		}
+		dp.forwardPinned(conn, host, port, via, exitID)
+	case 2, 3:
+		dp.servePackets(conn, dev, host, port, exitID, cmd == 3)
+	default:
+		log.Printf("vless: unsupported command %d refused", cmd)
+	}
 }
 
 func (dp *edgeDatapath) unbind(conn net.Conn) {
 	dp.mu.Lock()
 	delete(dp.ident, conn)
+	delete(dp.live, conn)
 	dp.mu.Unlock()
 }
 
@@ -1657,7 +1694,9 @@ func (dp *edgeDatapath) handleSOCKS(conn net.Conn) {
 		if !ok {
 			return
 		}
-		dp.bindIdentity(conn, dev)
+		if !dp.bindMethod(conn, dev, "", "socks") {
+			return
+		}
 	case offered[0]:
 		// no-auth is negotiable, but identity stays unbound: the CONNECT
 		// below is refused (TR03 — anonymous clients get no egress)
@@ -1833,34 +1872,15 @@ func (dp *edgeDatapath) relayEgressPinned(src net.Conn, addrStr string, port int
 		return &egressRefusal{rep: 5, reason: "EXIT_DIAL_FAILED"}
 	}
 	defer exitConn.Close()
+	if !dp.attachPeer(src, exitConn) {
+		return &egressRefusal{rep: 2, reason: "ACCESS_REVOKED"}
+	}
 	log.Printf("%s: %s:%d via %s (%s) gen=%d reason=%s", via, dialHost, port, exit.ID, exit.Country, dec.Generation, dec.Reason)
 	if onEstablished != nil {
 		onEstablished()
 	}
-	var localKey localActivityKey
-	if dp.configSnapshot().LocalPanel != nil {
-		dp.mu.Lock()
-		localKey = localActivityKey{sub: dp.byDeviceID[deviceID].SubID, device: deviceID}
-		if dp.localConnections == nil {
-			dp.localConnections = map[string]int{}
-		}
-		dp.localConnections[localKey.sub]++
-		dp.mu.Unlock()
-		defer func() {
-			dp.mu.Lock()
-			dp.localConnections[localKey.sub]--
-			if dp.localConnections[localKey.sub] == 0 {
-				delete(dp.localConnections, localKey.sub)
-			}
-			dp.mu.Unlock()
-		}()
-	}
-	profilePort := 0
-	if pinned != "" {
-		if _, p, err := net.SplitHostPort(src.LocalAddr().String()); err == nil {
-			profilePort, _ = strconv.Atoi(p)
-		}
-	}
+	localKey, profilePort, cleanup := dp.beginFlow(src, deviceID, pinned)
+	defer cleanup()
 	pool := dp.acquireProfilePool(deviceID, profilePort)
 	if pool != nil {
 		defer pool.release()
@@ -1897,6 +1917,34 @@ func (dp *edgeDatapath) relayEgressPinned(src net.Conn, addrStr string, port int
 		log.Printf("%s: relay %s error after %d bytes: %v", via, relayDirName(second.download), second.n, second.err)
 	}
 	return nil
+}
+
+func (dp *edgeDatapath) beginFlow(src net.Conn, deviceID, pinned string) (localKey localActivityKey, profilePort int, cleanup func()) {
+	cleanup = func() {}
+	if dp.configSnapshot().LocalPanel != nil {
+		dp.mu.Lock()
+		localKey = localActivityKey{sub: dp.byDeviceID[deviceID].SubID, device: deviceID}
+		if dp.localConnections == nil {
+			dp.localConnections = map[string]int{}
+		}
+		dp.localConnections[localKey.sub]++
+		dp.mu.Unlock()
+		cleanup = func() {
+			dp.mu.Lock()
+			dp.localConnections[localKey.sub]--
+			if dp.localConnections[localKey.sub] == 0 {
+				delete(dp.localConnections, localKey.sub)
+			}
+			dp.mu.Unlock()
+		}
+	}
+	profilePort = 0
+	if pinned != "" {
+		if _, p, err := net.SplitHostPort(src.LocalAddr().String()); err == nil {
+			profilePort, _ = strconv.Atoi(p)
+		}
+	}
+	return
 }
 
 func relayDirName(download bool) string {
@@ -2180,6 +2228,7 @@ func (dp *edgeDatapath) reloadConfig(fresh *edgeConfig) error {
 		dp.limiter = tmp.limiter
 	}
 	dp.mu.Unlock()
+	dp.pruneAccess()
 	// B12: re-applying the SAME rate config must not mint a fresh burst;
 	// carry token state via RebindAccount instead of new AccountRegime.
 	dp.mu.Lock()
@@ -2224,14 +2273,15 @@ func (dp *edgeDatapath) writeStatus() {
 	}
 	now := time.Now()
 	type nodeStatus struct {
-		ID        string    `json:"id"`
-		Country   string    `json:"country"`
-		Role      string    `json:"role"`
-		Priority  int       `json:"priority"`
-		State     string    `json:"state"`
-		LastError string    `json:"last_error,omitempty"`
-		ProbeAt   time.Time `json:"probe_at"`
-		ProbeMs   *float64  `json:"probe_ms,omitempty"`
+		Transit   *transitStatus `json:"transit,omitempty"`
+		ID        string         `json:"id"`
+		Country   string         `json:"country"`
+		Role      string         `json:"role"`
+		Priority  int            `json:"priority"`
+		State     string         `json:"state"`
+		LastError string         `json:"last_error,omitempty"`
+		ProbeAt   time.Time      `json:"probe_at"`
+		ProbeMs   *float64       `json:"probe_ms,omitempty"`
 	}
 	out := struct {
 		GeneratedAt        time.Time                          `json:"generated_at"`
@@ -2269,7 +2319,11 @@ func (dp *edgeDatapath) writeStatus() {
 			}
 		}
 		node := nodeStatus{ID: e.ID, Country: e.Country, Role: e.Role, Priority: e.Priority, State: string(st), LastError: lastErr}
-		if probe, ok := dp.probeMeasurements.Load(e.ID); ok {
+		if paths := dp.transit[e.ID]; paths != nil {
+			current := paths.current(now)
+			node.Transit, node.State, node.LastError = &current.status, string(current.state), current.lastError
+			node.ProbeAt, node.ProbeMs = current.probe.at, current.probe.ms
+		} else if probe, ok := dp.probeMeasurements.Load(e.ID); ok {
 			m := probe.(exitProbeMeasurement)
 			node.ProbeAt, node.ProbeMs = m.at, m.ms
 		}
@@ -2549,15 +2603,22 @@ func main() {
 	hup := make(chan os.Signal, 1)
 	signal.Notify(hup, syscall.SIGHUP)
 	go func() {
-		ticker := time.NewTicker(2 * time.Second)
+		ticker := time.NewTicker(200 * time.Millisecond)
+		var watch localWatch
+		defer watch.close()
+		lastPrune := time.Now()
 		defer ticker.Stop()
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
+				if time.Since(lastPrune) >= time.Second {
+					dp.pruneAccess()
+					lastPrune = time.Now()
+				}
 				current := dp.configSnapshot()
-				if current.LocalPanel == nil {
+				if current.LocalPanel == nil || !watch.due(ctx, current.LocalPanel.Database) {
 					continue
 				}
 				next, err := loadConfig(current.configPath)
@@ -2692,8 +2753,11 @@ func main() {
 		}()
 		log.Printf("socks relay on %s (authenticated)", cfg.SOCKSListen)
 	}
+	hubDone := make(chan struct{})
+	go dp.runGateway(ctx, hubDone)
 	dp.writeStatus()
 	<-ctx.Done()
+	<-hubDone
 	log.Printf("ara-edge stopping")
 }
 

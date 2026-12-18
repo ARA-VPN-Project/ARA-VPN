@@ -34,10 +34,13 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"aravpn/internal/clientengine"
 )
 
 // FollowOptions bounds and polices one follow run.
 type FollowOptions struct {
+	Transport    string        // optional exact transport on the selected route
 	MaxHops      int           // default 4: A→B→C… bounded
 	Deadline     time.Duration // default 20 s for the WHOLE chain
 	MaxBodyBytes int64         // default 1 MiB
@@ -49,19 +52,7 @@ type FollowOptions struct {
 	ProfileDir   string        // stateDir/profiles
 }
 
-type osProfile struct {
-	EnginePath string `json:"engine_path"`
-	ServerAddr string `json:"server_addr"`
-	ServerName string `json:"server_name"`
-	CAPath     string `json:"ca_path"`
-	UUID       string `json:"uuid"`
-	TUNName    string `json:"tun_name"`
-	TUNAddr4   string `json:"tun_addr4"`
-	TUNAddr6   string `json:"tun_addr6,omitempty"`
-	MTU        int    `json:"mtu"`
-	DNSServer  string `json:"dns_server,omitempty"`
-	WaitMode   string `json:"wait_mode,omitempty"`
-}
+type osProfile = clientengine.Profile
 
 // FollowOriginError marks a policy violation of the moved/redirect chain.
 type FollowOriginError struct{ What string }
@@ -271,61 +262,6 @@ func ApplyCatalogToProfile(stateDir StateDir, catalog map[string]any, opts Follo
 	if !ok || len(profs) == 0 {
 		return fmt.Errorf("VALIDATION_FAILED: catalog has no profiles")
 	}
-	// B25: pick the profile of THIS device's identity (the enrolled UUID)
-	// — a catalog carrying [foreign UUID, own UUID] must never install the
-	// foreign credential. The enrolled identity is the scope anchor.
-	pick := -1
-	for i, p := range profs {
-		pm, ok := p.(map[string]any)
-		if !ok {
-			continue
-		}
-		cfg, ok := pm["client_config"].(map[string]any)
-		if !ok {
-			continue
-		}
-		obs, ok := cfg["outbounds"].([]any)
-		if !ok || len(obs) == 0 {
-			continue
-		}
-		ob, ok := obs[0].(map[string]any)
-		if !ok {
-			continue
-		}
-		if u, ok := ob["uuid"].(string); ok && opts.EnrolledUUID != "" && u == opts.EnrolledUUID {
-			pick = i
-			break
-		}
-	}
-	// fallback to the first usable profile ONLY when no identity scoping
-	// was requested (no enrolled UUID provided)
-	if pick < 0 && opts.EnrolledUUID == "" {
-		for i, p := range profs {
-			pm, _ := p.(map[string]any)
-			if pm == nil {
-				continue
-			}
-			if cfg, ok := pm["client_config"].(map[string]any); ok {
-				if obs, ok := cfg["outbounds"].([]any); ok && len(obs) > 0 {
-					pick = i
-					break
-				}
-			}
-		}
-	}
-	if pick < 0 {
-		return fmt.Errorf("AUTH_FAILED: catalog has no profile for this device's enrolled identity")
-	}
-	pm := profs[pick].(map[string]any)
-	cfg := pm["client_config"].(map[string]any)
-	obs := cfg["outbounds"].([]any)
-	ob := obs[0].(map[string]any)
-	server, _ := ob["server"].(string)
-	port, _ := ob["server_port"].(float64)
-	uuid, _ := ob["uuid"].(string)
-	if server == "" || port <= 0 || uuid == "" {
-		return fmt.Errorf("VALIDATION_FAILED: catalog profile outbound incomplete")
-	}
 	// preserve local engine/TUN settings from the existing profile
 	ex := opts.ExistingProf
 	if ex == nil {
@@ -336,10 +272,25 @@ func ApplyCatalogToProfile(stateDir StateDir, catalog map[string]any, opts Follo
 			}
 		}
 	}
-	np := osProfile{ServerAddr: net.JoinHostPort(server, fmt.Sprint(int(port)))}
+	ob, choice, err := pickCatalogOutbound(profs, opts, ex)
+	if err != nil {
+		return err
+	}
+	server, _ := ob["server"].(string)
+	port, _ := ob["server_port"].(float64)
+	uuid, _ := ob["uuid"].(string)
+	if server == "" || port <= 0 || port > 65535 || port != float64(int(port)) || uuid == "" {
+		return fmt.Errorf("VALIDATION_FAILED: catalog profile outbound incomplete")
+	}
+	np := osProfile{ServerAddr: net.JoinHostPort(server, fmt.Sprint(int(port))), Transport: choice}
 	sni := ""
 	if tlsM, ok := ob["tls"].(map[string]any); ok {
 		sni, _ = tlsM["server_name"].(string)
+		if choice == "reality" {
+			reality, _ := tlsM["reality"].(map[string]any)
+			np.RealityPublicKey, _ = reality["public_key"].(string)
+			np.RealityShortID, _ = reality["short_id"].(string)
+		}
 		if ca, ok := tlsM["certificate_path"].(string); ok {
 			np.CAPath = ca
 		}
@@ -360,6 +311,7 @@ func ApplyCatalogToProfile(stateDir StateDir, catalog map[string]any, opts Follo
 		np.MTU = ex.MTU
 		np.DNSServer = ex.DNSServer
 		np.WaitMode = ex.WaitMode
+		np.Mode, np.ProxyListen, np.RouteRules = ex.Mode, ex.ProxyListen, ex.RouteRules
 	}
 	if np.TUNName == "" {
 		np.TUNName = "ara-tun"
@@ -397,7 +349,7 @@ func validateOSProfile(p *osProfile) error {
 	if p.ServerAddr == "" || p.ServerName == "" || p.UUID == "" || p.TUNName == "" || p.TUNAddr4 == "" {
 		return fmt.Errorf("VALIDATION_FAILED: applied profile incomplete")
 	}
-	return nil
+	return p.Validate()
 }
 
 // redactURLError strips any subscription token that http.Client errors

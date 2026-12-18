@@ -22,6 +22,7 @@ import (
 
 	"aravpn/core/policy"
 	"aravpn/core/transportprofile"
+	"aravpn/internal/transport"
 )
 
 // Profile is one client connection profile (state/profiles/<name>.json).
@@ -40,12 +41,15 @@ type Profile struct {
 	// Protocol: "" (legacy) and "vless" are equivalent; anything else is
 	// rejected. Client→Edge and Edge→Exit choices never leak into each
 	// other: this field describes the ingress hop only.
-	Protocol  string `json:"protocol,omitempty"`
-	TUNName   string `json:"tun_name"`
-	TUNAddr4  string `json:"tun_addr4"`
-	TUNAddr6  string `json:"tun_addr6,omitempty"`
-	MTU       int    `json:"mtu"`
-	DNSServer string `json:"dns_server,omitempty"` // resolved through the tunnel
+	Protocol         string `json:"protocol,omitempty"`
+	Transport        string `json:"transport,omitempty"` // tcp (legacy), ws or reality
+	RealityPublicKey string `json:"reality_public_key,omitempty"`
+	RealityShortID   string `json:"reality_short_id,omitempty"`
+	TUNName          string `json:"tun_name"`
+	TUNAddr4         string `json:"tun_addr4"`
+	TUNAddr6         string `json:"tun_addr6,omitempty"`
+	MTU              int    `json:"mtu"`
+	DNSServer        string `json:"dns_server,omitempty"` // resolved through the tunnel
 	// WaitMode: "tun" polls for the TUN interface (production); "none"
 	// returns after process start (tests with a stub engine).
 	WaitMode string `json:"wait_mode,omitempty"`
@@ -157,6 +161,9 @@ func (p *Profile) Validate() error {
 			return errors.New("profile: proxy_listen must be an IP address and a port")
 		}
 	}
+	if p.Transport != "" && p.Transport != "tcp" && p.Transport != "ws" && p.Transport != "reality" {
+		return errors.New("UNSUPPORTED_CAPABILITY: транспорт клиента / client transport: tcp, ws, reality")
+	}
 	if p.Protocol == "" {
 		p.Protocol = string(transportprofile.ProtocolVLESS)
 	}
@@ -177,10 +184,17 @@ func (p *Profile) Validate() error {
 	if p.WaitMode != "tun" && p.WaitMode != "none" {
 		return fmt.Errorf("profile: unknown wait_mode %q", p.WaitMode)
 	}
-	if _, _, err := net.SplitHostPort(p.ServerAddr); err != nil {
-		return fmt.Errorf("profile: server_addr must be host:port: %w", err)
+	ep, err := transportprofile.ParseEndpoint(p.ServerAddr)
+	if err != nil || ep.Host == "" {
+		return errors.New("VALIDATION_FAILED: адрес и порт сервера / invalid server address or port")
 	}
-	return nil
+	if p.Transport == "reality" {
+		return (&transportprofile.TLS{ServerName: p.ServerName, RealityPublicKey: p.RealityPublicKey, RealityShortID: p.RealityShortID}).ValidateRealityClient()
+	}
+	if p.RealityPublicKey != "" || p.RealityShortID != "" {
+		return errors.New("VALIDATION_FAILED: выберите REALITY для этих ключей / REALITY parameters require REALITY transport")
+	}
+	return (&transportprofile.TLS{ServerName: p.ServerName, CAPath: p.CAPath}).Validate()
 }
 
 // session is the durable record of a running engine (session.json, 0600).
@@ -486,6 +500,18 @@ func singboxConfig(p Profile) map[string]any {
 		// engine session) is itself the protected credential store for
 		// the ingress hop
 		CredentialRef: "arasec://client-profile/uuid",
+	}
+	if p.Transport == "reality" {
+		tp.Security = transportprofile.SecurityREALITY
+		// A previous local CA can be retained for later TLS imports but
+		// must never be part of a REALITY handshake.
+		tp.TLS.CAPath = ""
+		tp.TLS.RealityPublicKey = p.RealityPublicKey
+		tp.TLS.RealityShortID = p.RealityShortID
+	}
+	if p.Transport == "ws" {
+		tp.Stream = "ws"
+		tp.WSPath = transport.WebSocketPath
 	}
 	ob, err := transportprofile.RenderOutbound(tp,
 		transportprofile.Endpoint{Host: hostOf(p.ServerAddr), Port: portOf(p.ServerAddr)},

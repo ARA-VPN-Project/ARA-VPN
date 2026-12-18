@@ -1,8 +1,8 @@
-# ARA VPN 0.1.2 · Debian
+# ARA VPN 0.1.3 · Debian amd64
 
 ## Установка и первый запуск
 
-1. На новом Debian выберите роль. Если хотите панель с сервером, используйте `server`. Для одной панели — `control`. Для дополнительного выхода — `edge`. Для клиентской установки — `client`.
+1. Выберите [роль](INSTALL_ROLES.md). Для сервера с панелью подходит `server`, для отдельного выхода — `exit`, для дополнительного входа — `ingress`. На действующем сервере сначала сохраните резервную копию.
 2. Скопируйте команду со страницы выпуска GitHub и выполните её в терминале Debian. Для проверки без установки сохраните корневой `install.sh` и выполните `sh install.sh server --check`. Простое удаление `sudo` не выбирает проверочный режим. Нужны curl, OpenSSL, iproute2 и systemd для мастера панели.
 3. В мастере введите домен или IP. Enter выбирает `127.0.0.1`, порт **29445** и локальный сертификат. Для доступа из другой сети подтвердите внешний слушатель и разрешите выбранный TCP-порт в своём firewall.
 4. Выберите сертификат. Локальный подходит без домена, его нужно добавить в доверие на клиенте. Для Let’s Encrypt укажите публичный домен, настройте DNS и освободите входящий TCP 80 на время HTTP-01. Свой сертификат импортируется двумя путями PEM. Если 443 уже занят, панель по умолчанию использует отдельный 29445. Встроенный непривилегированный слушатель принимает порты 1024–65535. Для 443 используйте HTTPS-прокси. Для ACME выпускается первый сертификат, настройка планового обновления остаётся отдельным действием.
@@ -12,9 +12,9 @@
 curl -q -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/ARA-VPN-Project/ARA-VPN/main/install.sh | sudo sh
 ```
 
-Команда запускает мастер серверной роли. При запуске из root-сессии замените `sudo sh` на `sh`. Нужны curl и системные утилиты из списка выше. Корневой launcher поддерживается в main и сейчас устанавливает закреплённую версию 0.1.2: скачивает bootstrap по HTTPS, проверяет его SHA-256 и передаёт закреплённый хеш архитектурного manifest. Затем проверяются пакеты и их идентичность.
+Команда запускает мастер серверной роли. В сеансе root замените `sudo sh` на `sh`. Загрузчик проверяет SHA-256 установщика и списка файлов версии 0.1.3. Установщик сверяет контрольные суммы и сведения о каждом пакете.
 
-Для другой роли используйте `sudo sh -s -- edge`, `control` или `client` в конце команды вместо `sudo sh`. Для проверки без установки сохраните корневой install.sh и запустите `sh install.sh server --check`. Есть amd64 и armhf; другие архитектуры не выбираются молча.
+Для другой роли укажите её в конце команды, например `sudo sh -s -- exit`. Комплект 0.1.3 содержит пакеты для amd64.
 
 Чтобы получить адрес и реквизиты штатной панели после установки:
 
@@ -22,7 +22,7 @@ curl -q -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercont
 sudo -u ara-control ara-control --state-dir /var/lib/ara-control --admin-credentials
 ```
 
-После смены пароля в настройках команда показывает адрес и имя пользователя. Новый пароль хранится в виде проверочного значения. Перед обновлением сохраните состояние панели, конфиги, сертификаты и ключи. Для опубликованной v0.1.2 следуйте [пакетной процедуре обновления](RELEASE_0.1.2.md): проверка контрольных сумм из доверенного выпуска, резервная копия, установка используемых компонентов одной версии и проверка доступа. Корневой загрузчик предназначен для новой установки. Пакетная установка поверх ручного развёртывания требует отдельной миграции.
+После смены пароля в настройках команда показывает адрес и имя пользователя. Новый пароль хранится в виде проверочного значения. Перед обновлением сохраните состояние панели, конфиги, сертификаты и ключи. Следуйте [инструкции обновления до 0.1.3](RELEASE_0.1.3.md).
 
 ## Панель, две ноды и подписка
 
@@ -39,7 +39,7 @@ sudo -u ara-control ara-control --state-dir /var/lib/ara-control --admin-credent
 2. Use the version-pinned command above. The wrapper checks the downloaded bootstrap hash and pins the architecture manifest; the bootstrap verifies package checksums and identities. The one-command example installs packages and starts the panel wizard. Accept the defaults for loopback HTTPS on port 29445, or enter a hostname or IP and choose local TLS, domain ACME or your own certificate. For a check without installation, save the root `install.sh` and run `sh install.sh server --check`. Removing `sudo` alone does not select check mode.
 3. Configure the exit first, then the ingress. Set up certificate trust for both ends. Use the locally generated private admin URL to sign in. Keep public subscription endpoints separate from admin access.
 4. Link Edge and Exit, preview routing rules and verify the real egress. Set the default and explicit failure behavior. Issue the subscription with the desired profiles and limits, then test the URL and tunnel separately.
-5. Back up state, keys and configuration before updates. For published v0.1.2, follow the [package upgrade procedure](RELEASE_0.1.2.md): verify release checksums from a trusted source, preserve state, update the existing components together and verify access. The root launcher is for fresh installations. Migrate manual installations separately.
+5. Back up state, keys and configuration. Verify [signatures and checksums](PUBLICATION.md) before upgrading all the installed ARA components together. [Upgrade procedure](RELEASE_0.1.3.md).
 
 ## Новое в 0.1.1
 

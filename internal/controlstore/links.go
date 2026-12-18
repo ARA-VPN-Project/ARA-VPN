@@ -6,6 +6,7 @@ package controlstore
 // config is derived from devices[] + links.
 
 import (
+	"encoding/json"
 	"fmt"
 	"time"
 )
@@ -17,13 +18,14 @@ import (
 // hysteria2 profile — credentials are never guessed
 // (docs/TRANSPORT_PROFILES.md migration section).
 type Link struct {
-	ID        string    `json:"id"`
-	EdgeID    string    `json:"edge_id"`
-	ExitID    string    `json:"exit_id"`
-	Transport string    `json:"transport"` // tcp | udp
-	Priority  int       `json:"priority"`  // lower = preferred
-	ProfileID *string   `json:"profile_id,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
+	TransportOrder
+	ID        string     `json:"id"`
+	EdgeID    string     `json:"edge_id"`
+	ExitID    string     `json:"exit_id"`
+	Transport string     `json:"transport"` // tcp | udp
+	Priority  int        `json:"priority"`  // lower = preferred
+	ProfileID *string    `json:"profile_id,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
 	RevokedAt *time.Time `json:"revoked_at,omitempty"`
 }
 
@@ -42,84 +44,34 @@ func (s *Store) migrateLinks() error {
 	// column added in the transport-profile migration: tolerate databases
 	// created before it (same pattern as devices.vless_uuid)
 	_, _ = s.db.Exec(`ALTER TABLE links ADD COLUMN profile_id TEXT REFERENCES transport_profiles(id)`)
-	return nil
+	_, err = s.db.Exec(`CREATE TABLE IF NOT EXISTS link_transport_options (
+ link_id TEXT PRIMARY KEY REFERENCES links(id),
+ profiles_json TEXT NOT NULL, auto INTEGER NOT NULL CHECK(auto IN (0,1)))`)
+	return err
 }
 
 // AddLink creates an Edge→Exit association. A udp link must reference an
 // explicitly defined hysteria2 transport profile; tcp may stay nil (the
 // legacy VLESS+TLS transit) or reference a vless/trojan profile.
 func (s *Store) AddLink(edgeID, exitID, transport string, priority int, profileID *string) (*Link, error) {
-	if transport != "tcp" && transport != "udp" {
-		return nil, fmt.Errorf("VALIDATION_FAILED: transport must be tcp or udp")
-	}
-	if transport == "udp" && profileID == nil {
-		return nil, fmt.Errorf("VALIDATION_FAILED: udp link requires an explicitly defined hysteria2 transport profile (credentials are never guessed)")
-	}
-	if profileID != nil {
-		if err := s.checkLinkProfile(exitID, transport, *profileID); err != nil {
-			return nil, err
-		}
-	}
-	id, err := randomID("lnk")
-	if err != nil {
-		return nil, err
-	}
-	now := time.Now().UTC()
-	if _, err := s.db.Exec(`INSERT INTO links(id, edge_id, exit_id, transport, priority, profile_id, created_at) VALUES (?,?,?,?,?,?,?)`,
-		id, edgeID, exitID, transport, priority, profileID, now.Format(time.RFC3339Nano)); err != nil {
-		return nil, err
-	}
-	return &Link{ID: id, EdgeID: edgeID, ExitID: exitID, Transport: transport, Priority: priority, ProfileID: profileID, CreatedAt: now}, nil
+	return s.AddLinkWithOrder(edgeID, exitID, transport, priority, profileID, TransportOrder{})
 }
 
-// checkLinkProfile validates profile↔link consistency: the profile must
-// belong to the link's exit, be active and carry the link's network
-// transport (trojan/vless→tcp, hysteria2→udp).
-func (s *Store) checkLinkProfile(exitID, transport, profileID string) error {
-	p, err := s.GetTransportProfile(profileID)
-	if err != nil {
-		return err
-	}
-	if p.NodeID != exitID {
-		return fmt.Errorf("VALIDATION_FAILED: transport profile %s belongs to node %s, not exit %s", profileID, p.NodeID, exitID)
-	}
-	if p.RevokedAt != nil {
-		return fmt.Errorf("VALIDATION_FAILED: transport profile %s is revoked", profileID)
-	}
-	if string(p.Transport) != transport {
-		return fmt.Errorf("VALIDATION_FAILED: transport profile %s is %s, link transport is %s", profileID, p.Transport, transport)
-	}
-	return nil
-}
-
-// SetLinkProfile switches the transport profile of an active link
-// (protocol change on the Edge→Exit hop). The network transport of the
-// new profile must match the link's transport; use a new link for a
-// tcp↔udp change.
 func (s *Store) SetLinkProfile(linkID string, profileID *string) (*Link, error) {
 	l, err := s.GetLink(linkID)
 	if err != nil {
 		return nil, err
 	}
-	if l.RevokedAt != nil {
-		return nil, fmt.Errorf("VALIDATION_FAILED: link %s is revoked", linkID)
-	}
-	if profileID != nil {
-		if err := s.checkLinkProfile(l.ExitID, l.Transport, *profileID); err != nil {
-			return nil, err
-		}
-	} else if l.Transport == "udp" {
-		return nil, fmt.Errorf("VALIDATION_FAILED: udp link requires an explicitly defined hysteria2 transport profile")
-	}
-	if _, err := s.db.Exec(`UPDATE links SET profile_id=? WHERE id=? AND revoked_at IS NULL`, profileID, linkID); err != nil {
+	next, err := s.PlanLinkSelection(l, profileID, TransportOrder{})
+	if err != nil {
 		return nil, err
 	}
-	return s.GetLink(linkID)
+	return s.ApplyLinkSelection(l, next)
 }
 
 // GetLink returns one active link by id.
 func (s *Store) GetLink(id string) (*Link, error) {
-	rows, err := s.db.Query(`SELECT id, edge_id, exit_id, transport, priority, profile_id, created_at, COALESCE(revoked_at,'') FROM links WHERE id=?`, id)
+	rows, err := s.db.Query(linkSelect+` WHERE id=?`, id)
 	if err != nil {
 		return nil, err
 	}
@@ -136,8 +88,7 @@ func (s *Store) GetLink(id string) (*Link, error) {
 
 // FindLink returns the active link between an edge and an exit, or nil.
 func (s *Store) FindLink(edgeID, exitID string) (*Link, error) {
-	rows, err := s.db.Query(`SELECT id, edge_id, exit_id, transport, priority, profile_id, created_at, COALESCE(revoked_at,'')
-		FROM links WHERE edge_id=? AND exit_id=? AND revoked_at IS NULL ORDER BY priority LIMIT 1`, edgeID, exitID)
+	rows, err := s.db.Query(linkSelect+` WHERE edge_id=? AND exit_id=? AND revoked_at IS NULL ORDER BY priority LIMIT 1`, edgeID, exitID)
 	if err != nil {
 		return nil, err
 	}
@@ -163,7 +114,7 @@ func (s *Store) RevokeLink(id string) error {
 
 // ListLinks returns active links.
 func (s *Store) ListLinks() ([]Link, error) {
-	rows, err := s.db.Query(`SELECT id, edge_id, exit_id, transport, priority, profile_id, created_at, COALESCE(revoked_at,'') FROM links ORDER BY priority`)
+	rows, err := s.db.Query(linkSelect + ` ORDER BY priority`)
 	if err != nil {
 		return nil, err
 	}
@@ -185,12 +136,17 @@ type rowScanner interface{ Scan(dest ...any) error }
 
 func scanLink(rows rowScanner) (*Link, error) {
 	var l Link
-	var created, revoked string
+	var created, revoked, order string
 	var profileID *string
-	if err := rows.Scan(&l.ID, &l.EdgeID, &l.ExitID, &l.Transport, &l.Priority, &profileID, &created, &revoked); err != nil {
+	if err := rows.Scan(&l.ID, &l.EdgeID, &l.ExitID, &l.Transport, &l.Priority, &profileID, &created, &revoked, &order, &l.Auto); err != nil {
 		return nil, err
 	}
 	l.ProfileID = profileID
+	if order != "" {
+		if err := json.Unmarshal([]byte(order), &l.ProfileIDs); err != nil || len(l.ProfileIDs) == 0 || len(l.ProfileIDs) > 8 || l.ProfileID == nil || l.ProfileIDs[0] != *l.ProfileID {
+			return nil, fmt.Errorf("invalid transit order for link %s", l.ID)
+		}
+	}
 	l.CreatedAt, _ = time.Parse(time.RFC3339Nano, created)
 	if revoked != "" {
 		t, _ := time.Parse(time.RFC3339Nano, revoked)

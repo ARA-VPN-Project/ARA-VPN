@@ -151,6 +151,14 @@ func (a *agentWeb) page(w http.ResponseWriter, r *http.Request) {
 .client-settings h1{font-size:clamp(31px,5vw,44px);letter-spacing:-.045em}
 .client-settings .card{border-color:var(--line-soft);border-radius:var(--row-radius)}
 .client-capture{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,auto);align-items:center;gap:9px 14px}
+.client-settings :is(#detail,#sub,#diag,#imp-msg,#conn-msg,.client-tool,.client-capture label){overflow-wrap:anywhere}
+.client-settings :is(input,select,.row button){min-height:42px;max-width:100%}
+.client-settings .row button{white-space:normal}
+@media(max-width:520px){
+ .client-settings .client-capture{grid-template-columns:minmax(0,1fr)}
+ .client-settings .client-capture select,.client-settings #imp-url,.client-settings form.row button{width:100%}
+ .client-settings .client-profile-row{flex-wrap:wrap}
+}
 .client-capture small{color:var(--sub);grid-column:1/-1;line-height:1.55}
 .client-profile-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line-soft);padding:9px 0}
 .client-profile-row strong{overflow-wrap:anywhere}

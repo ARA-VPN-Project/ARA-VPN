@@ -1,4 +1,4 @@
-// Transport profiles and their protected credentials (schema v2,
+// Transport profiles and their protected credentials (schema v3,
 // docs/TRANSPORT_PROFILES.md). The profile row carries the typed protocol/
 // transport/security fields plus a credential REFERENCE; the secret itself
 // lives in the secrets table of the same 0700-state SQLite store, is never
@@ -12,6 +12,8 @@ package controlstore
 import (
 	"encoding/json"
 	"fmt"
+	"reflect"
+	"strings"
 	"time"
 
 	"aravpn/core/transportprofile"
@@ -22,19 +24,24 @@ import (
 // renderer would refuse.
 type TransportProfile = transportprofile.Profile
 
-func (s *Store) migrateTransport() error {
-	stmts := []string{
-		`CREATE TABLE IF NOT EXISTS transport_profiles (
+const transportColumns = `(
 			id TEXT PRIMARY KEY,
 			node_id TEXT NOT NULL REFERENCES nodes(id),
 			role TEXT NOT NULL CHECK (role IN ('ingress','transit')),
-			protocol TEXT NOT NULL CHECK (protocol IN ('vless','trojan','hysteria2')),
+			protocol TEXT NOT NULL CHECK (protocol IN ('vless','trojan','hysteria2','anytls')),
 			transport TEXT NOT NULL CHECK (transport IN ('tcp','udp')),
 			security TEXT NOT NULL CHECK (security IN ('tls','reality')),
 			tls_json TEXT NOT NULL,
 			credential_ref TEXT NOT NULL,
 			created_at TEXT NOT NULL,
-			revoked_at TEXT)`,
+			revoked_at TEXT,
+   stream TEXT NOT NULL DEFAULT '',
+   ws_path TEXT NOT NULL DEFAULT '',
+   grpc_service TEXT NOT NULL DEFAULT '')`
+
+func (s *Store) migrateTransport() error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS transport_profiles ` + transportColumns,
 		`CREATE TABLE IF NOT EXISTS secrets (
 			ref TEXT PRIMARY KEY,
 			value TEXT NOT NULL,
@@ -46,9 +53,23 @@ func (s *Store) migrateTransport() error {
 			return fmt.Errorf("migrate transport: %w", err)
 		}
 	}
+	// All three fields default to the legacy raw stream. Tolerate a
+	// concurrent opener adding the same column, but no other DDL error.
+	for _, col := range []string{"stream", "ws_path", "grpc_service"} {
+		var exists int
+		if err := s.db.QueryRow("SELECT COUNT(*) FROM pragma_table_info('transport_profiles') WHERE name=?", col).Scan(&exists); err != nil {
+			return err
+		}
+		if exists != 0 {
+			continue
+		}
+		if _, err := s.db.Exec("ALTER TABLE transport_profiles ADD COLUMN " + col + " TEXT NOT NULL DEFAULT ''"); err != nil && !strings.Contains(err.Error(), "duplicate column name") {
+			return fmt.Errorf("migrate transport %s: %w", col, err)
+		}
+	}
 	// schema_version bump after the additive migration; idempotent
-	if _, err := s.db.Exec(`INSERT INTO schema_meta(key,value) VALUES ('schema_version','2')
-		ON CONFLICT(key) DO UPDATE SET value='2' WHERE value<'2'`); err != nil {
+	if _, err := s.db.Exec(`INSERT INTO schema_meta(key,value) VALUES ('schema_version','3')
+		ON CONFLICT(key) DO UPDATE SET value='3' WHERE CAST(value AS INTEGER)<3`); err != nil {
 		return err
 	}
 	return nil
@@ -71,11 +92,14 @@ func (s *Store) InsertTransportProfile(p *TransportProfile, now time.Time) error
 	if err != nil {
 		return err
 	}
-	_, err = s.db.Exec(`INSERT INTO transport_profiles(id, node_id, role, protocol, transport, security, tls_json, credential_ref, created_at)
-		VALUES (?,?,?,?,?,?,?,?,?)
+	if err = s.ensureAnyTLS(p.Protocol); err != nil {
+		return err
+	}
+	_, err = s.db.Exec(`INSERT INTO transport_profiles(id, node_id, role, protocol, transport, security, tls_json, stream, ws_path, grpc_service, credential_ref, created_at)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
 		ON CONFLICT(id) DO NOTHING`,
 		p.ID, p.NodeID, string(p.Role), string(p.Protocol), string(p.Transport), string(p.Security),
-		string(tlsJSON), p.CredentialRef, now.UTC().Format(time.RFC3339Nano))
+		string(tlsJSON), p.Stream, p.WSPath, p.GRPCService, p.CredentialRef, now.UTC().Format(time.RFC3339Nano))
 	if err != nil {
 		return err
 	}
@@ -83,7 +107,7 @@ func (s *Store) InsertTransportProfile(p *TransportProfile, now time.Time) error
 	if err != nil {
 		return err
 	}
-	if cur.Protocol != p.Protocol || cur.Security != p.Security || cur.NodeID != p.NodeID {
+	if cur.Protocol != p.Protocol || cur.Security != p.Security || cur.NodeID != p.NodeID || cur.Transport != p.Transport || cur.StreamOptions != p.StreamOptions || !reflect.DeepEqual(cur.TLS, p.TLS) || cur.Role != p.Role || cur.CredentialRef != p.CredentialRef || cur.RevokedAt != nil {
 		return fmt.Errorf("CONFLICT: transport profile %s exists with different content", p.ID)
 	}
 	return nil
@@ -116,10 +140,13 @@ func (s *Store) AddTransportProfileWithID(p *TransportProfile, now time.Time) (*
 	if p.CreatedAt.IsZero() {
 		p.CreatedAt = now
 	}
-	_, err = s.db.Exec(`INSERT INTO transport_profiles(id, node_id, role, protocol, transport, security, tls_json, credential_ref, created_at)
-		VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`,
+	if err = s.ensureAnyTLS(p.Protocol); err != nil {
+		return nil, err
+	}
+	_, err = s.db.Exec(`INSERT INTO transport_profiles(id, node_id, role, protocol, transport, security, tls_json, stream, ws_path, grpc_service, credential_ref, created_at)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`,
 		p.ID, p.NodeID, string(p.Role), string(p.Protocol), string(p.Transport), string(p.Security),
-		string(tlsJSON), p.CredentialRef, p.CreatedAt.UTC().Format(time.RFC3339Nano))
+		string(tlsJSON), p.Stream, p.WSPath, p.GRPCService, p.CredentialRef, p.CreatedAt.UTC().Format(time.RFC3339Nano))
 	if err != nil {
 		return nil, err
 	}
@@ -170,27 +197,31 @@ func (s *Store) AddTransportProfile(p *TransportProfile) (*TransportProfile, err
 	if err != nil {
 		return nil, err
 	}
-	_, err = s.db.Exec(`INSERT INTO transport_profiles(id, node_id, role, protocol, transport, security, tls_json, credential_ref, created_at)
-		VALUES (?,?,?,?,?,?,?,?,?)`,
+	if err = s.ensureAnyTLS(p.Protocol); err != nil {
+		return nil, err
+	}
+	_, err = s.db.Exec(`INSERT INTO transport_profiles(id, node_id, role, protocol, transport, security, tls_json, stream, ws_path, grpc_service, credential_ref, created_at)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
 		p.ID, p.NodeID, string(p.Role), string(p.Protocol), string(p.Transport), string(p.Security),
-		string(tlsJSON), p.CredentialRef, time.Now().UTC().Format(time.RFC3339Nano))
+		string(tlsJSON), p.Stream, p.WSPath, p.GRPCService, p.CredentialRef, time.Now().UTC().Format(time.RFC3339Nano))
 	if err != nil {
 		return nil, err
 	}
 	return p, nil
 }
 
+const transportProfileSelect = `SELECT id, node_id, role, protocol, transport, security, tls_json, stream, ws_path, grpc_service, credential_ref, created_at, COALESCE(revoked_at,'')
+		FROM transport_profiles`
+
 // GetTransportProfile loads one active (or revoked) profile.
 func (s *Store) GetTransportProfile(id string) (*TransportProfile, error) {
-	row := s.db.QueryRow(`SELECT id, node_id, role, protocol, transport, security, tls_json, credential_ref, created_at, COALESCE(revoked_at,'')
-		FROM transport_profiles WHERE id=?`, id)
+	row := s.db.QueryRow(transportProfileSelect+` WHERE id=?`, id)
 	return scanTransportProfile(row.Scan)
 }
 
 // ListTransportProfiles returns profiles, optionally filtered by node.
 func (s *Store) ListTransportProfiles(nodeID string) ([]TransportProfile, error) {
-	q := `SELECT id, node_id, role, protocol, transport, security, tls_json, credential_ref, created_at, COALESCE(revoked_at,'')
-		FROM transport_profiles`
+	q := transportProfileSelect
 	args := []any{}
 	if nodeID != "" {
 		q += ` WHERE node_id=?`
@@ -216,7 +247,7 @@ func (s *Store) ListTransportProfiles(nodeID string) ([]TransportProfile, error)
 func scanTransportProfile(scan func(dest ...any) error) (*TransportProfile, error) {
 	var p TransportProfile
 	var role, protocol, transport, security, tlsJSON, created, revoked string
-	if err := scan(&p.ID, &p.NodeID, &role, &protocol, &transport, &security, &tlsJSON, &p.CredentialRef, &created, &revoked); err != nil {
+	if err := scan(&p.ID, &p.NodeID, &role, &protocol, &transport, &security, &tlsJSON, &p.Stream, &p.WSPath, &p.GRPCService, &p.CredentialRef, &created, &revoked); err != nil {
 		return nil, err
 	}
 	p.Role = transportprofile.Role(role)
@@ -282,7 +313,7 @@ func (s *Store) TransitSecret(profileID string) (string, error) {
 // DeleteTransitSecret removes the credential (used when a profile is
 // deleted in tests or rotated out).
 func (s *Store) DeleteTransitSecret(profileID string) error {
-	_, err := s.db.Exec(`DELETE FROM secrets WHERE ref=?`, TransitSecretRef(profileID))
+	_, err := s.db.Exec(`DELETE FROM secrets WHERE ref IN (?,?)`, TransitSecretRef(profileID), realityPrivatePrefix+profileID)
 	return err
 }
 
@@ -298,4 +329,60 @@ func (s *Store) SchemaVersion() (int, error) {
 		return 0, err
 	}
 	return n, nil
+}
+
+// RevokeUnusedTransportProfile prevents rollback of profile creation from
+// silently revoking the transport of a newer active link.
+func (s *Store) RevokeUnusedTransportProfile(id string) error {
+	_, err := s.db.Exec(`UPDATE transport_profiles SET revoked_at=?
+        WHERE id=? AND revoked_at IS NULL
+        AND NOT EXISTS(SELECT 1 FROM links WHERE profile_id=? AND revoked_at IS NULL)
+ AND NOT EXISTS(SELECT 1 FROM links l JOIN link_transport_options o ON l.id=o.link_id JOIN json_each(o.profiles_json) p WHERE l.revoked_at IS NULL AND p.value=?)`, time.Now().UTC().Format(time.RFC3339Nano), id, id, id)
+	if err != nil {
+		return err
+	}
+	p, err := s.GetTransportProfile(id)
+	if err != nil {
+		return err
+	}
+	if p.RevokedAt == nil {
+		return fmt.Errorf("CONFLICT: profile still in use / профиль ещё используется")
+	}
+	return nil
+}
+
+const realityPrivatePrefix = "arasec://reality/"
+
+// StageRealitySecrets creates both entries together before the plan is
+// persisted. Neither call path can overwrite an existing identity.
+func (s *Store) StageRealitySecrets(p *TransportProfile, uuid, private string) error {
+	if p == nil || p.Security != transportprofile.SecurityREALITY || p.Role != transportprofile.RoleTransit || uuid == "" {
+		return fmt.Errorf("VALIDATION_FAILED: invalid REALITY transit / неверный транзит REALITY")
+	}
+	if err := p.Validate(); err != nil {
+		return err
+	}
+	if err := p.TLS.VerifyRealityKey(private); err != nil {
+		return err
+	}
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	_, err := s.db.Exec(`INSERT INTO secrets(ref,value,created_at) VALUES (?,?,?), (?,?,?)`,
+		TransitSecretRef(p.ID), uuid, now, realityPrivatePrefix+p.ID, private, now)
+	return err
+}
+
+// RealityPrivateKey is used only for plan validation and the protected exit
+// configuration. The profile, CLI and HTTP responses contain no private key.
+func (s *Store) RealityPrivateKey(p *TransportProfile) (string, error) {
+	var key string
+	if p == nil || p.TLS == nil || p.Security != transportprofile.SecurityREALITY || p.Role != transportprofile.RoleTransit || p.RevokedAt != nil {
+		return "", fmt.Errorf("VALIDATION_FAILED: invalid REALITY profile / неверный профиль REALITY")
+	}
+	if err := s.db.QueryRow("SELECT value FROM secrets WHERE ref=?", realityPrivatePrefix+p.ID).Scan(&key); err != nil {
+		return "", fmt.Errorf("VALIDATION_FAILED: REALITY key unavailable / ключ REALITY недоступен")
+	}
+	if err := p.TLS.VerifyRealityKey(key); err != nil {
+		return "", err
+	}
+	return key, nil
 }

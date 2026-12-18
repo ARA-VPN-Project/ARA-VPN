@@ -46,6 +46,25 @@ func run(args []string) int {
 	_ = fs
 	lang := humanLang(g.lang)
 
+	// The static site must not initialize or read any operator state.
+	if head == "site" {
+		return cmdSite(g, tail, lang)
+	}
+	if head == "report" && len(tail) > 0 && tail[0] == "send" {
+		return cmdReportSend(g, tail[1:], lang)
+	}
+	if head == "node-events" {
+		return cmdNodeEvents(g, tail, lang)
+	}
+	if head == "node" && len(tail) > 0 && tail[0] == "events" {
+		return cmdNodeEvents(g, tail[1:], lang)
+	}
+	if head == "presets" {
+		return cmdPresets(g, tail, lang)
+	}
+	if head == "policy" && len(tail) > 0 && tail[0] == "presets" {
+		return cmdPresets(g, tail[1:], lang)
+	}
 	svc, serr := openService(g)
 	serviceOpenErr = serr
 	cmds := map[string]func() int{
@@ -59,6 +78,7 @@ func run(args []string) int {
 		"link":          func() int { return cmdLink(svc, g, tail, lang) },
 		"topology":      func() int { return cmdTopology(svc, g, tail, lang) },
 		"edge":          func() int { return cmdEdgeSync(svc, g, tail, lang) },
+		"ingress":       func() int { return cmdIngress(g, tail, lang) },
 		"panel":         func() int { return cmdPanel(svc, g, tail, lang) },
 		"subscription":  func() int { return cmdSubscription(svc, g, tail, lang) },
 		"account":       func() int { return cmdAccount(svc, g, tail, lang) },
@@ -175,6 +195,18 @@ func fail(g *globals, lang i18n.Lang, code, messageKey string, params map[string
 		params = map[string]any{}
 	}
 	if err != nil {
+		if _, text, ok := strings.Cut(err.Error(), "PORT_CONFLICT: "); ok {
+			code = schema.CodePortConflict
+			messageKey = "error." + code
+			ru, en, localized := strings.Cut(text, " / ")
+			params["detail"] = ru
+			if localized && lang != i18n.RU {
+				params["detail"] = en
+			}
+			err = nil
+		}
+	}
+	if err != nil {
 		params["detail"] = err.Error()
 	} else if params["detail"] == nil {
 		params["detail"] = ""
@@ -206,7 +238,7 @@ func cmdVersion(g *globals, lang i18n.Lang) int {
 	return schema.ExitOK
 }
 
-var version = "0.1.2-dev"
+var version = "0.1.3-dev"
 
 func cmdStatus(svc *service.Service, g *globals, lang i18n.Lang) int {
 	if svc == nil {
@@ -244,6 +276,12 @@ Commands:
   ara route explain --domain D [--ip IP] [--proto tcp|udp] [--port N]
   ara policy validate|plan|apply      routing policy (DIRECT/RU/foreign, fallback, BLOCK)
   ara limits show|plan|apply          account/device rate and volume quotas
+  ara node-events [--peer ID] [--node ID] [--source edge|adapter|report] [--limit N]
+  ara node-events links
+  ara node-events set-link --peer ID --share true|false --receive true|false [--origin https://panel.example]
+  ara presets list [--pack NAME]
+  ara presets draft [--pack NAME,...] [--ids ID,...] --output FILE
+      mainstream excludes 18+, maximum includes 18+. Local draft only.
   ara node list | node add | node remove
   ara backup create|verify|restore    offline native node state
   ara node access plan|apply|remove    scoped node firewall access
@@ -251,6 +289,12 @@ Commands:
   ara node transport capabilities|list|add-profile|revoke-profile|render
   ara link list|add|set-profile|remove        (Edge→Exit, typed transport profiles)
   ara topology plan|apply             declarative nodes/profiles/links document
+  ara ingress status|exits            observed listeners and exit adapters
+  ara ingress plan --protocols trojan,anytls,hysteria2,reality|none [--base N] [--reality-site local|google|microsoft|apple|random] [--output FILE]
+  ara ingress apply --plan-file FILE [--expected-hash HASH]
+  ara site check|serve --config FILE  optional standalone Exit HTTPS page
+  ara site preview --config FILE --output HTML
+  ara report send --config FILE [--dry-run]   aggregate service counters
   ara invite ...                      client enrollment invitations (QR)
   ara speedtest run|status|history|cancel|export   (client-edge | edge-exit | e2e)
   ara version
