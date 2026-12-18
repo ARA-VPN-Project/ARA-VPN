@@ -119,4 +119,6 @@ sh ara-install.sh server --check
 
 В [Issues](https://github.com/ARA-VPN-Project/ARA-VPN/issues) укажите версии ARA и клиента, тип сети и шаг, на котором произошёл сбой. Уберите из примеров адрес панели, ключи, QR-коды и ссылки подписок.
 
+Если ARA VPN вам пригодился, буду рад звезде на GitHub.
+
 Проект [Viacheslav Fomenko](https://github.com/viacheslav-fomenko) · [Другие проекты](https://github.com/viacheslav-fomenko#choose-a-project).

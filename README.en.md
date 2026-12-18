@@ -119,4 +119,6 @@ ARA VPN is licensed under [AGPL-3.0-or-later](LICENSE). sing-box and other compo
 
 When [reporting an issue](https://github.com/ARA-VPN-Project/ARA-VPN/issues), include your ARA and client versions, network type and the step that failed. Remove dashboard URLs, keys, QR codes and subscription links.
 
+If you’ve found ARA VPN useful, I’d appreciate a star on GitHub.
+
 By [Viacheslav Fomenko](https://github.com/viacheslav-fomenko) · [Other projects](https://github.com/viacheslav-fomenko#choose-a-project).
