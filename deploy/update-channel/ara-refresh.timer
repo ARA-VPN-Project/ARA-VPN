@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh ARA release metadata every six hours and after downtime
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:17:00 UTC
+OnBootSec=2min
+Persistent=true
+RandomizedDelaySec=3min
+
+[Install]
+WantedBy=timers.target

@@ -1,4 +1,4 @@
-# ARA VPN 0.1.4 · Первый час / First hour
+# ARA VPN 0.1.5 · Первый час / First hour
 
 [Русский](#русский) · [English](#english) · [Команды / Commands](#commands)
 
@@ -10,7 +10,7 @@
 
 ### 0–10 минут · Определите, что уже установлено
 
-- [ ] Сверьте версию через `ara version --json` и список команд через `ara help`. Установщик 0.1.4 рассчитан на Debian amd64, arm64 и armhf. Для просмотра ролей выполните `sh release/install.sh --dry-run`.
+- [ ] Сверьте версию через `ara version --json` и список команд через `ara help`. Установщик 0.1.5 рассчитан на Debian amd64, arm64 и armhf. Для просмотра ролей выполните `sh release/install.sh --dry-run`.
 - [ ] Для новой установки начните с [выбора ролей](INSTALL_ROLES.md). На первом сервере обычно нужны панель и вход (`server`), на втором — выход (`exit`). Роль `exit-site` добавляет CLI для отдельной HTTPS-страницы. Для первоначальной настройки панели вместе с CLI нужен режим `--setup-panel`. После установки пакетов настройте канал и запустите службы отдельно.
 - [ ] На работающей системе сохраните конфигурации, согласованную резервную копию SQLite, действующие порты и привязки. Оставьте открытым независимый канал управления. Проверьте обновление на стенде. Не отправляйте в чат ссылки подписок, конфигурации с ключами и журналы целиком.
 
@@ -60,7 +60,7 @@
 
 ### 0–10 minutes · Identify the installation
 
-- [ ] Check `ara version --json` and `ara help`. The 0.1.4 installer targets Debian amd64, arm64 and armhf. Run `sh release/install.sh --dry-run` to preview roles.
+- [ ] Check `ara version --json` and `ara help`. The 0.1.5 installer targets Debian amd64, arm64 and armhf. Run `sh release/install.sh --dry-run` to preview roles.
 - [ ] For a new installation, [choose roles](INSTALL_ROLES.md). A common pair is `server` for the main Control and Edge machine and `exit` for the second host. Choose `exit-site` for the optional HTTPS site tools. Use `--setup-panel` for first-time panel setup with the CLI. Configure and start the transport services separately after installing packages.
 - [ ] For an existing installation, save a consistent SQLite backup, configurations, listener ports and link assignments. Keep independent administrator access open. Use an isolated test deployment first. Keep subscription URLs, keys and complete logs private.
 

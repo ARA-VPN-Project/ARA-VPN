@@ -4,16 +4,16 @@
 <p align="center"><strong>Собственная сеть для обхода интернет-цензуры</strong><br>Вы решаете, какие сайты идут через VPN и что произойдёт, если связь оборвётся.</p>
 
 <p align="center">
-<a href="https://github.com/ARA-VPN-Project/ARA-VPN/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.4-2563eb?style=flat-square"></a>
+<a href="docs/RELEASE_NOTES_0.1.5.md"><img alt="ARA VPN source 0.1.5" src="https://img.shields.io/badge/source-v0.1.5-2563eb?style=flat-square"></a>
 <a href="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml"><img alt="CI" src="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml/badge.svg"></a>
 <a href="LICENSE"><img alt="AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-16866d?style=flat-square"></a>
 <a href="docs/GETTING_STARTED.md"><img alt="Debian native" src="https://img.shields.io/badge/platform-Debian-a81d33?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.4.md"><img alt="amd64: Intel and AMD 64-bit, native Debian tested" src="https://img.shields.io/badge/amd64-Intel_%2F_AMD_64--bit-2563eb?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.4.md"><img alt="ARMv7 armhf tested with QEMU" src="https://img.shields.io/badge/ARMv7-armhf_%C2%B7_QEMU-136e68?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.4.md"><img alt="ARM64 tested with QEMU" src="https://img.shields.io/badge/ARM64-arm64_%C2%B7_QEMU-136e68?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.5.md"><img alt="amd64: Intel and AMD 64-bit" src="https://img.shields.io/badge/amd64-Intel_%2F_AMD_64--bit-2563eb?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.5.md"><img alt="Debian armhf (ARMv7)" src="https://img.shields.io/badge/ARMv7-armhf-136e68?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.5.md"><img alt="Debian arm64" src="https://img.shields.io/badge/ARM64-arm64-136e68?style=flat-square"></a>
 </p>
 
-<p align="center"><a href="#начать">Установить</a> · <a href="docs/RELEASE_0.1.4.md">Что нового</a> · <a href="docs/SCREENSHOTS.md">Интерфейс</a> · <a href="docs/USE_CASES.md">Сценарии</a> · <a href="README.en.md">English</a></p>
+<p align="center"><a href="#начать">Установить</a> · <a href="docs/RELEASE_0.1.5.md">Что нового</a> · <a href="docs/SCREENSHOTS.md">Интерфейс</a> · <a href="docs/USE_CASES.md">Сценарии</a> · <a href="README.en.md">English</a></p>
 
 **ARA VPN помогает сохранить доступ к заблокированным сервисам через собственные серверы.** Вы управляете маршрутами, выдаёте подписки и видите, на каком участке сети выросла задержка.
 
@@ -81,7 +81,9 @@ curl -q -fsSL --proto '=https' --proto-redir '=https' \
 sh ara-install.sh server --check
 ```
 
-**Уже пользуетесь ARA?** Для перехода на 0.1.4 сохраните базу, конфигурации и ключи. Следуйте [инструкции по обновлению](docs/RELEASE_0.1.4.md) и [проверьте подпись](docs/PUBLICATION.md). Установщик для чистой системы не обновляет установленные пакеты другой версии.
+**Уже пользуетесь ARA?** Сохраните базу, конфигурации и ключи. [Проверьте подпись выпуска](docs/PUBLICATION.md) и [обновите установленные компоненты вместе](docs/RELEASE_0.1.5.md). Команда выше предназначена для чистой системы.
+
+**Если вы пропустили выпуск.** В 0.1.5 издатель может подключить [канал обновлений](docs/UPDATE_CHANNEL.md). Каждые шесть часов он заново подписывает данные о свежести выпуска. Пока версия поддерживается, её можно выбрать и через месяц. Пакеты остаются прежними. Когда установить их и перезапустить службы, решаете вы.
 
 ## Что видно в панели
 
@@ -100,7 +102,7 @@ sh ara-install.sh server --check
 
 ## Совместимость
 
-Установщик выбирает пакеты 0.1.4 по архитектуре Debian. Для 64-разрядных Intel и AMD это `amd64`, для 64-разрядной ARM — `arm64`, для ARMv7 с аппаратной плавающей точкой — `armhf`. Проверьте свою систему командой `dpkg --print-architecture`. На amd64 мы проверяем работу на серверах, на обеих ARM — запуск и передачу данных в QEMU.
+Загрузчик устанавливает опубликованную версию, закреплённую в `install.sh`. Он выбирает пакеты по архитектуре Debian. Для 64-разрядных Intel и AMD это `amd64`, для 64-разрядной ARM — `arm64`, для ARMv7 с аппаратной плавающей точкой — `armhf`. Проверьте свою систему командой `dpkg --print-architecture`. [Какие проверки прошла версия 0.1.5](docs/RELEASE_0.1.5.md#что-проверено).
 
 Набор протоколов зависит от приложения. До выдачи доступа всей команде проверьте одно устройство в нужной сети. Проверьте загрузку файла и фактический адрес выхода.
 

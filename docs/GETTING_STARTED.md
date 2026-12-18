@@ -1,4 +1,4 @@
-# ARA VPN 0.1.4 · Debian amd64, arm64, armhf
+# ARA VPN 0.1.5 · Debian amd64, arm64, armhf
 
 ## Установка и первый запуск
 
@@ -12,9 +12,9 @@
 curl -q -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/ARA-VPN-Project/ARA-VPN/main/install.sh | sudo sh
 ```
 
-Команда запускает мастер серверной роли. В сеансе root замените `sudo sh` на `sh`. Загрузчик проверяет SHA-256 установщика и списка файлов версии 0.1.4. Установщик сверяет контрольные суммы и сведения о каждом пакете.
+Команда запускает мастер серверной роли. В сеансе root замените `sudo sh` на `sh`. Загрузчик выбирает опубликованную версию, закреплённую в `install.sh`, и проверяет SHA-256 установщика и списка файлов. Установщик сверяет контрольные суммы и сведения о каждом пакете.
 
-Для другой роли укажите её в конце команды, например `sudo sh -s -- exit`. Комплект 0.1.4 содержит пакеты для amd64, arm64 и armhf (ARMv7).
+Для другой роли укажите её в конце команды, например `sudo sh -s -- exit`. Поддерживаются сборки для amd64, arm64 и armhf (ARMv7).
 
 Чтобы получить адрес и реквизиты штатной панели после установки:
 
@@ -22,7 +22,12 @@ curl -q -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercont
 sudo -u ara-control ara-control --state-dir /var/lib/ara-control --admin-credentials
 ```
 
-После смены пароля в настройках команда показывает адрес и имя пользователя. Новый пароль хранится в виде проверочного значения. Перед обновлением сохраните состояние панели, конфиги, сертификаты и ключи. Следуйте [инструкции обновления до 0.1.4](RELEASE_0.1.4.md).
+После смены пароля в настройках команда показывает адрес и имя пользователя. Новый пароль хранится в виде проверочного значения.
+## Если ARA уже установлена
+
+Сохраните состояние панели, конфигурации, сертификаты и ключи. [Проверьте подпись](PUBLICATION.md) и следуйте [инструкции обновления до 0.1.5](RELEASE_0.1.5.md). Выполняйте установку в согласованное окно обслуживания.
+
+Если издатель подключил [канал обновлений](UPDATE_CHANNEL.md), возьмите из него свежий ZIP для нужной версии. В пакете `ara` 0.1.5 есть открытый корневой ключ. Если на узле уже настроен свой ключ, он сохранит приоритет.
 
 ## Панель, две ноды и подписка
 
@@ -36,10 +41,10 @@ sudo -u ara-control ara-control --state-dir /var/lib/ara-control --admin-credent
 ## English quick start
 
 1. Choose the Debian package role: client, edge, control or server.
-2. Use the version-pinned command above. The wrapper checks the downloaded bootstrap hash and pins the architecture manifest; the bootstrap verifies package checksums and identities. The one-command example installs packages and starts the panel wizard. Accept the defaults for loopback HTTPS on port 29445, or enter a hostname or IP and choose local TLS, domain ACME or your own certificate. For a check without installation, save the root `install.sh` and run `sh install.sh server --check`. Removing `sudo` alone does not select check mode.
+2. The command above runs the published version pinned by the launcher. It checks the installer and architecture manifest. The installer verifies package checksums and identities. The one-command example installs packages and starts the panel wizard. Accept the defaults for loopback HTTPS on port 29445, or enter a hostname or IP and choose local TLS, domain ACME or your own certificate. For a check without installation, save the root `install.sh` and run `sh install.sh server --check`. Removing `sudo` alone does not select check mode.
 3. Configure the exit first, then the ingress. Set up certificate trust for both ends. Use the locally generated private admin URL to sign in. Keep public subscription endpoints separate from admin access.
 4. Link Edge and Exit, preview routing rules and verify the real egress. Set the default and explicit failure behavior. Issue the subscription with the desired profiles and limits, then test the URL and tunnel separately.
-5. Back up state, keys and configuration. Verify [signatures and checksums](PUBLICATION.md) before upgrading all the installed ARA components together. [Upgrade procedure](RELEASE_0.1.4.md).
+5. Back up state, keys and configuration. Verify [signatures and checksums](PUBLICATION.md) before upgrading all installed ARA components together. Use a fresh ZIP if your publisher provides an [update channel](UPDATE_CHANNEL.md). [Upgrade procedure](RELEASE_0.1.5.md).
 
 ## Страна выхода и публичная страница
 

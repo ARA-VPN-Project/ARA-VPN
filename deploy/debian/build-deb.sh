@@ -94,10 +94,12 @@ if [ "$ARCH" = armhf ]; then
         exit 1
     fi
 fi
-mkdir -p "$STAGE/deb/DEBIAN" "$STAGE/deb/usr/bin" "$STAGE/deb/usr/share/doc/ara" \
+mkdir -p "$STAGE/deb/DEBIAN" "$STAGE/deb/usr/bin" "$STAGE/deb/usr/share/doc/ara" "$STAGE/deb/usr/share/ara" \
          "$STAGE/deb/lib/systemd/system" "$STAGE/deb/var/lib/ara-agent"
 install -m 0755 "$STAGE/ara" "$STAGE/deb/usr/bin/ara"
 install -m 0755 "$STAGE/ara-agent" "$STAGE/deb/usr/bin/ara-agent"
+# Ship only the public release anchor. Operator-managed trust stays in /etc/ara.
+install -m 0644 deploy/debian/update-root.keys "$STAGE/deb/usr/share/ara/update-root.keys"
 install -m 0644 deploy/debian/systemd/ara-agent.service deploy/debian/systemd/ara-node-access.service deploy/debian/systemd/ara-node-access.socket "$STAGE/deb/lib/systemd/system/"
 install -m 0644 README.md "$STAGE/deb/usr/share/doc/ara/"
 install_legal_docs "$STAGE/deb" ara

@@ -1,8 +1,8 @@
 // Command ara-release signs release metadata for the update workflow
-// (lab/test trust only): single-doc legacy mode (--out metadata.json) or
+// single-doc legacy mode (--out metadata.json) or
 // the full TUF role repository (--tuf-dir DIR: root/timestamp/snapshot/
 // targets with separate per-role keys). Production keys are provided out
-// of band; this tool never publishes anything.
+// of band. The refresh subcommand writes only to a local static directory.
 package main
 
 import (
@@ -22,13 +22,21 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "refresh" {
+		if err := runRefresh(os.Args[2:]); err != nil {
+			releaseError(err)
+		}
+		return
+	}
+	tsFile := flag.String("tuf-timestamp-file", "", "dedicated timestamp seed file, used with -tuf-keys-dir")
+	keyDir := flag.String("tuf-keys-dir", "", "private directory containing one hex .seed file per role")
 	bundle := flag.String("bundle", "", "output signed release ZIP from comma-separated ARA .deb paths in -artifact")
 	tufDir := flag.String("tuf-dir", "", "build a TUF role repository in this directory")
 	tufRootKey := flag.String("tuf-root-key", "", "hex ed25519 seed for the root role")
 	tufTSKey := flag.String("tuf-ts-key", "", "hex ed25519 seed for the timestamp role")
 	tufSNKey := flag.String("tuf-sn-key", "", "hex ed25519 seed for the snapshot role")
 	tufTGKey := flag.String("tuf-tg-key", "", "hex ed25519 seed for the targets role")
-	tufVersion := flag.Int("tuf-version", 1, "monotonic version for all roles")
+	tufVersion := flag.Int("tuf-version", 1, "increasing offline release generation")
 	tufOutRoot := flag.String("tuf-out-anchor", "", "write the offline anchor file (root public key hex)")
 	out := flag.String("out", "metadata.json", "signed metadata output (legacy mode)")
 	version := flag.String("version", "", "metadata version (monotonic int)")
@@ -40,12 +48,31 @@ func main() {
 	key := flag.String("key", "", "hex ed25519 private key (seed)")
 	keyID := flag.String("key-id", "root-1", "signing key id")
 	url := flag.String("url", "", "artifact download URL")
-	expires := flag.Duration("expires", 7*24*time.Hour, "metadata validity")
+	expires := flag.Duration("expires", 7*24*time.Hour, "legacy single-document validity only")
 	flag.Parse()
 	switch *arch {
 	case "amd64", "arm64", "armhf":
 	default:
 		releaseError(fmt.Errorf("unsupported Debian architecture %q", *arch))
+	}
+	if *tsFile != "" && *keyDir == "" {
+		releaseError(fmt.Errorf("-tuf-timestamp-file requires -tuf-keys-dir"))
+	}
+	if *keyDir != "" {
+		if *tufDir == "" || *tufRootKey != "" || *tufTSKey != "" || *tufSNKey != "" || *tufTGKey != "" {
+			releaseError(fmt.Errorf("-tuf-keys-dir requires -tuf-dir and no inline role keys"))
+		}
+		for role, dest := range map[string]*string{"root": tufRootKey, "timestamp": tufTSKey, "snapshot": tufSNKey, "targets": tufTGKey} {
+			path := filepath.Join(*keyDir, role+".seed")
+			if role == "timestamp" && *tsFile != "" {
+				path = *tsFile
+			}
+			value, err := readSeedFile(path)
+			if err != nil {
+				releaseError(err)
+			}
+			*dest = hex.EncodeToString(value)
+		}
 	}
 	if *tufDir != "" {
 		runTUF(*tufDir, *bundle, *tufRootKey, *tufTSKey, *tufSNKey, *tufTGKey, *tufVersion, *tufOutRoot, *semver, *artifact, *url, *channel, *component, *arch)
@@ -152,7 +179,7 @@ func runTUF(dir, bundle, rootKeyHex, tsKeyHex, snKeyHex, tgKeyHex string, versio
 			Length: int64(len(data)), SHA256: hex.EncodeToString(sum[:]), URL: targetURL,
 		})
 	}
-	if err := update.BuildTUFRepo(dir, keys, version, 365*24*time.Hour, 24*time.Hour, targets...); err != nil {
+	if err := update.BuildReleaseTUF(dir, keys, version, targets...); err != nil {
 		releaseError(err)
 	}
 	if bundle != "" {

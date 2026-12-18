@@ -1,0 +1,25 @@
+[Unit]
+Description=Renew signed ARA update bundles
+After=time-sync.target
+Wants=time-sync.target
+
+[Service]
+Type=oneshot
+User=ara-refresh
+Group=ara-refresh
+StateDirectory=ara-refresh
+StateDirectoryMode=0755
+UMask=0077
+LoadCredential=timestamp.seed:/etc/ara-refresh/timestamp.seed
+ExecStart=/usr/local/libexec/ara-release refresh -source /srv/ara-approved -output /var/lib/ara-refresh -anchor /etc/ara-refresh/update-root.keys -timestamp-key %d/timestamp.seed
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+TimeoutStartSec=15min

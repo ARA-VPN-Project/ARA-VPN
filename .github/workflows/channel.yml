@@ -1,0 +1,78 @@
+name: Signed update channel
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'release/channel/**'
+      - '.github/workflows/channel.yml'
+permissions: {}
+concurrency:
+  group: ara-signed-pages
+  cancel-in-progress: false
+
+jobs:
+  renew:
+    if: github.repository == 'ARA-VPN-Project/ARA-VPN' && github.ref == 'refs/heads/main'
+    environment: ara-channel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check publisher and stage the approved packages
+        run: |
+          set -eu
+          go test -mod=readonly ./core/update ./cmd/ara-release
+          go build -mod=readonly -trimpath -o "$RUNNER_TEMP/ara-release" ./cmd/ara-release
+          go mod verify
+          python3 -IB release/fetch-channel.py "$RUNNER_TEMP/approved"
+      - name: Renew timestamps and verify every signed package
+        env:
+          ARA_TIMESTAMP: ${{ secrets.ARA_TIMESTAMP }}
+        run: |
+          set -eu
+          umask 077
+          key="$RUNNER_TEMP/timestamp.seed"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$ARA_TIMESTAMP" > "$key"
+          unset ARA_TIMESTAMP
+          "$RUNNER_TEMP/ara-release" refresh -source "$RUNNER_TEMP/approved" \
+            -output "$RUNNER_TEMP/verified" -anchor deploy/debian/update-root.keys -timestamp-key "$key"
+      - name: Stage only verified downloads
+        run: |
+          set -eu
+          mkdir site
+          cp -L "$RUNNER_TEMP"/verified/*.zip site/
+          cmp site/stable.zip "site/ARA-VPN-$(cat VERSION).zip"
+          printf '%s\n' '<!doctype html><meta charset="utf-8"><title>ARA VPN</title><a href="https://github.com/ARA-VPN-Project/ARA-VPN/blob/main/docs/UPDATE_CHANNEL.md">ARA VPN · Signed updates</a>' > site/index.html
+          tar --format=posix -cf "$RUNNER_TEMP/artifact.tar" -C site .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  deploy:
+    needs: renew
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

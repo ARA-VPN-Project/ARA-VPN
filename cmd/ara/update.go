@@ -45,6 +45,23 @@ func verifyAndStageParts(svc *service.Service, meta string, roots []string, sel 
 	return staged, nil
 }
 
+// Only HTTPS release checks have a default trust anchor. Respect even an
+// explicitly empty path, so a bad override never selects a different key.
+func updateRootPath(explicit *string, release bool, local, packaged string) string {
+	if explicit != nil {
+		return *explicit
+	}
+	if !release {
+		return ""
+	}
+	// Lstat keeps a dangling operator symlink authoritative. A failed
+	// read or parse must stop verification instead of retrying another key.
+	if _, err := os.Lstat(local); os.IsNotExist(err) {
+		return packaged
+	}
+	return local
+}
+
 func cmdUpdate(svc *service.Service, g *globals, tail []string, lang i18n.Lang) int {
 	if svc == nil {
 		return fail(g, lang, schema.CodeUnavailable, "error."+schema.CodeUnavailable, nil, serviceOpenErr)
@@ -71,7 +88,11 @@ func cmdUpdate(svc *service.Service, g *globals, tail []string, lang i18n.Lang) 
 	meta := fs.String("metadata", "", "signed metadata JSON (legacy single-doc)")
 	repo := fs.String("repo", "", "TUF role repository directory (root/timestamp/snapshot/targets)")
 	releaseURL := fs.String("url", "", "HTTPS URL of a signed ARA release ZIP")
-	root := fs.String("trusted-root", "", "operator trust anchors file (hex ed25519 per line)")
+	var root *string
+	fs.Func("trusted-root", "operator trust anchors file (hex ed25519 per line)", func(path string) error {
+		root = &path
+		return nil
+	})
 	artifact := fs.String("artifact", "", "artifact to verify (apply requires it)")
 	component := fs.String("component", "ara-client", "target component")
 	channel := fs.String("channel", "stable", "release channel")
@@ -89,11 +110,9 @@ func cmdUpdate(svc *service.Service, g *globals, tail []string, lang i18n.Lang) 
 		if *repo != "" || *meta != "" || *artifact != "" || (tail[0] == "apply") != *install {
 			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, fmt.Errorf("use update check --url or update apply --url --install"))
 		}
-		if *root == "" {
-			*root = "/etc/ara/update-root.keys"
-		}
 	}
-	roots, err := service.LoadTrustedRoots(*root)
+	rootPath := updateRootPath(root, *releaseURL != "", "/etc/ara/update-root.keys", "/usr/share/ara/update-root.keys")
+	roots, err := service.LoadTrustedRoots(rootPath)
 	if err != nil {
 		return fail(g, lang, schema.CodeVerification, "error."+schema.CodeVerification, nil, err)
 	}

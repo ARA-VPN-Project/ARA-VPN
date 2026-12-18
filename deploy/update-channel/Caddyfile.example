@@ -1,0 +1,11 @@
+updates.example.invalid {
+    @bundle path_regexp ^/(stable|ARA-VPN-[0-9]+[.][0-9]+[.][0-9]+)[.]zip$
+    handle @bundle {
+        root * /var/lib/ara-refresh
+        header Cache-Control "no-cache, must-revalidate"
+        file_server
+    }
+    handle {
+        respond 404
+    }
+}

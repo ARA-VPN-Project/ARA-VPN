@@ -98,15 +98,14 @@ func writeJSON(path string, v any) error {
 // verifier can bind parent declarations to child content at every hop
 // (spotcheck 2026-10-30).
 func BuildTUFRepo(dir string, k TUFKeys, version int, rootValidity, roleValidity time.Duration, targetsToSign ...Target) error {
+	return buildTUFRepo(dir, k, version, int64(version), time.Now().UTC(), rootValidity, roleValidity, roleValidity, targetsToSign...)
+}
+
+func buildTUFRepo(dir string, k TUFKeys, version int, timestampVersion int64, now time.Time, rootValidity, roleValidity, timestampValidity time.Duration, targetsToSign ...Target) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
-	now := time.Now().UTC()
 	rootSigner, err := signerOf(k.Root)
-	if err != nil {
-		return err
-	}
-	tsSigner, err := signerOf(k.TS)
 	if err != nil {
 		return err
 	}
@@ -220,15 +219,21 @@ func BuildTUFRepo(dir string, k TUFKeys, version int, rootValidity, roleValidity
 	if err := os.WriteFile(filepath.Join(dir, RoleFileSnapshot), snBytes, 0o600); err != nil {
 		return err
 	}
-	snSum := sha256.Sum256(snBytes)
+	return signTimestamp(dir, k.TS, snBytes, int64(version), timestampVersion, now.Add(timestampValidity))
+}
 
-	// --- timestamp: pins the snapshot version AND its file bytes ---
+func signTimestamp(dir string, priv ed25519.PrivateKey, snBytes []byte, snapshotVersion, version int64, expires time.Time) error {
+	tsSigner, err := signerOf(priv)
+	if err != nil {
+		return err
+	}
+	snSum := sha256.Sum256(snBytes)
 	timestamp := &tufmeta.TimestampType{
-		Type: "timestamp", SpecVersion: "1.0.0", Version: int64(version),
-		Expires: now.Add(roleValidity),
+		Type: "timestamp", SpecVersion: "1.0.0", Version: version,
+		Expires: expires,
 		Meta: map[string]*tufmeta.MetaFiles{
 			"snapshot.json": {
-				Version: int64(version), Length: int64(len(snBytes)),
+				Version: snapshotVersion, Length: int64(len(snBytes)),
 				Hashes: map[string]tufmeta.HexBytes{"sha256": snSum[:]},
 			},
 		},
