@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1268" viewBox="0 0 720 1268" role="img" aria-labelledby="title desc">
+<title id="title">ARA VPN · How your connection works</title>
+<desc id="desc">In this example, a device uses one of six connection options to the entry in Russia. Local traffic exits there. Video goes to the Netherlands over Hysteria2 with Trojan and AnyTLS as backups.</desc>
+<defs>
+ <linearGradient id="night" x2="1" y2=".6"><stop stop-color="#081930"/><stop offset=".5" stop-color="#102b55"/><stop offset="1" stop-color="#091a35"/></linearGradient>
+ <linearGradient id="mark" x2=".8" y2="1"><stop stop-color="#389aff"/><stop offset="1" stop-color="#2855f5"/></linearGradient>
+ <linearGradient id="lid" x2=".84" y2="1"><stop stop-color="#fbffff"/><stop offset=".52" stop-color="#95cafa"/><stop offset="1" stop-color="#5284f5"/></linearGradient>
+ <linearGradient id="sides"><stop stop-color="#2356c1"/><stop offset=".495" stop-color="#152e73"/><stop offset=".505" stop-color="#314fa0"/><stop offset="1" stop-color="#173471"/></linearGradient>
+ <linearGradient id="active" x2="1" y2="0"><stop stop-color="#58dfcb"/><stop offset="1" stop-color="#91f7d8"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#3889fc" stop-opacity=".58"/><stop offset="1" stop-color="#2a69f2" stop-opacity="0"/></radialGradient>
+ <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.3" fill="#81b0ec" opacity=".18"/></pattern>
+</defs>
+<rect x="0" y="0" width="720" height="1268" rx="32" fill="url(#night)" stroke="none" stroke-width="2"/><rect x="0" y="0" width="720" height="1268" rx="32" fill="url(#dots)" stroke="none" stroke-width="2"/>
+<g font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif">
+<g transform="translate(62 60) scale(0.93)"><rect x="-31" y="-31" width="62" height="62" rx="18" fill="url(#mark)" stroke="none" stroke-width="2"/><path d="M-15 15 0-16 15 15M-9 6H9" stroke="white" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="110" y="72" font-size="35" text-anchor="start" font-weight="730" fill="#ecf6ff">ARA VPN</text>
+<text x="682" y="70" font-size="23" text-anchor="end" font-weight="520" fill="#bbd1f1">From your device to the web</text>
+<path d="M36 112H684" stroke="#35527a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(102 202) scale(0.72)"><ellipse rx="100" ry="33" cy="63" fill="url(#halo)"/><rect x="-56" y="-54" width="133" height="98" rx="11" fill="url(#sides)" stroke="#a8d7ff" stroke-width="3"/><rect x="-46" y="-44" width="113" height="74" rx="5" fill="#0e2753" stroke="none" stroke-width="2"/><path d="M-46 30v-74H67Z" fill="#204788" opacity=".6"/><path d="M-68 44H89L79 55H-59Z" stroke="#89bcfe" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M-7 47H29" stroke="#d3eaff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><g transform="translate(10 -6) scale(0.68)"><rect x="-31" y="-31" width="62" height="62" rx="18" fill="url(#mark)" stroke="none" stroke-width="2"/><path d="M-15 15 0-16 15 15M-9 6H9" stroke="white" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g><rect x="-85" y="-18" width="53" height="95" rx="10" fill="#0b2145" stroke="#bbdaff" stroke-width="3.5"/><rect x="-79" y="-11" width="41" height="79" rx="6" fill="url(#mark)" stroke="none" stroke-width="2"/><path d="M-64-7h11M-64 61h11" stroke="#cbe8ff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M-69 27l8 7 14-17" stroke="white" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="197" y="192" font-size="31" text-anchor="start" font-weight="670" fill="#ecf6ff">Choose in the app</text>
+<text x="197" y="235" font-size="24" text-anchor="start" font-weight="450" fill="#bbd1f1">One profile from the subscription</text>
+<g transform="translate(30 318) scale(1)"><rect x="0" y="-31" width="321" height="62" rx="16" fill="#1e59bb" stroke="#8fcaff" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="white" stroke="white" stroke-width="2.5"/><circle cx="31" cy="0" r="5" fill="#1752b4" stroke="none" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">VLESS</text><text x="299" y="8" font-size="22" text-anchor="end" font-weight="500" fill="white">TCP + TLS</text></g>
+<g transform="translate(366 318) scale(1)"><rect x="0" y="-31" width="321" height="62" rx="16" fill="#132c51" stroke="#405d85" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="#102849" stroke="#86a4cc" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">VLESS</text><text x="299" y="8" font-size="22" text-anchor="end" font-weight="500" fill="#bbd1f1">WS + TLS</text></g>
+<g transform="translate(30 395) scale(1)"><rect x="0" y="-31" width="321" height="62" rx="16" fill="#132c51" stroke="#405d85" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="#102849" stroke="#86a4cc" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">VLESS</text><text x="299" y="8" font-size="22" text-anchor="end" font-weight="500" fill="#bbd1f1">REALITY</text></g>
+<g transform="translate(366 395) scale(1)"><rect x="0" y="-31" width="321" height="62" rx="16" fill="#132c51" stroke="#405d85" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="#102849" stroke="#86a4cc" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">Trojan</text><text x="299" y="8" font-size="22" text-anchor="end" font-weight="500" fill="#bbd1f1">TCP</text></g>
+<g transform="translate(30 472) scale(1)"><rect x="0" y="-31" width="321" height="62" rx="16" fill="#132c51" stroke="#405d85" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="#102849" stroke="#86a4cc" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">Hysteria2</text><text x="299" y="8" font-size="22" text-anchor="end" font-weight="500" fill="#bbd1f1">UDP</text></g>
+<g transform="translate(366 472) scale(1)"><rect x="0" y="-31" width="321" height="62" rx="16" fill="#132c51" stroke="#405d85" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="#102849" stroke="#86a4cc" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">AnyTLS</text><text x="299" y="8" font-size="22" text-anchor="end" font-weight="500" fill="#bbd1f1">TCP</text></g>
+<path d="M360 518v45m-10-10 10 10 10-10" stroke="#6fb8ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="30" y="576" width="660" height="142" rx="24" fill="#163561" stroke="#4b709c" stroke-width="2"/>
+<g transform="translate(130 647) scale(0.52)">
+  <ellipse rx="146" ry="73" cy="66" fill="url(#halo)"/>
+  <ellipse rx="126" ry="61" cy="66" fill="none" stroke="#639ce5" opacity=".48"/>
+  <ellipse rx="108" ry="52" cy="66" fill="none" stroke="#72b5ff" opacity=".4"/>
+  <g transform="translate(0 20)">
+  <path d="M-83 0v30q0 7 9 11L-9 72Q0 76 9 72L74 41q9-4 9-11V0Z" fill="url(#sides)" stroke="#77aaf7" stroke-width="1.6"/>
+  <path d="M0 43v31" stroke="#719bf1" stroke-width="1.5"/>
+  <path d="M-78 -7 -10 -40Q0 -45 10 -40L78 -7Q89 0 78 7L10 40Q0 45 -10 40L-78 7Q-89 0 -78 -7Z" fill="url(#lid)" stroke="#bce6ff" stroke-width="2"/>
+  <path d="M-65 19l23 11" stroke="#76eedd" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="-24" cy="39" r="3" fill="#adceff"/><circle cx="-14" cy="44" r="3" fill="#adceff"/>
+  <path d="M16 48l44-21m-44 29 44-21" stroke="#729bff" stroke-width="3" stroke-linecap="round"/>
+</g>
+  <g transform="translate(0 -24)">
+  <path d="M-83 0v30q0 7 9 11L-9 72Q0 76 9 72L74 41q9-4 9-11V0Z" fill="url(#sides)" stroke="#77aaf7" stroke-width="1.6"/>
+  <path d="M0 43v31" stroke="#719bf1" stroke-width="1.5"/>
+  <path d="M-78 -7 -10 -40Q0 -45 10 -40L78 -7Q89 0 78 7L10 40Q0 45 -10 40L-78 7Q-89 0 -78 -7Z" fill="url(#lid)" stroke="#bce6ff" stroke-width="2"/>
+  <path d="M-65 19l23 11" stroke="#76eedd" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="-24" cy="39" r="3" fill="#adceff"/><circle cx="-14" cy="44" r="3" fill="#adceff"/>
+  <path d="M16 48l44-21m-44 29 44-21" stroke="#729bff" stroke-width="3" stroke-linecap="round"/>
+</g>
+  <g transform="translate(0 -68)">
+  <path d="M-83 0v30q0 7 9 11L-9 72Q0 76 9 72L74 41q9-4 9-11V0Z" fill="url(#sides)" stroke="#77aaf7" stroke-width="1.6"/>
+  <path d="M0 43v31" stroke="#719bf1" stroke-width="1.5"/>
+  <path d="M-78 -7 -10 -40Q0 -45 10 -40L78 -7Q89 0 78 7L10 40Q0 45 -10 40L-78 7Q-89 0 -78 -7Z" fill="url(#lid)" stroke="#bce6ff" stroke-width="2"/>
+  <path d="M-65 19l23 11" stroke="#76eedd" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="-24" cy="39" r="3" fill="#adceff"/><circle cx="-14" cy="44" r="3" fill="#adceff"/>
+  <path d="M16 48l44-21m-44 29 44-21" stroke="#729bff" stroke-width="3" stroke-linecap="round"/>
+</g>
+  <g transform="translate(0 -68) scale(1 .5) rotate(-30)" fill="none" stroke="#134ca4" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
+   <path d="M-24 19 0-27 24 19M-16 5H16"/>
+  </g>
+  </g>
+<text x="227" y="637" font-size="33" text-anchor="start" font-weight="680" fill="#ecf6ff">Entry in Russia</text>
+<text x="227" y="676" font-size="25" text-anchor="start" font-weight="500" fill="#bbd1f1">Edge selects the route</text>
+<path d="M360 718v25H157v36m-10-10 10 10 10-10" stroke="#6fb8ff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M360 718v25H491v36m-10-10 10 10 10-10" stroke="#70efd2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="157" y="821" font-size="22" text-anchor="middle" font-weight="630" fill="#ecf6ff">Other sites</text>
+<text x="491" y="821" font-size="23" text-anchor="middle" font-weight="630" fill="#ecf6ff">Video and music</text>
+<path d="M157 847V987" stroke="#6fb8ff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(157 965) rotate(90)"><path d="M-8 -9L1 0l-9 9" stroke="#6fb8ff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<g transform="translate(157 1043) scale(0.98)"><circle cx="0" cy="0" r="50" fill="#193d70" stroke="#426a9c" stroke-width="2.5"/><g stroke="#98cfff" stroke-width="3.5" fill="none"><circle r="31"/><ellipse rx="14" ry="31"/><path d="M-31 0H31M-26-18Q0-12 26-18M-26 18Q0 12 26 18"/></g></g>
+<text x="157" y="1141" font-size="25" text-anchor="middle" font-weight="650" fill="#ecf6ff">Exit in Russia</text>
+<path d="M286 872V1014M696 872V1014M286 943H305M286 1014H305M674 943H696M674 1014H696" stroke="#87a9d8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<path d="M286 872H305M673 872H696" stroke="#70efd2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="286" cy="872" r="4" fill="#70efd2" stroke="none" stroke-width="2.5"/>
+<circle cx="696" cy="872" r="4" fill="#70efd2" stroke="none" stroke-width="2.5"/>
+<g transform="translate(302 872) scale(0.87)"><rect x="0" y="-35" width="434" height="70" rx="19" fill="url(#active)" stroke="#a0ffe9" stroke-width="2"/><circle cx="31" cy="0" r="13" fill="#0c514c" stroke="none" stroke-width="2.5"/><path d="M25 0l4 4 8-9" stroke="#a8ffe5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><text x="55" y="9" font-size="26" text-anchor="start" font-weight="680" fill="#073434">Hysteria2</text><text x="229" y="8" font-size="21" text-anchor="middle" font-weight="600" fill="#0b514a">UDP</text><path d="M279 -15v30" stroke="#25a693" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><text x="355" y="8" font-size="23" text-anchor="middle" font-weight="600" fill="#052f31">Primary</text></g>
+<g transform="translate(302 943) scale(0.87)"><rect x="0" y="-35" width="434" height="70" rx="19" fill="#142e53" stroke="#48698f" stroke-width="2"/><circle cx="31" cy="0" r="8" fill="none" stroke="#a0bfe5" stroke-width="2.5"/><text x="55" y="9" font-size="26" text-anchor="start" font-weight="680" fill="#ecf6ff">Trojan</text><text x="229" y="8" font-size="21" text-anchor="middle" font-weight="600" fill="#bbd1f1">TCP</text><path d="M279 -15v30" stroke="#426188" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><text x="355" y="8" font-size="23" text-anchor="middle" font-weight="600" fill="#ecf6ff">Backup 1</text></g>
+<g transform="translate(302 1014) scale(0.87)"><rect x="0" y="-35" width="434" height="70" rx="19" fill="#142e53" stroke="#48698f" stroke-width="2"/><circle cx="31" cy="0" r="8" fill="none" stroke="#a0bfe5" stroke-width="2.5"/><text x="55" y="9" font-size="26" text-anchor="start" font-weight="680" fill="#ecf6ff">AnyTLS</text><text x="229" y="8" font-size="21" text-anchor="middle" font-weight="600" fill="#bbd1f1">TCP</text><path d="M279 -15v30" stroke="#426188" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><text x="355" y="8" font-size="23" text-anchor="middle" font-weight="600" fill="#ecf6ff">Backup 2</text></g>
+<g transform="translate(367 1114) scale(0.456)">
+  <ellipse rx="146" ry="73" cy="66" fill="url(#halo)"/>
+  <ellipse rx="126" ry="61" cy="66" fill="none" stroke="#639ce5" opacity=".48"/>
+  <ellipse rx="108" ry="52" cy="66" fill="none" stroke="#72b5ff" opacity=".4"/>
+  <g transform="translate(0 20)">
+  <path d="M-83 0v30q0 7 9 11L-9 72Q0 76 9 72L74 41q9-4 9-11V0Z" fill="url(#sides)" stroke="#77aaf7" stroke-width="1.6"/>
+  <path d="M0 43v31" stroke="#719bf1" stroke-width="1.5"/>
+  <path d="M-78 -7 -10 -40Q0 -45 10 -40L78 -7Q89 0 78 7L10 40Q0 45 -10 40L-78 7Q-89 0 -78 -7Z" fill="url(#lid)" stroke="#bce6ff" stroke-width="2"/>
+  <path d="M-65 19l23 11" stroke="#76eedd" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="-24" cy="39" r="3" fill="#adceff"/><circle cx="-14" cy="44" r="3" fill="#adceff"/>
+  <path d="M16 48l44-21m-44 29 44-21" stroke="#729bff" stroke-width="3" stroke-linecap="round"/>
+</g>
+  <g transform="translate(0 -24)">
+  <path d="M-83 0v30q0 7 9 11L-9 72Q0 76 9 72L74 41q9-4 9-11V0Z" fill="url(#sides)" stroke="#77aaf7" stroke-width="1.6"/>
+  <path d="M0 43v31" stroke="#719bf1" stroke-width="1.5"/>
+  <path d="M-78 -7 -10 -40Q0 -45 10 -40L78 -7Q89 0 78 7L10 40Q0 45 -10 40L-78 7Q-89 0 -78 -7Z" fill="url(#lid)" stroke="#bce6ff" stroke-width="2"/>
+  <path d="M-65 19l23 11" stroke="#76eedd" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="-24" cy="39" r="3" fill="#adceff"/><circle cx="-14" cy="44" r="3" fill="#adceff"/>
+  <path d="M16 48l44-21m-44 29 44-21" stroke="#729bff" stroke-width="3" stroke-linecap="round"/>
+</g>
+  <g transform="translate(0 -68)">
+  <path d="M-83 0v30q0 7 9 11L-9 72Q0 76 9 72L74 41q9-4 9-11V0Z" fill="url(#sides)" stroke="#77aaf7" stroke-width="1.6"/>
+  <path d="M0 43v31" stroke="#719bf1" stroke-width="1.5"/>
+  <path d="M-78 -7 -10 -40Q0 -45 10 -40L78 -7Q89 0 78 7L10 40Q0 45 -10 40L-78 7Q-89 0 -78 -7Z" fill="url(#lid)" stroke="#bce6ff" stroke-width="2"/>
+  <path d="M-65 19l23 11" stroke="#76eedd" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="-24" cy="39" r="3" fill="#adceff"/><circle cx="-14" cy="44" r="3" fill="#adceff"/>
+  <path d="M16 48l44-21m-44 29 44-21" stroke="#729bff" stroke-width="3" stroke-linecap="round"/>
+</g>
+  <g transform="translate(0 -68) scale(1 .5) rotate(-30)" fill="none" stroke="#134ca4" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
+   <circle r="26"/><ellipse rx="11" ry="26"/><path d="M-26 0H26"/>
+  </g>
+  </g>
+<text x="437" y="1105" font-size="26" text-anchor="start" font-weight="680" fill="#ecf6ff">Netherlands</text>
+<text x="437" y="1140" font-size="23" text-anchor="start" font-weight="500" fill="#bbd1f1">Remote exit</text>
+<path d="M30 1182H690" stroke="#35527a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="360" y="1233" font-size="24" text-anchor="middle" font-weight="600" fill="#70efd2">One of the three links carries new connections.</text>
+</g>
+</svg>

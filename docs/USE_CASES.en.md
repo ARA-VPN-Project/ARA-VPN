@@ -37,6 +37,8 @@ Link the servers, select the video service preset and review its domains. Save t
 
 ## A domestic VPS as the entry
 
+![A phone or router connects to an entry in Russia. Video and music use the Dutch exit. Other sites use the local exit.](assets/routes.en.svg)
+
 If your home network cannot accept incoming connections, put the entry on a VPS. Here are three profiles for a setup with an entry in Russia. Offer only the routes your users need.
 
 | Profile name | Route | When to use it |
@@ -65,7 +67,10 @@ For example, downloading a 1 GB file through two servers still delivers roughly 
 
 ## Backup links and multiple exits
 
-![Three links connect the same two nodes. Hysteria2 is primary, with Trojan and AnyTLS on standby in that order.](assets/hero.en.svg)
+<picture>
+  <source media="(max-width: 700px)" srcset="assets/hero-mobile.en.svg">
+  <img src="assets/hero.en.svg" width="100%" alt="Choose a protocol to reach the Russian entry. Traffic exits locally or takes one of three links to the Netherlands. Hysteria2 is primary. Trojan and AnyTLS are on standby.">
+</picture>
 
 The two servers in this example have three links. **Edge selects one for new connections.** While Hysteria2 over UDP is healthy, both TCP links remain on standby. If the primary fails, Trojan is next in line, followed by AnyTLS. You set the order.
 

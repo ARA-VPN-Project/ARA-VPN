@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="588" viewBox="0 0 1440 588" role="img" aria-labelledby="title desc">
-<title id="title">ARA VPN · Три канала между двумя узлами</title>
-<desc id="desc">В этом примере вход в России связан с выходом в Нидерландах. Основной канал — Hysteria2 по UDP. В резерве Trojan и AnyTLS по TCP. Для новых соединений выбирается один доступный канал.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="792" viewBox="0 0 1680 792" role="img" aria-labelledby="title desc">
+<title id="title">ARA VPN · Как устроено подключение</title>
+<desc id="desc">Пример. Пользователь выбирает один из шести вариантов подключения ко входу в России. По правилу часть трафика выходит в России. Видео идёт через Нидерланды. Основной канал Hysteria2, затем резервные Trojan и AnyTLS.</desc>
 <defs>
  <linearGradient id="night" x2="1" y2=".6"><stop stop-color="#081930"/><stop offset=".5" stop-color="#102b55"/><stop offset="1" stop-color="#091a35"/></linearGradient>
  <linearGradient id="mark" x2=".8" y2="1"><stop stop-color="#389aff"/><stop offset="1" stop-color="#2855f5"/></linearGradient>
@@ -10,28 +10,42 @@
  <radialGradient id="halo"><stop stop-color="#3889fc" stop-opacity=".58"/><stop offset="1" stop-color="#2a69f2" stop-opacity="0"/></radialGradient>
  <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.3" fill="#81b0ec" opacity=".18"/></pattern>
 </defs>
-<rect width="1440" height="588" rx="32" fill="url(#night)"/>
-<rect width="1440" height="588" rx="32" fill="url(#dots)"/>
-<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">
- <rect x="52" y="38" width="62" height="62" rx="18" fill="url(#mark)"/>
- <path d="M68 84l15-31 15 31m-24-9h18" stroke="white" fill="none" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
- <text x="133" y="82" font-size="37" font-weight="700" fill="white">ARA VPN</text>
- <path d="M347 48v41" stroke="#5775a3" stroke-width="2"/>
- <text x="376" y="79" font-size="30" fill="#cfe2ff" font-weight="500">Три канала между узлами</text>
- <g transform="translate(1376 69)" fill="#a3f4dc">
-  <text x="0" y="8" font-size="22" text-anchor="end" font-weight="600">Автопереключение</text>
-  <path transform="translate(-242 0)" d="M-14 -5a15 15 0 0 1 25 -6l3 5m0-10v10H4M14 5a15 15 0 0 1-25 6l-3-5m0 10V6h10" stroke="#70ebce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
- </g>
- <g fill="none" stroke-linecap="round">
-  <path d="M280 279 C354 279 347 183 428 183 H1012 C1093 183 1086 279 1160 279" stroke="#27e2c6" stroke-width="18" opacity=".1"/>
-  <path d="M280 279 C354 279 347 183 428 183 H1012 C1093 183 1086 279 1160 279" stroke="#64eed7" stroke-width="5"/>
-  <path d="M280 297H1160 M280 315C354 315 347 411 428 411H1012C1093 411 1086 315 1160 315" stroke="#87a9d8" stroke-dasharray="10 12" stroke-width="3.5"/>
-  <path d="M424 173l10 10-10 10M1006 173l10 10-10 10" stroke="#73ffe3" stroke-linejoin="round" stroke-width="5"/>
-  <path d="M276 253v88M1164 253v88" stroke="#648dc6" stroke-width="3"/>
-  <path d="M250 297h26M1164 297h26" stroke="#9ac4ff" stroke-width="4"/>
- </g>
- <g text-anchor="middle">
- <g transform="translate(170 281)">
+<rect x="0" y="0" width="1680" height="792" rx="32" fill="url(#night)" stroke="none" stroke-width="2"/><rect x="0" y="0" width="1680" height="792" rx="32" fill="url(#dots)" stroke="none" stroke-width="2"/>
+<g font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif">
+<g transform="translate(73 66) scale(1)"><rect x="-31" y="-31" width="62" height="62" rx="18" fill="url(#mark)" stroke="none" stroke-width="2"/><path d="M-15 15 0-16 15 15M-9 6H9" stroke="white" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="124" y="79" font-size="38" text-anchor="start" font-weight="730" fill="#ecf6ff">ARA VPN</text>
+<path d="M338 45V87" stroke="#456990" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="370" y="77" font-size="33" text-anchor="start" font-weight="550" fill="#d7e8ff">От устройства до сайта</text>
+<circle cx="1197" cy="66" r="7" fill="#6fb8ff" stroke="none" stroke-width="2.5"/>
+<text x="1217" y="74" font-size="22" text-anchor="start" font-weight="540" fill="#d6e8ff">Выбор клиента</text>
+<circle cx="1415" cy="66" r="7" fill="#70efd2" stroke="none" stroke-width="2.5"/>
+<text x="1435" y="74" font-size="22" text-anchor="start" font-weight="540" fill="#d6e8ff">Основной канал</text>
+<path d="M42 126H1638" stroke="#365379" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="411" y="186" font-size="29" text-anchor="middle" font-weight="650" fill="#ecf6ff">Выбор в приложении</text>
+<text x="1172" y="186" font-size="29" text-anchor="middle" font-weight="650" fill="#ecf6ff">Переключение на Edge</text>
+<path d="M188 428H217M605 428H706" stroke="#6fb8ff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M217 259V629M610 259V629" stroke="#5578a8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M217 259H610" stroke="#6fb8ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M217 333H610" stroke="#5578a8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M217 407H610" stroke="#5578a8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M217 481H610" stroke="#5578a8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M217 555H610" stroke="#5578a8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M217 629H610" stroke="#5578a8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M190 428H217V259H610V428H700" stroke="#6fb8ff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(242 259) scale(1)"><rect x="0" y="-31" width="342" height="62" rx="16" fill="#1e59bb" stroke="#8fcaff" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="white" stroke="white" stroke-width="2.5"/><circle cx="31" cy="0" r="5" fill="#1752b4" stroke="none" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">VLESS</text><text x="320" y="8" font-size="22" text-anchor="end" font-weight="500" fill="white">TCP + TLS</text></g>
+<g transform="translate(242 333) scale(1)"><rect x="0" y="-31" width="342" height="62" rx="16" fill="#132c51" stroke="#405d85" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="#102849" stroke="#86a4cc" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">VLESS</text><text x="320" y="8" font-size="22" text-anchor="end" font-weight="500" fill="#bbd1f1">WS + TLS</text></g>
+<g transform="translate(242 407) scale(1)"><rect x="0" y="-31" width="342" height="62" rx="16" fill="#132c51" stroke="#405d85" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="#102849" stroke="#86a4cc" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">VLESS</text><text x="320" y="8" font-size="22" text-anchor="end" font-weight="500" fill="#bbd1f1">REALITY</text></g>
+<g transform="translate(242 481) scale(1)"><rect x="0" y="-31" width="342" height="62" rx="16" fill="#132c51" stroke="#405d85" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="#102849" stroke="#86a4cc" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">Trojan</text><text x="320" y="8" font-size="22" text-anchor="end" font-weight="500" fill="#bbd1f1">TCP</text></g>
+<g transform="translate(242 555) scale(1)"><rect x="0" y="-31" width="342" height="62" rx="16" fill="#132c51" stroke="#405d85" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="#102849" stroke="#86a4cc" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">Hysteria2</text><text x="320" y="8" font-size="22" text-anchor="end" font-weight="500" fill="#bbd1f1">UDP</text></g>
+<g transform="translate(242 629) scale(1)"><rect x="0" y="-31" width="342" height="62" rx="16" fill="#132c51" stroke="#405d85" stroke-width="2"/><circle cx="31" cy="0" r="10" fill="#102849" stroke="#86a4cc" stroke-width="2.5"/><text x="56" y="9" font-size="26" text-anchor="start" font-weight="650" fill="#ecf6ff">AnyTLS</text><text x="320" y="8" font-size="22" text-anchor="end" font-weight="500" fill="#bbd1f1">TCP</text></g>
+<g transform="translate(659 428) scale(1)"><path d="M-8 -9L1 0l-9 9" stroke="#6fb8ff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<circle cx="217" cy="428" r="6" fill="#6fb8ff" stroke="none" stroke-width="2.5"/>
+<circle cx="610" cy="428" r="6" fill="#6fb8ff" stroke="none" stroke-width="2.5"/>
+<g transform="translate(108 410) scale(0.92)"><ellipse rx="100" ry="33" cy="63" fill="url(#halo)"/><rect x="-56" y="-54" width="133" height="98" rx="11" fill="url(#sides)" stroke="#a8d7ff" stroke-width="3"/><rect x="-46" y="-44" width="113" height="74" rx="5" fill="#0e2753" stroke="none" stroke-width="2"/><path d="M-46 30v-74H67Z" fill="#204788" opacity=".6"/><path d="M-68 44H89L79 55H-59Z" stroke="#89bcfe" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M-7 47H29" stroke="#d3eaff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><g transform="translate(10 -6) scale(0.68)"><rect x="-31" y="-31" width="62" height="62" rx="18" fill="url(#mark)" stroke="none" stroke-width="2"/><path d="M-15 15 0-16 15 15M-9 6H9" stroke="white" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g><rect x="-85" y="-18" width="53" height="95" rx="10" fill="#0b2145" stroke="#bbdaff" stroke-width="3.5"/><rect x="-79" y="-11" width="41" height="79" rx="6" fill="url(#mark)" stroke="none" stroke-width="2"/><path d="M-64-7h11M-64 61h11" stroke="#cbe8ff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M-69 27l8 7 14-17" stroke="white" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="111" y="536" font-size="27" text-anchor="middle" font-weight="670" fill="#ecf6ff">Устройство</text>
+<text x="111" y="576" font-size="23" text-anchor="middle" font-weight="470" fill="#bbd1f1">Телефон, ПК</text>
+<text x="111" y="607" font-size="23" text-anchor="middle" font-weight="470" fill="#bbd1f1">или роутер</text>
+<g transform="translate(786 419) scale(1)">
   <ellipse rx="146" ry="73" cy="66" fill="url(#halo)"/>
   <ellipse rx="126" ry="61" cy="66" fill="none" stroke="#639ce5" opacity=".48"/>
   <ellipse rx="108" ry="52" cy="66" fill="none" stroke="#72b5ff" opacity=".4"/>
@@ -62,10 +76,20 @@
   <g transform="translate(0 -68) scale(1 .5) rotate(-30)" fill="none" stroke="#134ca4" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
    <path d="M-24 19 0-27 24 19M-16 5H16"/>
   </g>
-  <text y="184" font-size="33" font-weight="700" fill="#f3f8ff">Входной узел</text>
-  <text y="219" font-size="23" fill="#a9c5e9">Россия · Edge</text>
-</g>
- <g transform="translate(1270 281)">
+  </g>
+<text x="786" y="585" font-size="30" text-anchor="middle" font-weight="675" fill="#ecf6ff">Вход в России</text>
+<text x="786" y="623" font-size="24" text-anchor="middle" font-weight="500" fill="#bbd1f1">Правила Edge</text>
+<path d="M868 428H903V264Q903 254 915 254H1410Q1445 254 1445 288V351H1480" stroke="#70efd2" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M903 351H1445M903 448H1410Q1445 448 1445 413V351" stroke="#95b6e4" stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 10"/>
+<path d="M903 428V580Q903 596 920 596H1329" stroke="#6fb8ff" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="903" cy="428" r="8" fill="#14345c" stroke="#93c8ff" stroke-width="2.5"/>
+<circle cx="1445" cy="351" r="7" fill="#70efd2" stroke="none" stroke-width="2.5"/>
+<g transform="translate(955 254) scale(1)"><rect x="0" y="-35" width="434" height="70" rx="19" fill="url(#active)" stroke="#a0ffe9" stroke-width="2"/><circle cx="31" cy="0" r="13" fill="#0c514c" stroke="none" stroke-width="2.5"/><path d="M25 0l4 4 8-9" stroke="#a8ffe5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><text x="55" y="9" font-size="26" text-anchor="start" font-weight="680" fill="#073434">Hysteria2</text><text x="229" y="8" font-size="21" text-anchor="middle" font-weight="600" fill="#0b514a">UDP</text><path d="M279 -15v30" stroke="#25a693" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><text x="355" y="8" font-size="23" text-anchor="middle" font-weight="600" fill="#052f31">Основной</text></g>
+<g transform="translate(955 351) scale(1)"><rect x="0" y="-35" width="434" height="70" rx="19" fill="#142e53" stroke="#48698f" stroke-width="2"/><circle cx="31" cy="0" r="8" fill="none" stroke="#a0bfe5" stroke-width="2.5"/><text x="55" y="9" font-size="26" text-anchor="start" font-weight="680" fill="#ecf6ff">Trojan</text><text x="229" y="8" font-size="21" text-anchor="middle" font-weight="600" fill="#bbd1f1">TCP</text><path d="M279 -15v30" stroke="#426188" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><text x="355" y="8" font-size="23" text-anchor="middle" font-weight="600" fill="#ecf6ff">Резерв 1</text></g>
+<g transform="translate(955 448) scale(1)"><rect x="0" y="-35" width="434" height="70" rx="19" fill="#142e53" stroke="#48698f" stroke-width="2"/><circle cx="31" cy="0" r="8" fill="none" stroke="#a0bfe5" stroke-width="2.5"/><text x="55" y="9" font-size="26" text-anchor="start" font-weight="680" fill="#ecf6ff">AnyTLS</text><text x="229" y="8" font-size="21" text-anchor="middle" font-weight="600" fill="#bbd1f1">TCP</text><path d="M279 -15v30" stroke="#426188" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><text x="355" y="8" font-size="23" text-anchor="middle" font-weight="600" fill="#ecf6ff">Резерв 2</text></g>
+<g transform="translate(942 254) scale(1)"><path d="M-8 -9L1 0l-9 9" stroke="#70efd2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<g transform="translate(1410 254) scale(1)"><path d="M-8 -9L1 0l-9 9" stroke="#70efd2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<g transform="translate(1552 337) scale(0.87)">
   <ellipse rx="146" ry="73" cy="66" fill="url(#halo)"/>
   <ellipse rx="126" ry="61" cy="66" fill="none" stroke="#639ce5" opacity=".48"/>
   <ellipse rx="108" ry="52" cy="66" fill="none" stroke="#72b5ff" opacity=".4"/>
@@ -96,45 +120,15 @@
   <g transform="translate(0 -68) scale(1 .5) rotate(-30)" fill="none" stroke="#134ca4" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
    <circle r="26"/><ellipse rx="11" ry="26"/><path d="M-26 0H26"/>
   </g>
-  <text y="184" font-size="33" font-weight="700" fill="#f3f8ff">Внешний узел</text>
-  <text y="219" font-size="23" fill="#a9c5e9">Нидерланды · Exit</text>
-</g>
- <g transform="translate(720 183)">
-  <rect x="-247" y="-39" width="494" height="78" rx="22" fill="url(#active)" stroke="#b8ffef" stroke-width="2"/>
-  <g transform="translate(-207 0)">
-    <circle r="21" fill="#0c493f"/>
-    <path d="M-8 0l6 6 11-12" fill="none" stroke="#a2ffe4" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
   </g>
-  <text x="-170" y="10" font-size="30" text-anchor="start" font-weight="700" fill="#012c31">Hysteria2</text>
-  <text x="21" y="8" font-size="22" font-weight="600" fill="#08504b">UDP</text>
-  <path d="M79 -17v34" stroke="#27af9d" stroke-width="2"/>
-  <text x="160" y="8" font-size="23" font-weight="600" fill="#012c31">Основной</text>
-</g>
- <g transform="translate(720 297)">
-  <rect x="-247" y="-39" width="494" height="78" rx="22" fill="#132d52" stroke="#44618b" stroke-width="2"/>
-  <g transform="translate(-207 0)">
-    <circle r="21" fill="#24436c"/>
-    <path d="M-6-7v14M6-7v14" fill="none" stroke="#bed4fb" stroke-width="4" stroke-linecap="round"/>
-  </g>
-  <text x="-170" y="10" font-size="30" text-anchor="start" font-weight="700" fill="#e3efff">Trojan</text>
-  <text x="21" y="8" font-size="22" font-weight="600" fill="#b0c6eb">TCP</text>
-  <path d="M79 -17v34" stroke="#3e5a84" stroke-width="2"/>
-  <text x="160" y="8" font-size="23" font-weight="600" fill="#e3efff">Резерв 1</text>
-</g>
- <g transform="translate(720 411)">
-  <rect x="-247" y="-39" width="494" height="78" rx="22" fill="#132d52" stroke="#44618b" stroke-width="2"/>
-  <g transform="translate(-207 0)">
-    <circle r="21" fill="#24436c"/>
-    <path d="M-6-7v14M6-7v14" fill="none" stroke="#bed4fb" stroke-width="4" stroke-linecap="round"/>
-  </g>
-  <text x="-170" y="10" font-size="30" text-anchor="start" font-weight="700" fill="#e3efff">AnyTLS</text>
-  <text x="21" y="8" font-size="22" font-weight="600" fill="#b0c6eb">TCP</text>
-  <path d="M79 -17v34" stroke="#3e5a84" stroke-width="2"/>
-  <text x="160" y="8" font-size="23" font-weight="600" fill="#e3efff">Резерв 2</text>
-</g>
- <circle cx="276" cy="279" r="6" stroke="#8bffde" stroke-width="2" fill="#4df0c9"/><circle cx="276" cy="297" r="6" stroke="#86acdf" stroke-width="2" fill="#0c2142"/><circle cx="276" cy="315" r="6" stroke="#86acdf" stroke-width="2" fill="#0c2142"/>
- <circle cx="1164" cy="279" r="6" stroke="#8bffde" stroke-width="2" fill="#4df0c9"/><circle cx="1164" cy="297" r="6" stroke="#86acdf" stroke-width="2" fill="#0c2142"/><circle cx="1164" cy="315" r="6" stroke="#86acdf" stroke-width="2" fill="#0c2142"/>
- <text x="720" y="547" fill="#c0d5f4" font-size="24">При сбое новые соединения идут по следующему доступному каналу.</text>
- </g>
+<text x="1549" y="491" font-size="28" text-anchor="middle" font-weight="675" fill="#ecf6ff">Нидерланды</text>
+<text x="1549" y="528" font-size="23" text-anchor="middle" font-weight="500" fill="#bbd1f1">Внешний выход</text>
+<text x="1172" y="519" font-size="25" text-anchor="middle" font-weight="600" fill="#70efd2">Видео и музыка</text>
+<text x="1104" y="577" font-size="25" text-anchor="middle" font-weight="600" fill="#d6e7ff">Остальные сайты</text>
+<g transform="translate(1327 596) scale(1)"><path d="M-8 -9L1 0l-9 9" stroke="#6fb8ff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<g transform="translate(1387 602) scale(0.96)"><circle cx="0" cy="0" r="50" fill="#193d70" stroke="#426a9c" stroke-width="2.5"/><g stroke="#98cfff" stroke-width="3.5" fill="none"><circle r="31"/><ellipse rx="14" ry="31"/><path d="M-31 0H31M-26-18Q0-12 26-18M-26 18Q0 12 26 18"/></g></g>
+<text x="1453" y="613" font-size="26" text-anchor="start" font-weight="670" fill="#ecf6ff">Выход в России</text>
+<path d="M42 696H1638" stroke="#365379" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="840" y="755" font-size="26" text-anchor="middle" font-weight="500" fill="#d1e4ff">При сбое Edge переводит новые соединения на следующий доступный канал.</text>
 </g>
 </svg>

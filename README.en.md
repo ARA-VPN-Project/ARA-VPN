@@ -1,4 +1,7 @@
-<p align="center"><img src="docs/assets/hero.en.svg" width="1120" alt="Three links connect the same two nodes. Hysteria2 is primary, with Trojan and AnyTLS on standby in that order."></p>
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/assets/hero-mobile.en.svg">
+  <img src="docs/assets/hero.en.svg" width="100%" alt="Choose a protocol to reach the Russian entry. Traffic exits locally or takes one of three links to the Netherlands. Hysteria2 is primary. Trojan and AnyTLS are on standby.">
+</picture>
 
 <h1 align="center">ARA VPN</h1>
 <p align="center"><strong>Run your own VPN to reach blocked services</strong><br>One subscription for your phone and router. A separate route for each service.</p>
@@ -21,9 +24,13 @@ Start a video on your commute and finish it on your TV at home. Both devices can
 
 ## How traffic reaches a site
 
-![A phone or router connects to an entry in Russia. Video and music use the Dutch exit. Other sites use the local exit.](docs/assets/routes.en.svg)
+**1. Device → entry in Russia.** The user chooses a profile from the subscription. Here the phone connects using VLESS over TCP with TLS. Other enabled options, such as Hysteria2, are available in the app.
 
-The two servers in this example have three links. **Edge selects one for new connections.** While Hysteria2 over UDP is healthy, both TCP links remain on standby. If the primary fails, Trojan is next in line, followed by AnyTLS. You set the order.
+**2. Entry → website.** With the Server rules profile, Edge checks each destination against your rules. In this example, video and music use the exit in the Netherlands. Other sites see a Russian IP address.
+
+**3. Entry → remote exit.** The servers share three links. Edge selects one for new connections. The primary in this example is Hysteria2 over UDP. If it fails, Trojan is next, then AnyTLS, both over TCP. You set the order independently of the protocol on the phone.
+
+[Full diagram](docs/assets/hero.en.svg) · [Phone layout](docs/assets/hero-mobile.en.svg) · [Protocols by link](docs/PROTOCOLS.md)
 
 | Setup | What you need | What to check |
 | --- | --- | --- |
