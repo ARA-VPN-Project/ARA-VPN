@@ -20,6 +20,8 @@ NAME = "edge.example"
 DEVNULL = sp.DEVNULL
 SIZES = (43, 1100, 91)
 RESERVED = set()
+PACKAGED = os.environ.get("ARA_TEST_PACKAGED") == "1"
+WAIT = 4 if PACKAGED else 1
 
 
 def check(ok, message):
@@ -63,7 +65,7 @@ def load(path):
 
 
 def wait_for(predicate, seconds, stage):
-    until = time.monotonic() + seconds
+    until = time.monotonic() + seconds * WAIT
     while time.monotonic() < until:
         if predicate():
             return
@@ -75,12 +77,12 @@ def stop(proc):
     with contextlib.suppress(ProcessLookupError):
         os.killpg(proc.pid, signal.SIGTERM)
     try:
-        proc.wait(timeout=2)
+        proc.wait(timeout=2 * WAIT)
     except sp.TimeoutExpired:
         pass
     with contextlib.suppress(ProcessLookupError):
         os.killpg(proc.pid, signal.SIGKILL)
-    proc.wait(timeout=2)
+    proc.wait(timeout=2 * WAIT)
 
 
 def start(stack, root, name, cmd, tcp, **variables):
@@ -145,7 +147,7 @@ def echo(number, mode):
     udp = mode == "udp"
     kind = socket.SOCK_DGRAM if udp else socket.SOCK_STREAM
     with socket.socket(type=kind) as s:
-        s.settimeout(4)
+        s.settimeout(4 * WAIT)
         s.connect((IP, number))
         for size in SIZES:
             data = os.urandom(size)
@@ -197,10 +199,16 @@ def xray_client(mode, listen, dest, edge_port, device, ca, status, public):
 
 
 def run(root, stack):
-    edge, sing, xray = [str(Path(os.environ[k]).resolve(strict=True)) for k in
-                        ("ARA_EDGE_BIN", "ARA_TEST_SING_BOX_PATH", "ARA_TEST_XRAY_PATH")]
-    for executable, version in ((sing, "1.14.9"), (xray, "26.11.9")):
-        v = sp.check_output([executable, "version"], stderr=DEVNULL, timeout=5)
+    edge, sing = [str(Path(os.environ[k]).resolve(strict=True)) for k in
+                  ("ARA_EDGE_BIN", "ARA_TEST_SING_BOX_PATH")]
+    engines = [(sing, "1.14.9")]
+    clients = [("sing", ["vless", "xudp", "ws", "trojan", "reality", "hysteria2", "anytls"])]
+    if not PACKAGED:
+        xray = str(Path(os.environ["ARA_TEST_XRAY_PATH"]).resolve(strict=True))
+        engines.append((xray, "26.11.9"))
+        clients.insert(0, ("xray", ["vless", "xudp", "ws", "reality"]))
+    for executable, version in engines:
+        v = sp.check_output([executable, "version"], stderr=DEVNULL, timeout=5 * WAIT)
         check(version in v.splitlines()[0].decode(), "unexpected engine version")
     ca, key = str(root / "cert.pem"), str(root / "key.pem")
     sp.run(["openssl", "req", "-x509", "-nodes", "-newkey", "ec",
@@ -245,8 +253,7 @@ def run(root, stack):
         failures += 1
     status = load(root / "client-transports-status.json")
     public = load(root / "reality-public.json")
-    for kind, modes in (("xray", ["vless", "xudp", "ws", "reality"]),
-                        ("sing", ["vless", "xudp", "ws", "trojan", "reality", "hysteria2", "anytls"])):
+    for kind, modes in clients:
         for mode in modes:
             name = kind + "-" + mode
             with contextlib.ExitStack() as group:

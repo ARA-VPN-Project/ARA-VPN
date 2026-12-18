@@ -4,40 +4,112 @@
   "method": "union of embedded Go build information in all release Debian binaries; h1 verified module source archives",
   "binaries": [
     {
-      "binary": "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-      "sha256": "f377b19bdda996d3da17c43d5214681c5f7d5a8046e8e68ce5d782dcdeb76f05",
+      "binary": "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+      "sha256": "f7679728c6bbe4ac1dd1b1a676ddb4dbcfc8ef5858630c56dc4250a089c3ddf6",
       "toolchain": "go1.27.5",
-      "build_information": "\tpath\taravpn/cmd/ara-control\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tdep\trsc.io/qr\tv0.2.0\th1:6vBLea5/NRMVTz8V66gipeLycZMl/+UlFmk8DvqQ6WY=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n"
+      "build_information": "\tpath\taravpn/cmd/ara-control\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tdep\trsc.io/qr\tv0.2.0\th1:6vBLea5/NRMVTz8V66gipeLycZMl/+UlFmk8DvqQ6WY=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1"
     },
     {
-      "binary": "ara-edge_0.1.3_amd64.deb:usr/bin/ara-edge",
-      "sha256": "4eb6a7a3404f3cfdd8a6a51fc644248b9c7aa341c36d14bdb2141af03781b029",
+      "binary": "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+      "sha256": "34edfd04192cc792c132f6d6ad8336154e4ecf41c4ca9f9fd96b8fabdeefc06f",
       "toolchain": "go1.27.5",
-      "build_information": "\tpath\taravpn/cmd/ara-edge\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n"
+      "build_information": "\tpath\taravpn/cmd/ara-control\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tdep\trsc.io/qr\tv0.2.0\th1:6vBLea5/NRMVTz8V66gipeLycZMl/+UlFmk8DvqQ6WY=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=linux\n\tbuild\tGOARM64=v8.0"
     },
     {
-      "binary": "ara-edge_0.1.3_amd64.deb:usr/bin/ara-testpoint",
-      "sha256": "065466cf2044b54dc2b861fd492505905d2b3da002604d8649134e8efc904961",
+      "binary": "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+      "sha256": "e986a5537ff6d6016bf481b2c9d8a4a268983ea753dce4e615a54a2d80b2f757",
       "toolchain": "go1.27.5",
-      "build_information": "\tpath\taravpn/cmd/ara-testpoint\n\tmod\taravpn\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n"
+      "build_information": "\tpath\taravpn/cmd/ara-control\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tdep\trsc.io/qr\tv0.2.0\th1:6vBLea5/NRMVTz8V66gipeLycZMl/+UlFmk8DvqQ6WY=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm\n\tbuild\tGOOS=linux\n\tbuild\tGOARM=7"
     },
     {
-      "binary": "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box",
+      "binary": "ara-edge_0.1.4_amd64.deb:usr/bin/ara-edge",
+      "sha256": "0ced5df2b6df61a83607a32974e5087133f0439cd2f1125c12564ca9815e1bbe",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara-edge\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1"
+    },
+    {
+      "binary": "ara-edge_0.1.4_amd64.deb:usr/bin/ara-testpoint",
+      "sha256": "0c15fe2eb08af91b1a151303404aa9d6fb9ad06188a4fa1359a0cb219d62e9f0",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara-testpoint\n\tmod\taravpn\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1"
+    },
+    {
+      "binary": "ara-edge_0.1.4_arm64.deb:usr/bin/ara-edge",
+      "sha256": "36f14f3192b983471aea49c5b1267cf8efe4c368f391939ae06f04bda92b3ed7",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara-edge\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=linux\n\tbuild\tGOARM64=v8.0"
+    },
+    {
+      "binary": "ara-edge_0.1.4_arm64.deb:usr/bin/ara-testpoint",
+      "sha256": "587552f6e9be91f9e82af3abe51ab988b0a7f6cd239e3c7910720654216f48f4",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara-testpoint\n\tmod\taravpn\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=linux\n\tbuild\tGOARM64=v8.0"
+    },
+    {
+      "binary": "ara-edge_0.1.4_armhf.deb:usr/bin/ara-edge",
+      "sha256": "9a9398b0c8b9aeea32f16d6d33e26db9da6eb8b8e7f80405eb5676431eba4646",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara-edge\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm\n\tbuild\tGOOS=linux\n\tbuild\tGOARM=7"
+    },
+    {
+      "binary": "ara-edge_0.1.4_armhf.deb:usr/bin/ara-testpoint",
+      "sha256": "2ff95bd0723079ab39a7d7b91afe1b70530f28740eb9ec8119ef31bb08fb0aef",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara-testpoint\n\tmod\taravpn\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm\n\tbuild\tGOOS=linux\n\tbuild\tGOARM=7"
+    },
+    {
+      "binary": "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
       "sha256": "d5cae2bc0ef904293c19e4ab4d869740de121b4705bf5a7edc55fab620e266e9",
       "toolchain": "go1.27.5",
-      "build_information": "\tpath\tgithub.com/sagernet/sing-box/cmd/sing-box\n\tmod\tgithub.com/sagernet/sing-box\tv1.14.9\th1:q/CkUtdghc6I6zhb4NGQJXKgh/xxFS4iYZkCjvinzsI=\n\tdep\tgithub.com/ajg/form\tv1.5.1\th1:t9c7v8JUKu/XxOGBU0yjNpaMloxGEJhUkqFRq0ibGeU=\n\tdep\tgithub.com/andybalholm/brotli\tv1.2.7\th1:UgafRPGMam5ySHfRkhthMqOFA6IFoeF3D7mWIDLjG5A=\n\tdep\tgithub.com/anytls/sing-anytls\tv0.0.11\th1:w8e9Uj1oP3m4zxkyZDewPk0EcQbvVxb7Nn+rapEx4fc=\n\tdep\tgithub.com/caddyserver/certmagic\tv0.25.3-0.20260421143802-60d9d8b415d6\th1:LYSB6VgWzKtNrcxElw3c97BP40Oc7bizKxA9K1Vi/5k=\n\tdep\tgithub.com/caddyserver/zerossl\tv0.1.5\th1:dkvOjBAEEtY6LIGAHei7sw2UgqSD6TrWweXpV7lvEvE=\n\tdep\tgithub.com/clipperhouse/uax29/v2\tv2.2.0\th1:ChwIKnQN3kcZteTXMgb1wztSgaU+ZemkgWdohwgs8tY=\n\tdep\tgithub.com/coder/websocket\tv1.8.14\th1:9L0p0iKiNOibykf283eHkKUHHrpG7f65OE3BhhO7v9g=\n\tdep\tgithub.com/cretz/bine\tv0.2.0\th1:8GiDRGlTgz+o8H9DSnsl+5MeBK4HsExxgl6WgzOCuZo=\n\tdep\tgithub.com/database64128/netx-go\tv0.1.1\th1:dT5LG7Gs7zFZBthFBbzWE6K8wAHjSNAaK7wCYZT7NzM=\n\tdep\tgithub.com/database64128/tfo-go/v2\tv2.4.2\th1:qpOgakBbvU0gqCZG4eL9q40OvKr/jAItkmkoTGU55fs=\n\tdep\tgithub.com/florianl/go-nfqueue/v2\tv2.1.0\th1:Fywt30TY/evxyDySpXjxQ1jsRW7nQbLpOhELqpr4068=\n\tdep\tgithub.com/fsnotify/fsnotify\tv1.10.1\th1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=\n\tdep\tgithub.com/go-chi/chi/v5\tv5.5.0\th1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=\n\tdep\tgithub.com/go-chi/render\tv1.0.3\th1:AsXqd2a1/INaIfUSKq3G5uA8weYx20FOsM7uSoCyyt4=\n\tdep\tgithub.com/gobwas/httphead\tv0.1.0\th1:exrUm0f4YX0L7EBwZHuCF4GDp8aJfVeBrlLQrs6NqWU=\n\tdep\tgithub.com/gobwas/pool\tv0.2.1\th1:xfeeEhW7pwmX8nuLVlqbzVc7udMDrwetjEv+TZIz1og=\n\tdep\tgithub.com/godbus/dbus/v5\tv5.2.2\th1:TUR3TgtSVDmjiXOgAAyaZbYmIeP3DPkld3jgKGV8mXQ=\n\tdep\tgithub.com/gofrs/uuid/v5\tv5.5.1\th1:z1Ce19/JwNidXpy3tOQc3241lnJLKdKyq/xlNvlD4Ng=\n\tdep\tgithub.com/google/btree\tv1.1.3\th1:CVpQJjYgC4VbzxeGVHfvZrv1ctoYCAI8vbl07Fcxlyg=\n\tdep\tgithub.com/google/gopacket\tv1.1.19\th1:ves8RnFZPGiFnTS0uPQStjwru6uO6h+nlr9j6fL7kF8=\n\tdep\tgithub.com/hashicorp/yamux\tv0.1.2\th1:XtB8kyFOyHXYVFnwT5C3+Bdo8gArse7j2AQ0DA0Uey8=\n\tdep\tgithub.com/huin/goupnp\tv1.3.0\th1:UvLUlWDNpoUdYzb2TCn+MuTWtcjXKSza2n6CBdQ0xXc=\n\tdep\tgithub.com/insomniacslk/dhcp\tv0.0.0-20260719225207-c76316d4aa82\th1:y5aU8Uvl7eyM5WNgdQvRxbMJb+zo7pD+S72/Yo4pvnQ=\n\tdep\tgithub.com/jackpal/go-nat-pmp\tv1.0.2\th1:KzKSgb7qkJvOUTqYl9/Hg/me3pWgBmERKrTGD7BdWus=\n\tdep\tgithub.com/jsimonetti/rtnetlink\tv1.4.1\th1:JfD4jthWBqZMEffc5RjgmlzpYttAVw1sdnmiNaPO3hE=\n\tdep\tgithub.com/klauspost/compress\tv1.20.2\th1:v5tiZvm1KGLyg5d5oXdXe3lsSPrbEUiKoXGia//I7Qo=\n\tdep\tgithub.com/klauspost/cpuid/v2\tv2.3.0\th1:S4CRMLnYUhGeDFDqkGriYKdfoFlDnMtqTiI/sFzhA9Y=\n\tdep\tgithub.com/koron/go-ssdp\tv0.0.4\th1:1IDwrghSKYM7yLf7XCzbByg2sJ/JcNOZRXS2jczTwz0=\n\tdep\tgithub.com/libdns/acmedns\tv0.5.0\th1:5pRtmUj4Lb/QkNJSl1xgOGBUJTWW7RjpNaIhjpDXjPE=\n\tdep\tgithub.com/libdns/alidns\tv1.0.6\th1:/Ii428ty6WHFJmE24rZxq2taq++gh7rf9jhgLfp8PmM=\n\tdep\tgithub.com/libdns/cloudflare\tv0.2.2\th1:XWHv+C1dDcApqazlh08Q6pjytYLgR2a+Y3xrXFu0vsI=\n\tdep\tgithub.com/libdns/libdns\tv1.1.1\th1:wPrHrXILoSHKWJKGd0EiAVmiJbFShguILTg9leS/P/U=\n\tdep\tgithub.com/libp2p/go-nat\tv1.0.1-0.20250821073202-01afc089f138\th1:YohuNPT/1k3VcThCQlBZ43PCPWPfMRS1zcxWBF2SLK8=\n\tdep\tgithub.com/libp2p/go-netroute\tv0.2.1\th1:V8kVrpD8GK0Riv15/7VN6RbUQ3URNZVosw7H2v9tksU=\n\tdep\tgithub.com/logrusorgru/aurora\tv2.0.3+incompatible\th1:tOpm7WcpBTn4fjmVfgpQq0EfczGlG91VSDkswnjF5A8=\n\tdep\tgithub.com/mattn/go-runewidth\tv0.0.27\th1:Feg/Oou5zI/wnpgDF6omIU0OokC9GxLC/WRknhVlIR0=\n\tdep\tgithub.com/mdlayher/netlink\tv1.11.2\th1:HKh2jqe+omdSWcQ88nrT7INE61B0NXfiSPFdgL4YbNI=\n\tdep\tgithub.com/mdlayher/socket\tv0.6.0\th1:ScZPaAGyO1icQnbFrhPM8mnXyMu9qukC1K4ZoM2IQKU=\n\tdep\tgithub.com/metacubex/utls\tv1.9.0-alpha.1\th1:0tE4Pi5eoGnhEvS+ZZvVhEpZh5Ugo2nDQM+69g4SFaM=\n\tdep\tgithub.com/mholt/acmez/v3\tv3.1.6\th1:eGVQNObP0pBN4sxqrXeg7MYqTOWyoiYpQqITVWlrevk=\n\tdep\tgithub.com/miekg/dns\tv1.1.72\th1:vhmr+TF2A3tuoGNkLDFK9zi36F2LS+hKTRW0Uf8kbzI=\n\tdep\tgithub.com/oschwald/maxminddb-golang\tv1.13.1\th1:G3wwjdN9JmIK2o/ermkHM+98oX5fS+k5MbwsmL4MRQE=\n\tdep\tgithub.com/pierrec/lz4/v4\tv4.1.26\th1:GrpZw1gZttORinvzBdXPUXATeqlJjqUG/D87TKMnhjY=\n\tdep\tgithub.com/quic-go/qpack\tv0.6.0\th1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=\n\tdep\tgithub.com/sagernet/bbolt\tv0.0.0-20261124060517-2ab7bd6d2bff\th1:A3yzdwayzHZ9VW0HxDGar0T0XRzNZT6GZFxVFmcOXPs=\n\tdep\tgithub.com/sagernet/cors\tv1.2.1\th1:Cv5Z8y9YSD6Gm+qSpNrL3LO4lD3eQVvbFYJSG7JCMHQ=\n\tdep\tgithub.com/sagernet/fswatch\tv0.1.3-0.20261206004412-0f3da2cc8c36\th1:RY1J/BxUPPNspZmn/RXThfGIaKVsjeGzT721xHb9A4g=\n\tdep\tgithub.com/sagernet/gvisor\tv0.0.0-20260727.0-sing-box-mod.1\th1:IdQ7yTKkB2wv8txwshxUroPlO4npOYAV71xb7xQ7Lys=\n\tdep\tgithub.com/sagernet/netlink\tv0.0.0-20261125120807-b006b90aa077\th1:L1pxwVWz02wU/ojtL/TpR9jfT/LUsDlP7AoXrc2SX+0=\n\tdep\tgithub.com/sagernet/nftables\tv0.3.0-mod.4.0.20261114074246-0b310c3e010b\th1:dgnXJAbP71bzUrl31YvQNO3DGqQq20tz7h8MaroD4fY=\n\tdep\tgithub.com/sagernet/quic-go\tv0.61.0-sing-box-mod.16\th1:lbYSW7JcDaNnBKIc6x4c8FHGrQXQ9i5DuYXQrzbe5QA=\n\tdep\tgithub.com/sagernet/sing\tv0.9.7-0.20261206004712-46da6330808e\th1:pfN7zq3Xx+DZQwUMV3IPkk6MbENuHmlBpFofr32L3T8=\n\tdep\tgithub.com/sagernet/sing-mux\tv0.3.10-0.20261130041420-bc4e03cf6f04\th1:xlWv0DynYUx/8YSRTEmwMndKzwB/42TbACyPNKuFFYw=\n\tdep\tgithub.com/sagernet/sing-quic\tv0.7.2-0.20261207120018-a512d1004402\th1:u9bJHqVGlHXZSeMaluRpqzUzmuY5h+T3CUM/BXixEi0=\n\tdep\tgithub.com/sagernet/sing-shadowsocks\tv0.2.9-0.20260929204512-65740e0f0e3e\th1:LKgE/uuqp/D2kgxYViOz8vf4slaCUfpFywXjtuwD5gU=\n\tdep\tgithub.com/sagernet/sing-shadowsocks2\tv0.2.2-0.20261130040933-46f0d2cda3d6\th1:tsAY2wJFtiHSz43b/xomPtZ1C0EIRWPyz40ihbVkBts=\n\tdep\tgithub.com/sagernet/sing-shadowtls\tv0.2.2-0.20261130041900-48a23e99c5db\th1:dnRMVU7O6mcCe+NG7mQ2qefFfGrJ6XPkALBgKZpGcKg=\n\tdep\tgithub.com/sagernet/sing-snell\tv0.0.0-20261130040758-408285b2f496\th1:ZUGbEh1Kvhsv9rwc7usnGFClhcyn3irbP7/13yJa1k4=\n\tdep\tgithub.com/sagernet/sing-tun\tv0.9.7-0.20261210153310-9920e8469dfc\th1:ivB5O17InhtGqsQtdOWOO+4n1FzrjaX9QsqoSd+HVSw=\n\tdep\tgithub.com/sagernet/sing-vmess\tv0.2.9-0.20261130040717-f97239c0f17e\th1:jrWUeEsBpvIs3fSVfXUfLy3UbN0jPfgEqZbpptaLTiA=\n\tdep\tgithub.com/sagernet/smux\tv1.5.50-sing-box-mod.1\th1:XkJcivBC9V4wBjiGXIXZ229aZCU1hzcbp6kSkkyQ478=\n\tdep\tgithub.com/sagernet/wireguard-go\tv0.0.8-0.20261125120826-afd160a056dc\th1:ZRkrL6O1dSoCQxYY1URAMyyNZEuomM7DpAYJtpenG18=\n\tdep\tgithub.com/sagernet/ws\tv0.0.0-20231204124109-acfe8907c854\th1:6uUiZcDRnZSAegryaUGwPC/Fj13JSHwiTftrXhMmYOc=\n\tdep\tgithub.com/spf13/cobra\tv1.10.2\th1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=\n\tdep\tgithub.com/spf13/pflag\tv1.0.10\th1:4EBh2KAYBwaONj6b2Ye1GiHfwjqyROoF4RwYO+vPwFk=\n\tdep\tgithub.com/u-root/uio\tv0.0.0-20240224005618-d2acac8f3701\th1:pyC9PaHYZFgEKFdlp3G8RaCKgVpHZnecvArXvPXcFkM=\n\tdep\tgithub.com/vishvananda/netns\tv0.0.5\th1:DfiHV+j8bA32MFM7bfEunvT8IAqQ/NzSJHtcmW5zdEY=\n\tdep\tgithub.com/zeebo/blake3\tv0.2.4\th1:KYQPkhpRtcqh0ssGYcKLG1JYvddkEA8QwCM/yBqhaZI=\n\tdep\tgo.uber.org/multierr\tv1.11.0\th1:blXXJkSxSSfBVBlC76pxqeO+LN3aDfLQo+309xJstO0=\n\tdep\tgo.uber.org/zap\tv1.27.1\th1:08RqriUEv8+ArZRYSTXy1LeBScaMpVSTBhCeaZYfMYc=\n\tdep\tgo.uber.org/zap/exp\tv0.3.0\th1:6JYzdifzYkGmTdRR59oYH+Ng7k49H9qVpWwNSsGJj3U=\n\tdep\tgo4.org/netipx\tv0.0.0-20231129151722-fdeea329fbba\th1:0b9z3AuHCjxk0x/opv64kcgZLBseWJUpBw5I82+2U4M=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/exp\tv0.0.0-20260410095643-746e56fc9e2f\th1:W3F4c+6OLc6H2lb//N1q4WpJkhzJCK5J6kUi1NTVXfM=\n\tdep\tgolang.org/x/mod\tv0.44.0\th1:hg0fDBZ88WVX4qybWUskhnZCKlW/QT+FsC6RL0a8DhQ=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sync\tv0.25.0\th1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgolang.org/x/time\tv0.15.0\th1:bbrp8t3bGUeFOx08pvsMYRTCVSMk89u4tKbNOZbp88U=\n\tdep\tgolang.zx2c4.com/wireguard/wgctrl\tv0.0.0-20241231184526-a9ab2273dd10\th1:3GDAcqdIg1ozBNLgPy4SLT84nfcBjr6rhGtXYtrkWLU=\n\tdep\tgoogle.golang.org/genproto/googleapis/rpc\tv0.0.0-20260526163538-3dc84a4a5aaa\th1:mZHHdPZl0dbGHCflZgAq/Q468DWVFcU2whhB2KAo8fk=\n\tdep\tgoogle.golang.org/grpc\tv1.83.2\th1:EManeRomTObA0BU7I8vXgg/78uE5MJ9M8B39EX2WscU=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tlukechampine.com/blake3\tv1.3.0\th1:sJ3XhFINmHSrYCgl958hscfIa3bw8x4DqMP3u1YvoYE=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-tags=with_gvisor,with_quic,with_utls,with_wireguard,with_dhcp,with_acme,with_grpc,badlinkname,tfogo_checklinkname0\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n"
+      "build_information": "\tpath\tgithub.com/sagernet/sing-box/cmd/sing-box\n\tmod\tgithub.com/sagernet/sing-box\tv1.14.9\th1:q/CkUtdghc6I6zhb4NGQJXKgh/xxFS4iYZkCjvinzsI=\n\tdep\tgithub.com/ajg/form\tv1.5.1\th1:t9c7v8JUKu/XxOGBU0yjNpaMloxGEJhUkqFRq0ibGeU=\n\tdep\tgithub.com/andybalholm/brotli\tv1.2.7\th1:UgafRPGMam5ySHfRkhthMqOFA6IFoeF3D7mWIDLjG5A=\n\tdep\tgithub.com/anytls/sing-anytls\tv0.0.11\th1:w8e9Uj1oP3m4zxkyZDewPk0EcQbvVxb7Nn+rapEx4fc=\n\tdep\tgithub.com/caddyserver/certmagic\tv0.25.3-0.20260421143802-60d9d8b415d6\th1:LYSB6VgWzKtNrcxElw3c97BP40Oc7bizKxA9K1Vi/5k=\n\tdep\tgithub.com/caddyserver/zerossl\tv0.1.5\th1:dkvOjBAEEtY6LIGAHei7sw2UgqSD6TrWweXpV7lvEvE=\n\tdep\tgithub.com/clipperhouse/uax29/v2\tv2.2.0\th1:ChwIKnQN3kcZteTXMgb1wztSgaU+ZemkgWdohwgs8tY=\n\tdep\tgithub.com/coder/websocket\tv1.8.14\th1:9L0p0iKiNOibykf283eHkKUHHrpG7f65OE3BhhO7v9g=\n\tdep\tgithub.com/cretz/bine\tv0.2.0\th1:8GiDRGlTgz+o8H9DSnsl+5MeBK4HsExxgl6WgzOCuZo=\n\tdep\tgithub.com/database64128/netx-go\tv0.1.1\th1:dT5LG7Gs7zFZBthFBbzWE6K8wAHjSNAaK7wCYZT7NzM=\n\tdep\tgithub.com/database64128/tfo-go/v2\tv2.4.2\th1:qpOgakBbvU0gqCZG4eL9q40OvKr/jAItkmkoTGU55fs=\n\tdep\tgithub.com/florianl/go-nfqueue/v2\tv2.1.0\th1:Fywt30TY/evxyDySpXjxQ1jsRW7nQbLpOhELqpr4068=\n\tdep\tgithub.com/fsnotify/fsnotify\tv1.10.1\th1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=\n\tdep\tgithub.com/go-chi/chi/v5\tv5.5.0\th1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=\n\tdep\tgithub.com/go-chi/render\tv1.0.3\th1:AsXqd2a1/INaIfUSKq3G5uA8weYx20FOsM7uSoCyyt4=\n\tdep\tgithub.com/gobwas/httphead\tv0.1.0\th1:exrUm0f4YX0L7EBwZHuCF4GDp8aJfVeBrlLQrs6NqWU=\n\tdep\tgithub.com/gobwas/pool\tv0.2.1\th1:xfeeEhW7pwmX8nuLVlqbzVc7udMDrwetjEv+TZIz1og=\n\tdep\tgithub.com/godbus/dbus/v5\tv5.2.2\th1:TUR3TgtSVDmjiXOgAAyaZbYmIeP3DPkld3jgKGV8mXQ=\n\tdep\tgithub.com/gofrs/uuid/v5\tv5.5.1\th1:z1Ce19/JwNidXpy3tOQc3241lnJLKdKyq/xlNvlD4Ng=\n\tdep\tgithub.com/google/btree\tv1.1.3\th1:CVpQJjYgC4VbzxeGVHfvZrv1ctoYCAI8vbl07Fcxlyg=\n\tdep\tgithub.com/google/gopacket\tv1.1.19\th1:ves8RnFZPGiFnTS0uPQStjwru6uO6h+nlr9j6fL7kF8=\n\tdep\tgithub.com/hashicorp/yamux\tv0.1.2\th1:XtB8kyFOyHXYVFnwT5C3+Bdo8gArse7j2AQ0DA0Uey8=\n\tdep\tgithub.com/huin/goupnp\tv1.3.0\th1:UvLUlWDNpoUdYzb2TCn+MuTWtcjXKSza2n6CBdQ0xXc=\n\tdep\tgithub.com/insomniacslk/dhcp\tv0.0.0-20260719225207-c76316d4aa82\th1:y5aU8Uvl7eyM5WNgdQvRxbMJb+zo7pD+S72/Yo4pvnQ=\n\tdep\tgithub.com/jackpal/go-nat-pmp\tv1.0.2\th1:KzKSgb7qkJvOUTqYl9/Hg/me3pWgBmERKrTGD7BdWus=\n\tdep\tgithub.com/jsimonetti/rtnetlink\tv1.4.1\th1:JfD4jthWBqZMEffc5RjgmlzpYttAVw1sdnmiNaPO3hE=\n\tdep\tgithub.com/klauspost/compress\tv1.20.2\th1:v5tiZvm1KGLyg5d5oXdXe3lsSPrbEUiKoXGia//I7Qo=\n\tdep\tgithub.com/klauspost/cpuid/v2\tv2.3.0\th1:S4CRMLnYUhGeDFDqkGriYKdfoFlDnMtqTiI/sFzhA9Y=\n\tdep\tgithub.com/koron/go-ssdp\tv0.0.4\th1:1IDwrghSKYM7yLf7XCzbByg2sJ/JcNOZRXS2jczTwz0=\n\tdep\tgithub.com/libdns/acmedns\tv0.5.0\th1:5pRtmUj4Lb/QkNJSl1xgOGBUJTWW7RjpNaIhjpDXjPE=\n\tdep\tgithub.com/libdns/alidns\tv1.0.6\th1:/Ii428ty6WHFJmE24rZxq2taq++gh7rf9jhgLfp8PmM=\n\tdep\tgithub.com/libdns/cloudflare\tv0.2.2\th1:XWHv+C1dDcApqazlh08Q6pjytYLgR2a+Y3xrXFu0vsI=\n\tdep\tgithub.com/libdns/libdns\tv1.1.1\th1:wPrHrXILoSHKWJKGd0EiAVmiJbFShguILTg9leS/P/U=\n\tdep\tgithub.com/libp2p/go-nat\tv1.0.1-0.20250821073202-01afc089f138\th1:YohuNPT/1k3VcThCQlBZ43PCPWPfMRS1zcxWBF2SLK8=\n\tdep\tgithub.com/libp2p/go-netroute\tv0.2.1\th1:V8kVrpD8GK0Riv15/7VN6RbUQ3URNZVosw7H2v9tksU=\n\tdep\tgithub.com/logrusorgru/aurora\tv2.0.3+incompatible\th1:tOpm7WcpBTn4fjmVfgpQq0EfczGlG91VSDkswnjF5A8=\n\tdep\tgithub.com/mattn/go-runewidth\tv0.0.27\th1:Feg/Oou5zI/wnpgDF6omIU0OokC9GxLC/WRknhVlIR0=\n\tdep\tgithub.com/mdlayher/netlink\tv1.11.2\th1:HKh2jqe+omdSWcQ88nrT7INE61B0NXfiSPFdgL4YbNI=\n\tdep\tgithub.com/mdlayher/socket\tv0.6.0\th1:ScZPaAGyO1icQnbFrhPM8mnXyMu9qukC1K4ZoM2IQKU=\n\tdep\tgithub.com/metacubex/utls\tv1.9.0-alpha.1\th1:0tE4Pi5eoGnhEvS+ZZvVhEpZh5Ugo2nDQM+69g4SFaM=\n\tdep\tgithub.com/mholt/acmez/v3\tv3.1.6\th1:eGVQNObP0pBN4sxqrXeg7MYqTOWyoiYpQqITVWlrevk=\n\tdep\tgithub.com/miekg/dns\tv1.1.72\th1:vhmr+TF2A3tuoGNkLDFK9zi36F2LS+hKTRW0Uf8kbzI=\n\tdep\tgithub.com/oschwald/maxminddb-golang\tv1.13.1\th1:G3wwjdN9JmIK2o/ermkHM+98oX5fS+k5MbwsmL4MRQE=\n\tdep\tgithub.com/pierrec/lz4/v4\tv4.1.26\th1:GrpZw1gZttORinvzBdXPUXATeqlJjqUG/D87TKMnhjY=\n\tdep\tgithub.com/quic-go/qpack\tv0.6.0\th1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=\n\tdep\tgithub.com/sagernet/bbolt\tv0.0.0-20261124060517-2ab7bd6d2bff\th1:A3yzdwayzHZ9VW0HxDGar0T0XRzNZT6GZFxVFmcOXPs=\n\tdep\tgithub.com/sagernet/cors\tv1.2.1\th1:Cv5Z8y9YSD6Gm+qSpNrL3LO4lD3eQVvbFYJSG7JCMHQ=\n\tdep\tgithub.com/sagernet/fswatch\tv0.1.3-0.20261206004412-0f3da2cc8c36\th1:RY1J/BxUPPNspZmn/RXThfGIaKVsjeGzT721xHb9A4g=\n\tdep\tgithub.com/sagernet/gvisor\tv0.0.0-20260727.0-sing-box-mod.1\th1:IdQ7yTKkB2wv8txwshxUroPlO4npOYAV71xb7xQ7Lys=\n\tdep\tgithub.com/sagernet/netlink\tv0.0.0-20261125120807-b006b90aa077\th1:L1pxwVWz02wU/ojtL/TpR9jfT/LUsDlP7AoXrc2SX+0=\n\tdep\tgithub.com/sagernet/nftables\tv0.3.0-mod.4.0.20261114074246-0b310c3e010b\th1:dgnXJAbP71bzUrl31YvQNO3DGqQq20tz7h8MaroD4fY=\n\tdep\tgithub.com/sagernet/quic-go\tv0.61.0-sing-box-mod.16\th1:lbYSW7JcDaNnBKIc6x4c8FHGrQXQ9i5DuYXQrzbe5QA=\n\tdep\tgithub.com/sagernet/sing\tv0.9.7-0.20261206004712-46da6330808e\th1:pfN7zq3Xx+DZQwUMV3IPkk6MbENuHmlBpFofr32L3T8=\n\tdep\tgithub.com/sagernet/sing-mux\tv0.3.10-0.20261130041420-bc4e03cf6f04\th1:xlWv0DynYUx/8YSRTEmwMndKzwB/42TbACyPNKuFFYw=\n\tdep\tgithub.com/sagernet/sing-quic\tv0.7.2-0.20261207120018-a512d1004402\th1:u9bJHqVGlHXZSeMaluRpqzUzmuY5h+T3CUM/BXixEi0=\n\tdep\tgithub.com/sagernet/sing-shadowsocks\tv0.2.9-0.20260929204512-65740e0f0e3e\th1:LKgE/uuqp/D2kgxYViOz8vf4slaCUfpFywXjtuwD5gU=\n\tdep\tgithub.com/sagernet/sing-shadowsocks2\tv0.2.2-0.20261130040933-46f0d2cda3d6\th1:tsAY2wJFtiHSz43b/xomPtZ1C0EIRWPyz40ihbVkBts=\n\tdep\tgithub.com/sagernet/sing-shadowtls\tv0.2.2-0.20261130041900-48a23e99c5db\th1:dnRMVU7O6mcCe+NG7mQ2qefFfGrJ6XPkALBgKZpGcKg=\n\tdep\tgithub.com/sagernet/sing-snell\tv0.0.0-20261130040758-408285b2f496\th1:ZUGbEh1Kvhsv9rwc7usnGFClhcyn3irbP7/13yJa1k4=\n\tdep\tgithub.com/sagernet/sing-tun\tv0.9.7-0.20261210153310-9920e8469dfc\th1:ivB5O17InhtGqsQtdOWOO+4n1FzrjaX9QsqoSd+HVSw=\n\tdep\tgithub.com/sagernet/sing-vmess\tv0.2.9-0.20261130040717-f97239c0f17e\th1:jrWUeEsBpvIs3fSVfXUfLy3UbN0jPfgEqZbpptaLTiA=\n\tdep\tgithub.com/sagernet/smux\tv1.5.50-sing-box-mod.1\th1:XkJcivBC9V4wBjiGXIXZ229aZCU1hzcbp6kSkkyQ478=\n\tdep\tgithub.com/sagernet/wireguard-go\tv0.0.8-0.20261125120826-afd160a056dc\th1:ZRkrL6O1dSoCQxYY1URAMyyNZEuomM7DpAYJtpenG18=\n\tdep\tgithub.com/sagernet/ws\tv0.0.0-20231204124109-acfe8907c854\th1:6uUiZcDRnZSAegryaUGwPC/Fj13JSHwiTftrXhMmYOc=\n\tdep\tgithub.com/spf13/cobra\tv1.10.2\th1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=\n\tdep\tgithub.com/spf13/pflag\tv1.0.10\th1:4EBh2KAYBwaONj6b2Ye1GiHfwjqyROoF4RwYO+vPwFk=\n\tdep\tgithub.com/u-root/uio\tv0.0.0-20240224005618-d2acac8f3701\th1:pyC9PaHYZFgEKFdlp3G8RaCKgVpHZnecvArXvPXcFkM=\n\tdep\tgithub.com/vishvananda/netns\tv0.0.5\th1:DfiHV+j8bA32MFM7bfEunvT8IAqQ/NzSJHtcmW5zdEY=\n\tdep\tgithub.com/zeebo/blake3\tv0.2.4\th1:KYQPkhpRtcqh0ssGYcKLG1JYvddkEA8QwCM/yBqhaZI=\n\tdep\tgo.uber.org/multierr\tv1.11.0\th1:blXXJkSxSSfBVBlC76pxqeO+LN3aDfLQo+309xJstO0=\n\tdep\tgo.uber.org/zap\tv1.27.1\th1:08RqriUEv8+ArZRYSTXy1LeBScaMpVSTBhCeaZYfMYc=\n\tdep\tgo.uber.org/zap/exp\tv0.3.0\th1:6JYzdifzYkGmTdRR59oYH+Ng7k49H9qVpWwNSsGJj3U=\n\tdep\tgo4.org/netipx\tv0.0.0-20231129151722-fdeea329fbba\th1:0b9z3AuHCjxk0x/opv64kcgZLBseWJUpBw5I82+2U4M=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/exp\tv0.0.0-20260410095643-746e56fc9e2f\th1:W3F4c+6OLc6H2lb//N1q4WpJkhzJCK5J6kUi1NTVXfM=\n\tdep\tgolang.org/x/mod\tv0.44.0\th1:hg0fDBZ88WVX4qybWUskhnZCKlW/QT+FsC6RL0a8DhQ=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sync\tv0.25.0\th1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgolang.org/x/time\tv0.15.0\th1:bbrp8t3bGUeFOx08pvsMYRTCVSMk89u4tKbNOZbp88U=\n\tdep\tgolang.zx2c4.com/wireguard/wgctrl\tv0.0.0-20241231184526-a9ab2273dd10\th1:3GDAcqdIg1ozBNLgPy4SLT84nfcBjr6rhGtXYtrkWLU=\n\tdep\tgoogle.golang.org/genproto/googleapis/rpc\tv0.0.0-20260526163538-3dc84a4a5aaa\th1:mZHHdPZl0dbGHCflZgAq/Q468DWVFcU2whhB2KAo8fk=\n\tdep\tgoogle.golang.org/grpc\tv1.83.2\th1:EManeRomTObA0BU7I8vXgg/78uE5MJ9M8B39EX2WscU=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tlukechampine.com/blake3\tv1.3.0\th1:sJ3XhFINmHSrYCgl958hscfIa3bw8x4DqMP3u1YvoYE=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-tags=with_gvisor,with_quic,with_utls,with_wireguard,with_dhcp,with_acme,with_grpc,badlinkname,tfogo_checklinkname0\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1"
     },
     {
-      "binary": "ara_0.1.3_amd64.deb:usr/bin/ara",
-      "sha256": "a9164bc37147ab5e501a37d75a736fa1f249a666023b3b3f593f1d4659509ebc",
+      "binary": "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+      "sha256": "5f512524c219623d94831b7a5e30e56cee31d6f6edadf122ecfb32e597a2d4ae",
       "toolchain": "go1.27.5",
-      "build_information": "\tpath\taravpn/cmd/ara\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tdep\trsc.io/qr\tv0.2.0\th1:6vBLea5/NRMVTz8V66gipeLycZMl/+UlFmk8DvqQ6WY=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n"
+      "build_information": "\tpath\tgithub.com/sagernet/sing-box/cmd/sing-box\n\tmod\tgithub.com/sagernet/sing-box\tv1.14.9\th1:q/CkUtdghc6I6zhb4NGQJXKgh/xxFS4iYZkCjvinzsI=\n\tdep\tgithub.com/ajg/form\tv1.5.1\th1:t9c7v8JUKu/XxOGBU0yjNpaMloxGEJhUkqFRq0ibGeU=\n\tdep\tgithub.com/andybalholm/brotli\tv1.2.7\th1:UgafRPGMam5ySHfRkhthMqOFA6IFoeF3D7mWIDLjG5A=\n\tdep\tgithub.com/anytls/sing-anytls\tv0.0.11\th1:w8e9Uj1oP3m4zxkyZDewPk0EcQbvVxb7Nn+rapEx4fc=\n\tdep\tgithub.com/caddyserver/certmagic\tv0.25.3-0.20260421143802-60d9d8b415d6\th1:LYSB6VgWzKtNrcxElw3c97BP40Oc7bizKxA9K1Vi/5k=\n\tdep\tgithub.com/caddyserver/zerossl\tv0.1.5\th1:dkvOjBAEEtY6LIGAHei7sw2UgqSD6TrWweXpV7lvEvE=\n\tdep\tgithub.com/clipperhouse/uax29/v2\tv2.2.0\th1:ChwIKnQN3kcZteTXMgb1wztSgaU+ZemkgWdohwgs8tY=\n\tdep\tgithub.com/coder/websocket\tv1.8.14\th1:9L0p0iKiNOibykf283eHkKUHHrpG7f65OE3BhhO7v9g=\n\tdep\tgithub.com/cretz/bine\tv0.2.0\th1:8GiDRGlTgz+o8H9DSnsl+5MeBK4HsExxgl6WgzOCuZo=\n\tdep\tgithub.com/database64128/netx-go\tv0.1.1\th1:dT5LG7Gs7zFZBthFBbzWE6K8wAHjSNAaK7wCYZT7NzM=\n\tdep\tgithub.com/database64128/tfo-go/v2\tv2.4.2\th1:qpOgakBbvU0gqCZG4eL9q40OvKr/jAItkmkoTGU55fs=\n\tdep\tgithub.com/florianl/go-nfqueue/v2\tv2.1.0\th1:Fywt30TY/evxyDySpXjxQ1jsRW7nQbLpOhELqpr4068=\n\tdep\tgithub.com/fsnotify/fsnotify\tv1.10.1\th1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=\n\tdep\tgithub.com/go-chi/chi/v5\tv5.5.0\th1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=\n\tdep\tgithub.com/go-chi/render\tv1.0.3\th1:AsXqd2a1/INaIfUSKq3G5uA8weYx20FOsM7uSoCyyt4=\n\tdep\tgithub.com/gobwas/httphead\tv0.1.0\th1:exrUm0f4YX0L7EBwZHuCF4GDp8aJfVeBrlLQrs6NqWU=\n\tdep\tgithub.com/gobwas/pool\tv0.2.1\th1:xfeeEhW7pwmX8nuLVlqbzVc7udMDrwetjEv+TZIz1og=\n\tdep\tgithub.com/godbus/dbus/v5\tv5.2.2\th1:TUR3TgtSVDmjiXOgAAyaZbYmIeP3DPkld3jgKGV8mXQ=\n\tdep\tgithub.com/gofrs/uuid/v5\tv5.5.1\th1:z1Ce19/JwNidXpy3tOQc3241lnJLKdKyq/xlNvlD4Ng=\n\tdep\tgithub.com/google/btree\tv1.1.3\th1:CVpQJjYgC4VbzxeGVHfvZrv1ctoYCAI8vbl07Fcxlyg=\n\tdep\tgithub.com/google/gopacket\tv1.1.19\th1:ves8RnFZPGiFnTS0uPQStjwru6uO6h+nlr9j6fL7kF8=\n\tdep\tgithub.com/hashicorp/yamux\tv0.1.2\th1:XtB8kyFOyHXYVFnwT5C3+Bdo8gArse7j2AQ0DA0Uey8=\n\tdep\tgithub.com/huin/goupnp\tv1.3.0\th1:UvLUlWDNpoUdYzb2TCn+MuTWtcjXKSza2n6CBdQ0xXc=\n\tdep\tgithub.com/insomniacslk/dhcp\tv0.0.0-20260719225207-c76316d4aa82\th1:y5aU8Uvl7eyM5WNgdQvRxbMJb+zo7pD+S72/Yo4pvnQ=\n\tdep\tgithub.com/jackpal/go-nat-pmp\tv1.0.2\th1:KzKSgb7qkJvOUTqYl9/Hg/me3pWgBmERKrTGD7BdWus=\n\tdep\tgithub.com/jsimonetti/rtnetlink\tv1.4.1\th1:JfD4jthWBqZMEffc5RjgmlzpYttAVw1sdnmiNaPO3hE=\n\tdep\tgithub.com/klauspost/compress\tv1.20.2\th1:v5tiZvm1KGLyg5d5oXdXe3lsSPrbEUiKoXGia//I7Qo=\n\tdep\tgithub.com/klauspost/cpuid/v2\tv2.3.0\th1:S4CRMLnYUhGeDFDqkGriYKdfoFlDnMtqTiI/sFzhA9Y=\n\tdep\tgithub.com/koron/go-ssdp\tv0.0.4\th1:1IDwrghSKYM7yLf7XCzbByg2sJ/JcNOZRXS2jczTwz0=\n\tdep\tgithub.com/libdns/acmedns\tv0.5.0\th1:5pRtmUj4Lb/QkNJSl1xgOGBUJTWW7RjpNaIhjpDXjPE=\n\tdep\tgithub.com/libdns/alidns\tv1.0.6\th1:/Ii428ty6WHFJmE24rZxq2taq++gh7rf9jhgLfp8PmM=\n\tdep\tgithub.com/libdns/cloudflare\tv0.2.2\th1:XWHv+C1dDcApqazlh08Q6pjytYLgR2a+Y3xrXFu0vsI=\n\tdep\tgithub.com/libdns/libdns\tv1.1.1\th1:wPrHrXILoSHKWJKGd0EiAVmiJbFShguILTg9leS/P/U=\n\tdep\tgithub.com/libp2p/go-nat\tv1.0.1-0.20250821073202-01afc089f138\th1:YohuNPT/1k3VcThCQlBZ43PCPWPfMRS1zcxWBF2SLK8=\n\tdep\tgithub.com/libp2p/go-netroute\tv0.2.1\th1:V8kVrpD8GK0Riv15/7VN6RbUQ3URNZVosw7H2v9tksU=\n\tdep\tgithub.com/logrusorgru/aurora\tv2.0.3+incompatible\th1:tOpm7WcpBTn4fjmVfgpQq0EfczGlG91VSDkswnjF5A8=\n\tdep\tgithub.com/mattn/go-runewidth\tv0.0.27\th1:Feg/Oou5zI/wnpgDF6omIU0OokC9GxLC/WRknhVlIR0=\n\tdep\tgithub.com/mdlayher/netlink\tv1.11.2\th1:HKh2jqe+omdSWcQ88nrT7INE61B0NXfiSPFdgL4YbNI=\n\tdep\tgithub.com/mdlayher/socket\tv0.6.0\th1:ScZPaAGyO1icQnbFrhPM8mnXyMu9qukC1K4ZoM2IQKU=\n\tdep\tgithub.com/metacubex/utls\tv1.9.0-alpha.1\th1:0tE4Pi5eoGnhEvS+ZZvVhEpZh5Ugo2nDQM+69g4SFaM=\n\tdep\tgithub.com/mholt/acmez/v3\tv3.1.6\th1:eGVQNObP0pBN4sxqrXeg7MYqTOWyoiYpQqITVWlrevk=\n\tdep\tgithub.com/miekg/dns\tv1.1.72\th1:vhmr+TF2A3tuoGNkLDFK9zi36F2LS+hKTRW0Uf8kbzI=\n\tdep\tgithub.com/oschwald/maxminddb-golang\tv1.13.1\th1:G3wwjdN9JmIK2o/ermkHM+98oX5fS+k5MbwsmL4MRQE=\n\tdep\tgithub.com/pierrec/lz4/v4\tv4.1.26\th1:GrpZw1gZttORinvzBdXPUXATeqlJjqUG/D87TKMnhjY=\n\tdep\tgithub.com/quic-go/qpack\tv0.6.0\th1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=\n\tdep\tgithub.com/sagernet/bbolt\tv0.0.0-20261124060517-2ab7bd6d2bff\th1:A3yzdwayzHZ9VW0HxDGar0T0XRzNZT6GZFxVFmcOXPs=\n\tdep\tgithub.com/sagernet/cors\tv1.2.1\th1:Cv5Z8y9YSD6Gm+qSpNrL3LO4lD3eQVvbFYJSG7JCMHQ=\n\tdep\tgithub.com/sagernet/fswatch\tv0.1.3-0.20261206004412-0f3da2cc8c36\th1:RY1J/BxUPPNspZmn/RXThfGIaKVsjeGzT721xHb9A4g=\n\tdep\tgithub.com/sagernet/gvisor\tv0.0.0-20260727.0-sing-box-mod.1\th1:IdQ7yTKkB2wv8txwshxUroPlO4npOYAV71xb7xQ7Lys=\n\tdep\tgithub.com/sagernet/netlink\tv0.0.0-20261125120807-b006b90aa077\th1:L1pxwVWz02wU/ojtL/TpR9jfT/LUsDlP7AoXrc2SX+0=\n\tdep\tgithub.com/sagernet/nftables\tv0.3.0-mod.4.0.20261114074246-0b310c3e010b\th1:dgnXJAbP71bzUrl31YvQNO3DGqQq20tz7h8MaroD4fY=\n\tdep\tgithub.com/sagernet/quic-go\tv0.61.0-sing-box-mod.16\th1:lbYSW7JcDaNnBKIc6x4c8FHGrQXQ9i5DuYXQrzbe5QA=\n\tdep\tgithub.com/sagernet/sing\tv0.9.7-0.20261206004712-46da6330808e\th1:pfN7zq3Xx+DZQwUMV3IPkk6MbENuHmlBpFofr32L3T8=\n\tdep\tgithub.com/sagernet/sing-mux\tv0.3.10-0.20261130041420-bc4e03cf6f04\th1:xlWv0DynYUx/8YSRTEmwMndKzwB/42TbACyPNKuFFYw=\n\tdep\tgithub.com/sagernet/sing-quic\tv0.7.2-0.20261207120018-a512d1004402\th1:u9bJHqVGlHXZSeMaluRpqzUzmuY5h+T3CUM/BXixEi0=\n\tdep\tgithub.com/sagernet/sing-shadowsocks\tv0.2.9-0.20260929204512-65740e0f0e3e\th1:LKgE/uuqp/D2kgxYViOz8vf4slaCUfpFywXjtuwD5gU=\n\tdep\tgithub.com/sagernet/sing-shadowsocks2\tv0.2.2-0.20261130040933-46f0d2cda3d6\th1:tsAY2wJFtiHSz43b/xomPtZ1C0EIRWPyz40ihbVkBts=\n\tdep\tgithub.com/sagernet/sing-shadowtls\tv0.2.2-0.20261130041900-48a23e99c5db\th1:dnRMVU7O6mcCe+NG7mQ2qefFfGrJ6XPkALBgKZpGcKg=\n\tdep\tgithub.com/sagernet/sing-snell\tv0.0.0-20261130040758-408285b2f496\th1:ZUGbEh1Kvhsv9rwc7usnGFClhcyn3irbP7/13yJa1k4=\n\tdep\tgithub.com/sagernet/sing-tun\tv0.9.7-0.20261210153310-9920e8469dfc\th1:ivB5O17InhtGqsQtdOWOO+4n1FzrjaX9QsqoSd+HVSw=\n\tdep\tgithub.com/sagernet/sing-vmess\tv0.2.9-0.20261130040717-f97239c0f17e\th1:jrWUeEsBpvIs3fSVfXUfLy3UbN0jPfgEqZbpptaLTiA=\n\tdep\tgithub.com/sagernet/smux\tv1.5.50-sing-box-mod.1\th1:XkJcivBC9V4wBjiGXIXZ229aZCU1hzcbp6kSkkyQ478=\n\tdep\tgithub.com/sagernet/wireguard-go\tv0.0.8-0.20261125120826-afd160a056dc\th1:ZRkrL6O1dSoCQxYY1URAMyyNZEuomM7DpAYJtpenG18=\n\tdep\tgithub.com/sagernet/ws\tv0.0.0-20231204124109-acfe8907c854\th1:6uUiZcDRnZSAegryaUGwPC/Fj13JSHwiTftrXhMmYOc=\n\tdep\tgithub.com/spf13/cobra\tv1.10.2\th1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=\n\tdep\tgithub.com/spf13/pflag\tv1.0.10\th1:4EBh2KAYBwaONj6b2Ye1GiHfwjqyROoF4RwYO+vPwFk=\n\tdep\tgithub.com/u-root/uio\tv0.0.0-20240224005618-d2acac8f3701\th1:pyC9PaHYZFgEKFdlp3G8RaCKgVpHZnecvArXvPXcFkM=\n\tdep\tgithub.com/vishvananda/netns\tv0.0.5\th1:DfiHV+j8bA32MFM7bfEunvT8IAqQ/NzSJHtcmW5zdEY=\n\tdep\tgithub.com/zeebo/blake3\tv0.2.4\th1:KYQPkhpRtcqh0ssGYcKLG1JYvddkEA8QwCM/yBqhaZI=\n\tdep\tgo.uber.org/multierr\tv1.11.0\th1:blXXJkSxSSfBVBlC76pxqeO+LN3aDfLQo+309xJstO0=\n\tdep\tgo.uber.org/zap\tv1.27.1\th1:08RqriUEv8+ArZRYSTXy1LeBScaMpVSTBhCeaZYfMYc=\n\tdep\tgo.uber.org/zap/exp\tv0.3.0\th1:6JYzdifzYkGmTdRR59oYH+Ng7k49H9qVpWwNSsGJj3U=\n\tdep\tgo4.org/netipx\tv0.0.0-20231129151722-fdeea329fbba\th1:0b9z3AuHCjxk0x/opv64kcgZLBseWJUpBw5I82+2U4M=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/exp\tv0.0.0-20260410095643-746e56fc9e2f\th1:W3F4c+6OLc6H2lb//N1q4WpJkhzJCK5J6kUi1NTVXfM=\n\tdep\tgolang.org/x/mod\tv0.44.0\th1:hg0fDBZ88WVX4qybWUskhnZCKlW/QT+FsC6RL0a8DhQ=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sync\tv0.25.0\th1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgolang.org/x/time\tv0.15.0\th1:bbrp8t3bGUeFOx08pvsMYRTCVSMk89u4tKbNOZbp88U=\n\tdep\tgolang.zx2c4.com/wireguard/wgctrl\tv0.0.0-20241231184526-a9ab2273dd10\th1:3GDAcqdIg1ozBNLgPy4SLT84nfcBjr6rhGtXYtrkWLU=\n\tdep\tgoogle.golang.org/genproto/googleapis/rpc\tv0.0.0-20260526163538-3dc84a4a5aaa\th1:mZHHdPZl0dbGHCflZgAq/Q468DWVFcU2whhB2KAo8fk=\n\tdep\tgoogle.golang.org/grpc\tv1.83.2\th1:EManeRomTObA0BU7I8vXgg/78uE5MJ9M8B39EX2WscU=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tlukechampine.com/blake3\tv1.3.0\th1:sJ3XhFINmHSrYCgl958hscfIa3bw8x4DqMP3u1YvoYE=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-tags=with_gvisor,with_quic,with_utls,with_wireguard,with_dhcp,with_acme,with_grpc,badlinkname,tfogo_checklinkname0\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=linux\n\tbuild\tGOARM64=v8.0"
     },
     {
-      "binary": "ara_0.1.3_amd64.deb:usr/bin/ara-agent",
-      "sha256": "24a6ba3662ddf608b4d61accb918490dffe7df798cfdd2e5c0d347c76868185f",
+      "binary": "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box",
+      "sha256": "9f73a66afc3d415250c985e0263ea37ff53d7e3468ee78ab975382e755f23146",
       "toolchain": "go1.27.5",
-      "build_information": "\tpath\taravpn/cmd/ara-agent\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n"
+      "build_information": "\tpath\tgithub.com/sagernet/sing-box/cmd/sing-box\n\tmod\tgithub.com/sagernet/sing-box\tv1.14.9\th1:q/CkUtdghc6I6zhb4NGQJXKgh/xxFS4iYZkCjvinzsI=\n\tdep\tgithub.com/ajg/form\tv1.5.1\th1:t9c7v8JUKu/XxOGBU0yjNpaMloxGEJhUkqFRq0ibGeU=\n\tdep\tgithub.com/andybalholm/brotli\tv1.2.7\th1:UgafRPGMam5ySHfRkhthMqOFA6IFoeF3D7mWIDLjG5A=\n\tdep\tgithub.com/anytls/sing-anytls\tv0.0.11\th1:w8e9Uj1oP3m4zxkyZDewPk0EcQbvVxb7Nn+rapEx4fc=\n\tdep\tgithub.com/caddyserver/certmagic\tv0.25.3-0.20260421143802-60d9d8b415d6\th1:LYSB6VgWzKtNrcxElw3c97BP40Oc7bizKxA9K1Vi/5k=\n\tdep\tgithub.com/caddyserver/zerossl\tv0.1.5\th1:dkvOjBAEEtY6LIGAHei7sw2UgqSD6TrWweXpV7lvEvE=\n\tdep\tgithub.com/clipperhouse/uax29/v2\tv2.2.0\th1:ChwIKnQN3kcZteTXMgb1wztSgaU+ZemkgWdohwgs8tY=\n\tdep\tgithub.com/coder/websocket\tv1.8.14\th1:9L0p0iKiNOibykf283eHkKUHHrpG7f65OE3BhhO7v9g=\n\tdep\tgithub.com/cretz/bine\tv0.2.0\th1:8GiDRGlTgz+o8H9DSnsl+5MeBK4HsExxgl6WgzOCuZo=\n\tdep\tgithub.com/database64128/netx-go\tv0.1.1\th1:dT5LG7Gs7zFZBthFBbzWE6K8wAHjSNAaK7wCYZT7NzM=\n\tdep\tgithub.com/database64128/tfo-go/v2\tv2.4.2\th1:qpOgakBbvU0gqCZG4eL9q40OvKr/jAItkmkoTGU55fs=\n\tdep\tgithub.com/florianl/go-nfqueue/v2\tv2.1.0\th1:Fywt30TY/evxyDySpXjxQ1jsRW7nQbLpOhELqpr4068=\n\tdep\tgithub.com/fsnotify/fsnotify\tv1.10.1\th1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=\n\tdep\tgithub.com/go-chi/chi/v5\tv5.5.0\th1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=\n\tdep\tgithub.com/go-chi/render\tv1.0.3\th1:AsXqd2a1/INaIfUSKq3G5uA8weYx20FOsM7uSoCyyt4=\n\tdep\tgithub.com/gobwas/httphead\tv0.1.0\th1:exrUm0f4YX0L7EBwZHuCF4GDp8aJfVeBrlLQrs6NqWU=\n\tdep\tgithub.com/gobwas/pool\tv0.2.1\th1:xfeeEhW7pwmX8nuLVlqbzVc7udMDrwetjEv+TZIz1og=\n\tdep\tgithub.com/godbus/dbus/v5\tv5.2.2\th1:TUR3TgtSVDmjiXOgAAyaZbYmIeP3DPkld3jgKGV8mXQ=\n\tdep\tgithub.com/gofrs/uuid/v5\tv5.5.1\th1:z1Ce19/JwNidXpy3tOQc3241lnJLKdKyq/xlNvlD4Ng=\n\tdep\tgithub.com/google/btree\tv1.1.3\th1:CVpQJjYgC4VbzxeGVHfvZrv1ctoYCAI8vbl07Fcxlyg=\n\tdep\tgithub.com/google/gopacket\tv1.1.19\th1:ves8RnFZPGiFnTS0uPQStjwru6uO6h+nlr9j6fL7kF8=\n\tdep\tgithub.com/hashicorp/yamux\tv0.1.2\th1:XtB8kyFOyHXYVFnwT5C3+Bdo8gArse7j2AQ0DA0Uey8=\n\tdep\tgithub.com/huin/goupnp\tv1.3.0\th1:UvLUlWDNpoUdYzb2TCn+MuTWtcjXKSza2n6CBdQ0xXc=\n\tdep\tgithub.com/insomniacslk/dhcp\tv0.0.0-20260719225207-c76316d4aa82\th1:y5aU8Uvl7eyM5WNgdQvRxbMJb+zo7pD+S72/Yo4pvnQ=\n\tdep\tgithub.com/jackpal/go-nat-pmp\tv1.0.2\th1:KzKSgb7qkJvOUTqYl9/Hg/me3pWgBmERKrTGD7BdWus=\n\tdep\tgithub.com/jsimonetti/rtnetlink\tv1.4.1\th1:JfD4jthWBqZMEffc5RjgmlzpYttAVw1sdnmiNaPO3hE=\n\tdep\tgithub.com/klauspost/compress\tv1.20.2\th1:v5tiZvm1KGLyg5d5oXdXe3lsSPrbEUiKoXGia//I7Qo=\n\tdep\tgithub.com/klauspost/cpuid/v2\tv2.3.0\th1:S4CRMLnYUhGeDFDqkGriYKdfoFlDnMtqTiI/sFzhA9Y=\n\tdep\tgithub.com/koron/go-ssdp\tv0.0.4\th1:1IDwrghSKYM7yLf7XCzbByg2sJ/JcNOZRXS2jczTwz0=\n\tdep\tgithub.com/libdns/acmedns\tv0.5.0\th1:5pRtmUj4Lb/QkNJSl1xgOGBUJTWW7RjpNaIhjpDXjPE=\n\tdep\tgithub.com/libdns/alidns\tv1.0.6\th1:/Ii428ty6WHFJmE24rZxq2taq++gh7rf9jhgLfp8PmM=\n\tdep\tgithub.com/libdns/cloudflare\tv0.2.2\th1:XWHv+C1dDcApqazlh08Q6pjytYLgR2a+Y3xrXFu0vsI=\n\tdep\tgithub.com/libdns/libdns\tv1.1.1\th1:wPrHrXILoSHKWJKGd0EiAVmiJbFShguILTg9leS/P/U=\n\tdep\tgithub.com/libp2p/go-nat\tv1.0.1-0.20250821073202-01afc089f138\th1:YohuNPT/1k3VcThCQlBZ43PCPWPfMRS1zcxWBF2SLK8=\n\tdep\tgithub.com/libp2p/go-netroute\tv0.2.1\th1:V8kVrpD8GK0Riv15/7VN6RbUQ3URNZVosw7H2v9tksU=\n\tdep\tgithub.com/logrusorgru/aurora\tv2.0.3+incompatible\th1:tOpm7WcpBTn4fjmVfgpQq0EfczGlG91VSDkswnjF5A8=\n\tdep\tgithub.com/mattn/go-runewidth\tv0.0.27\th1:Feg/Oou5zI/wnpgDF6omIU0OokC9GxLC/WRknhVlIR0=\n\tdep\tgithub.com/mdlayher/netlink\tv1.11.2\th1:HKh2jqe+omdSWcQ88nrT7INE61B0NXfiSPFdgL4YbNI=\n\tdep\tgithub.com/mdlayher/socket\tv0.6.0\th1:ScZPaAGyO1icQnbFrhPM8mnXyMu9qukC1K4ZoM2IQKU=\n\tdep\tgithub.com/metacubex/utls\tv1.9.0-alpha.1\th1:0tE4Pi5eoGnhEvS+ZZvVhEpZh5Ugo2nDQM+69g4SFaM=\n\tdep\tgithub.com/mholt/acmez/v3\tv3.1.6\th1:eGVQNObP0pBN4sxqrXeg7MYqTOWyoiYpQqITVWlrevk=\n\tdep\tgithub.com/miekg/dns\tv1.1.72\th1:vhmr+TF2A3tuoGNkLDFK9zi36F2LS+hKTRW0Uf8kbzI=\n\tdep\tgithub.com/oschwald/maxminddb-golang\tv1.13.1\th1:G3wwjdN9JmIK2o/ermkHM+98oX5fS+k5MbwsmL4MRQE=\n\tdep\tgithub.com/pierrec/lz4/v4\tv4.1.26\th1:GrpZw1gZttORinvzBdXPUXATeqlJjqUG/D87TKMnhjY=\n\tdep\tgithub.com/quic-go/qpack\tv0.6.0\th1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=\n\tdep\tgithub.com/sagernet/bbolt\tv0.0.0-20261124060517-2ab7bd6d2bff\th1:A3yzdwayzHZ9VW0HxDGar0T0XRzNZT6GZFxVFmcOXPs=\n\tdep\tgithub.com/sagernet/cors\tv1.2.1\th1:Cv5Z8y9YSD6Gm+qSpNrL3LO4lD3eQVvbFYJSG7JCMHQ=\n\tdep\tgithub.com/sagernet/fswatch\tv0.1.3-0.20261206004412-0f3da2cc8c36\th1:RY1J/BxUPPNspZmn/RXThfGIaKVsjeGzT721xHb9A4g=\n\tdep\tgithub.com/sagernet/gvisor\tv0.0.0-20260727.0-sing-box-mod.1\th1:IdQ7yTKkB2wv8txwshxUroPlO4npOYAV71xb7xQ7Lys=\n\tdep\tgithub.com/sagernet/netlink\tv0.0.0-20261125120807-b006b90aa077\th1:L1pxwVWz02wU/ojtL/TpR9jfT/LUsDlP7AoXrc2SX+0=\n\tdep\tgithub.com/sagernet/nftables\tv0.3.0-mod.4.0.20261114074246-0b310c3e010b\th1:dgnXJAbP71bzUrl31YvQNO3DGqQq20tz7h8MaroD4fY=\n\tdep\tgithub.com/sagernet/quic-go\tv0.61.0-sing-box-mod.16\th1:lbYSW7JcDaNnBKIc6x4c8FHGrQXQ9i5DuYXQrzbe5QA=\n\tdep\tgithub.com/sagernet/sing\tv0.9.7-0.20261206004712-46da6330808e\th1:pfN7zq3Xx+DZQwUMV3IPkk6MbENuHmlBpFofr32L3T8=\n\tdep\tgithub.com/sagernet/sing-mux\tv0.3.10-0.20261130041420-bc4e03cf6f04\th1:xlWv0DynYUx/8YSRTEmwMndKzwB/42TbACyPNKuFFYw=\n\tdep\tgithub.com/sagernet/sing-quic\tv0.7.2-0.20261207120018-a512d1004402\th1:u9bJHqVGlHXZSeMaluRpqzUzmuY5h+T3CUM/BXixEi0=\n\tdep\tgithub.com/sagernet/sing-shadowsocks\tv0.2.9-0.20260929204512-65740e0f0e3e\th1:LKgE/uuqp/D2kgxYViOz8vf4slaCUfpFywXjtuwD5gU=\n\tdep\tgithub.com/sagernet/sing-shadowsocks2\tv0.2.2-0.20261130040933-46f0d2cda3d6\th1:tsAY2wJFtiHSz43b/xomPtZ1C0EIRWPyz40ihbVkBts=\n\tdep\tgithub.com/sagernet/sing-shadowtls\tv0.2.2-0.20261130041900-48a23e99c5db\th1:dnRMVU7O6mcCe+NG7mQ2qefFfGrJ6XPkALBgKZpGcKg=\n\tdep\tgithub.com/sagernet/sing-snell\tv0.0.0-20261130040758-408285b2f496\th1:ZUGbEh1Kvhsv9rwc7usnGFClhcyn3irbP7/13yJa1k4=\n\tdep\tgithub.com/sagernet/sing-tun\tv0.9.7-0.20261210153310-9920e8469dfc\th1:ivB5O17InhtGqsQtdOWOO+4n1FzrjaX9QsqoSd+HVSw=\n\tdep\tgithub.com/sagernet/sing-vmess\tv0.2.9-0.20261130040717-f97239c0f17e\th1:jrWUeEsBpvIs3fSVfXUfLy3UbN0jPfgEqZbpptaLTiA=\n\tdep\tgithub.com/sagernet/smux\tv1.5.50-sing-box-mod.1\th1:XkJcivBC9V4wBjiGXIXZ229aZCU1hzcbp6kSkkyQ478=\n\tdep\tgithub.com/sagernet/wireguard-go\tv0.0.8-0.20261125120826-afd160a056dc\th1:ZRkrL6O1dSoCQxYY1URAMyyNZEuomM7DpAYJtpenG18=\n\tdep\tgithub.com/sagernet/ws\tv0.0.0-20231204124109-acfe8907c854\th1:6uUiZcDRnZSAegryaUGwPC/Fj13JSHwiTftrXhMmYOc=\n\tdep\tgithub.com/spf13/cobra\tv1.10.2\th1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=\n\tdep\tgithub.com/spf13/pflag\tv1.0.10\th1:4EBh2KAYBwaONj6b2Ye1GiHfwjqyROoF4RwYO+vPwFk=\n\tdep\tgithub.com/u-root/uio\tv0.0.0-20240224005618-d2acac8f3701\th1:pyC9PaHYZFgEKFdlp3G8RaCKgVpHZnecvArXvPXcFkM=\n\tdep\tgithub.com/vishvananda/netns\tv0.0.5\th1:DfiHV+j8bA32MFM7bfEunvT8IAqQ/NzSJHtcmW5zdEY=\n\tdep\tgithub.com/zeebo/blake3\tv0.2.4\th1:KYQPkhpRtcqh0ssGYcKLG1JYvddkEA8QwCM/yBqhaZI=\n\tdep\tgo.uber.org/multierr\tv1.11.0\th1:blXXJkSxSSfBVBlC76pxqeO+LN3aDfLQo+309xJstO0=\n\tdep\tgo.uber.org/zap\tv1.27.1\th1:08RqriUEv8+ArZRYSTXy1LeBScaMpVSTBhCeaZYfMYc=\n\tdep\tgo.uber.org/zap/exp\tv0.3.0\th1:6JYzdifzYkGmTdRR59oYH+Ng7k49H9qVpWwNSsGJj3U=\n\tdep\tgo4.org/netipx\tv0.0.0-20231129151722-fdeea329fbba\th1:0b9z3AuHCjxk0x/opv64kcgZLBseWJUpBw5I82+2U4M=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/exp\tv0.0.0-20260410095643-746e56fc9e2f\th1:W3F4c+6OLc6H2lb//N1q4WpJkhzJCK5J6kUi1NTVXfM=\n\tdep\tgolang.org/x/mod\tv0.44.0\th1:hg0fDBZ88WVX4qybWUskhnZCKlW/QT+FsC6RL0a8DhQ=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sync\tv0.25.0\th1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgolang.org/x/time\tv0.15.0\th1:bbrp8t3bGUeFOx08pvsMYRTCVSMk89u4tKbNOZbp88U=\n\tdep\tgolang.zx2c4.com/wireguard/wgctrl\tv0.0.0-20241231184526-a9ab2273dd10\th1:3GDAcqdIg1ozBNLgPy4SLT84nfcBjr6rhGtXYtrkWLU=\n\tdep\tgoogle.golang.org/genproto/googleapis/rpc\tv0.0.0-20260526163538-3dc84a4a5aaa\th1:mZHHdPZl0dbGHCflZgAq/Q468DWVFcU2whhB2KAo8fk=\n\tdep\tgoogle.golang.org/grpc\tv1.83.2\th1:EManeRomTObA0BU7I8vXgg/78uE5MJ9M8B39EX2WscU=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tlukechampine.com/blake3\tv1.3.0\th1:sJ3XhFINmHSrYCgl958hscfIa3bw8x4DqMP3u1YvoYE=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-tags=with_gvisor,with_quic,with_utls,with_wireguard,with_dhcp,with_acme,with_grpc,badlinkname,tfogo_checklinkname0\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm\n\tbuild\tGOOS=linux\n\tbuild\tGOARM=7"
+    },
+    {
+      "binary": "ara_0.1.4_amd64.deb:usr/bin/ara",
+      "sha256": "b2c71f7dce8b7ee96b79484bb6d921ad130bd152040f5f9b6b6964085ddf4d0d",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tdep\trsc.io/qr\tv0.2.0\th1:6vBLea5/NRMVTz8V66gipeLycZMl/+UlFmk8DvqQ6WY=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1"
+    },
+    {
+      "binary": "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+      "sha256": "62b3f01ca6efebe9f51e52c9c2da336bf91ad1bb794973ebdd5bdaf6252fa868",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara-agent\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1"
+    },
+    {
+      "binary": "ara_0.1.4_arm64.deb:usr/bin/ara",
+      "sha256": "c6df825c5f72d2180e7cc35a3be54f95a16752b68a9d554cee069b96b4afa1fa",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tdep\trsc.io/qr\tv0.2.0\th1:6vBLea5/NRMVTz8V66gipeLycZMl/+UlFmk8DvqQ6WY=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=linux\n\tbuild\tGOARM64=v8.0"
+    },
+    {
+      "binary": "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+      "sha256": "21f5f7d2291dcd02041ce7bbf817c4bc641237b0255a7703536cd2d1b3265ee2",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara-agent\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=linux\n\tbuild\tGOARM64=v8.0"
+    },
+    {
+      "binary": "ara_0.1.4_armhf.deb:usr/bin/ara",
+      "sha256": "d7be874f8b03b5df9a3241352fa71a67f9b1da815b38bda21f16b73c324e1ac8",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tdep\trsc.io/qr\tv0.2.0\th1:6vBLea5/NRMVTz8V66gipeLycZMl/+UlFmk8DvqQ6WY=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm\n\tbuild\tGOOS=linux\n\tbuild\tGOARM=7"
+    },
+    {
+      "binary": "ara_0.1.4_armhf.deb:usr/bin/ara-agent",
+      "sha256": "b1aed05dd136c9bbf9a9c609cfd195de717acf4cfe9f1b2c18e33fc8fed3469c",
+      "toolchain": "go1.27.5",
+      "build_information": "\tpath\taravpn/cmd/ara-agent\n\tmod\taravpn\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/go-containerregistry\tv0.20.7\th1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/opencontainers/go-digest\tv1.0.0\th1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgithub.com/secure-systems-lab/go-securesystemslib\tv0.11.0\th1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=\n\tdep\tgithub.com/sigstore/protobuf-specs\tv0.5.0\th1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=\n\tdep\tgithub.com/sigstore/sigstore\tv1.10.6\th1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=\n\tdep\tgithub.com/theupdateframework/go-tuf/v2\tv2.4.2\th1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=\n\tdep\tgolang.org/x/crypto\tv0.62.0\th1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=\n\tdep\tgolang.org/x/net\tv0.65.0\th1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=\n\tdep\tgolang.org/x/sys\tv0.51.0\th1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\n\tdep\tgolang.org/x/term\tv0.49.0\th1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=\n\tdep\tgolang.org/x/text\tv0.45.0\th1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=\n\tdep\tgoogle.golang.org/genproto/googleapis/api\tv0.0.0-20250825161204-c5933d9347a5\th1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.64.0\th1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm\n\tbuild\tGOOS=linux\n\tbuild\tGOARM=7"
     }
   ],
   "modules": [
@@ -46,7 +118,9 @@
       "version": "v1.5.1",
       "h1": "h1:t9c7v8JUKu/XxOGBU0yjNpaMloxGEJhUkqFRq0ibGeU=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/ajg/form/@v/v1.5.1.zip",
       "source_zip_sha256": "b063b07639670ce9b6a0065b4dc35ef9e4cebc0c601be27f5494a3e6a87eb78b",
@@ -61,7 +135,9 @@
       "version": "v1.2.7",
       "h1": "h1:UgafRPGMam5ySHfRkhthMqOFA6IFoeF3D7mWIDLjG5A=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/andybalholm/brotli/@v/v1.2.7.zip",
       "source_zip_sha256": "e7b105fd7ca3cc32bee46a23133e9fc2d81b324fec2440c698eb7cc8f03bfc13",
@@ -77,7 +153,9 @@
       "version": "v0.0.11",
       "h1": "h1:w8e9Uj1oP3m4zxkyZDewPk0EcQbvVxb7Nn+rapEx4fc=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/anytls/sing-anytls/@v/v0.0.11.zip",
       "source_zip_sha256": "5b588f1a803956f48efa5ee3b0bc7bd95df894ebb647e383e3ed4660b83589d2",
@@ -92,7 +170,9 @@
       "version": "v0.25.3-0.20260421143802-60d9d8b415d6",
       "h1": "h1:LYSB6VgWzKtNrcxElw3c97BP40Oc7bizKxA9K1Vi/5k=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/caddyserver/certmagic/@v/v0.25.3-0.20260421143802-60d9d8b415d6.zip",
       "source_zip_sha256": "84893e0d9edffc2deb8577de98c029ce932aaa876f5e9c189eb17817eb57c0e6",
@@ -107,7 +187,9 @@
       "version": "v0.1.5",
       "h1": "h1:dkvOjBAEEtY6LIGAHei7sw2UgqSD6TrWweXpV7lvEvE=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/caddyserver/zerossl/@v/v0.1.5.zip",
       "source_zip_sha256": "96e5fc179f77464888efe39d426151797b003171076ea451e3ca4132b18b7b4e",
@@ -122,7 +204,9 @@
       "version": "v2.2.0",
       "h1": "h1:ChwIKnQN3kcZteTXMgb1wztSgaU+ZemkgWdohwgs8tY=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/clipperhouse/uax29/v2/@v/v2.2.0.zip",
       "source_zip_sha256": "0b26d739ddde86a3bd2c0cc4ce8ca711696a523499a9b26732fb25fc8b9531ab",
@@ -137,7 +221,9 @@
       "version": "v1.8.14",
       "h1": "h1:9L0p0iKiNOibykf283eHkKUHHrpG7f65OE3BhhO7v9g=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/coder/websocket/@v/v1.8.14.zip",
       "source_zip_sha256": "b729277821461eb21a816c16e29a02029dd6abbb1a43b526c1e0a6b794942de0",
@@ -152,7 +238,9 @@
       "version": "v0.2.0",
       "h1": "h1:8GiDRGlTgz+o8H9DSnsl+5MeBK4HsExxgl6WgzOCuZo=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/cretz/bine/@v/v0.2.0.zip",
       "source_zip_sha256": "ca84127199d440ffb7937f31dac06f8e362b5def4c9bf09b687429e37575124a",
@@ -167,7 +255,9 @@
       "version": "v0.1.1",
       "h1": "h1:dT5LG7Gs7zFZBthFBbzWE6K8wAHjSNAaK7wCYZT7NzM=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/database64128/netx-go/@v/v0.1.1.zip",
       "source_zip_sha256": "802ced24f0bfa5530723625d2d36b012340185d6cef42d5d3cb58e644b2a23d8",
@@ -182,7 +272,9 @@
       "version": "v2.4.2",
       "h1": "h1:qpOgakBbvU0gqCZG4eL9q40OvKr/jAItkmkoTGU55fs=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/database64128/tfo-go/v2/@v/v2.4.2.zip",
       "source_zip_sha256": "a56a735e2b688711927ebc1478d31ea6f668058e5ba0e918f279957bb034059e",
@@ -197,10 +289,18 @@
       "version": "v1.1.0",
       "h1": "h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-edge_0.1.3_amd64.deb:usr/bin/ara-edge",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-edge_0.1.4_amd64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_arm64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_armhf.deb:usr/bin/ara-edge",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/github.com/dustin/go-humanize/@v/v1.1.0.zip",
       "source_zip_sha256": "b87af6613bff30e9b4f7e7b8e740eabcd921dee3bf0bda563af2278e1be9aaed",
@@ -215,7 +315,9 @@
       "version": "v2.1.0",
       "h1": "h1:Fywt30TY/evxyDySpXjxQ1jsRW7nQbLpOhELqpr4068=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/florianl/go-nfqueue/v2/@v/v2.1.0.zip",
       "source_zip_sha256": "899df093b356670468db3cc9ec01581643511980c8f10b06613d6a1c8033bc2c",
@@ -230,7 +332,9 @@
       "version": "v1.10.1",
       "h1": "h1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/fsnotify/fsnotify/@v/v1.10.1.zip",
       "source_zip_sha256": "b2c6a334e0d518da2e046066bdd9da34cb26bad6df9f17701802d3de522ab016",
@@ -245,7 +349,9 @@
       "version": "v5.5.0",
       "h1": "h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.5.0.zip",
       "source_zip_sha256": "39f8416f36d5b177b0ce5d48cf21b3f460df9260feafab1fb8c1410fde0901dc",
@@ -260,7 +366,9 @@
       "version": "v1.0.3",
       "h1": "h1:AsXqd2a1/INaIfUSKq3G5uA8weYx20FOsM7uSoCyyt4=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/go-chi/render/@v/v1.0.3.zip",
       "source_zip_sha256": "6d0bfe49b2b06e125acd7b348aba5eb255891018b3cd7ff86b62599c33922be7",
@@ -275,7 +383,9 @@
       "version": "v0.1.0",
       "h1": "h1:exrUm0f4YX0L7EBwZHuCF4GDp8aJfVeBrlLQrs6NqWU=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/gobwas/httphead/@v/v0.1.0.zip",
       "source_zip_sha256": "a4646f1d12786fee639c489219e7c667b10f7dc19578a4e7222bd17c5d9bdf8a",
@@ -290,7 +400,9 @@
       "version": "v0.2.1",
       "h1": "h1:xfeeEhW7pwmX8nuLVlqbzVc7udMDrwetjEv+TZIz1og=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/gobwas/pool/@v/v0.2.1.zip",
       "source_zip_sha256": "79b505a9f42b141affca1eedd2edc87ae922482d052e16e3b6e5e3c9dcec89e1",
@@ -305,7 +417,9 @@
       "version": "v5.2.2",
       "h1": "h1:TUR3TgtSVDmjiXOgAAyaZbYmIeP3DPkld3jgKGV8mXQ=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/godbus/dbus/v5/@v/v5.2.2.zip",
       "source_zip_sha256": "5c6f37c725a481fb0f1e7866ae273429525d8cc6a6cace87da28e53370f5596a",
@@ -320,7 +434,9 @@
       "version": "v5.5.1",
       "h1": "h1:z1Ce19/JwNidXpy3tOQc3241lnJLKdKyq/xlNvlD4Ng=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/gofrs/uuid/v5/@v/v5.5.1.zip",
       "source_zip_sha256": "1f3a1af9f73c5934482bccfeb3bca76779d0ea6668e1f21d7e8771052c6c8ada",
@@ -335,7 +451,9 @@
       "version": "v1.1.3",
       "h1": "h1:CVpQJjYgC4VbzxeGVHfvZrv1ctoYCAI8vbl07Fcxlyg=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/google/btree/@v/v1.1.3.zip",
       "source_zip_sha256": "11b736bc8252b52fecdf346d3707ccf3a2b6d458ba21b4f843616fc12eeb30b2",
@@ -350,9 +468,15 @@
       "version": "v0.20.7",
       "h1": "h1:24VGNpS0IwrOZ2ms2P1QE3Xa5X9p4phx0aUgzYzHW6I=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/github.com/google/go-containerregistry/@v/v0.20.7.zip",
       "source_zip_sha256": "66a762a1b62edda4980afb67b6c75dd2fd1a41f02d56af0d9473ad5edd7be266",
@@ -367,7 +491,9 @@
       "version": "v1.1.19",
       "h1": "h1:ves8RnFZPGiFnTS0uPQStjwru6uO6h+nlr9j6fL7kF8=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/google/gopacket/@v/v1.1.19.zip",
       "source_zip_sha256": "fc8cbe2239683199e677cb39f9303ae8d4a365f3c8cd8a2dcfa1f14c41bcff88",
@@ -382,10 +508,18 @@
       "version": "v1.6.0",
       "h1": "h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-edge_0.1.3_amd64.deb:usr/bin/ara-edge",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-edge_0.1.4_amd64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_arm64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_armhf.deb:usr/bin/ara-edge",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/github.com/google/uuid/@v/v1.6.0.zip",
       "source_zip_sha256": "d0f02f377217f42702e259684e06441edbf5140dddcc34ba9bea56038b38a6ed",
@@ -400,7 +534,9 @@
       "version": "v0.1.2",
       "h1": "h1:XtB8kyFOyHXYVFnwT5C3+Bdo8gArse7j2AQ0DA0Uey8=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/hashicorp/yamux/@v/v0.1.2.zip",
       "source_zip_sha256": "8ba2b4b2d37260d4aeabf85ac9c26841a287a264c02bc629f40f19d2bd977df4",
@@ -415,7 +551,9 @@
       "version": "v1.3.0",
       "h1": "h1:UvLUlWDNpoUdYzb2TCn+MuTWtcjXKSza2n6CBdQ0xXc=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/huin/goupnp/@v/v1.3.0.zip",
       "source_zip_sha256": "df663b90b9b3bf16e1cfa810a6c3dd904993e8c1155dbf65566ce0361f163dce",
@@ -430,7 +568,9 @@
       "version": "v0.0.0-20260719225207-c76316d4aa82",
       "h1": "h1:y5aU8Uvl7eyM5WNgdQvRxbMJb+zo7pD+S72/Yo4pvnQ=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/insomniacslk/dhcp/@v/v0.0.0-20260719225207-c76316d4aa82.zip",
       "source_zip_sha256": "56b4c46e2c53ad95d4c8d89707aedbaf2570e81935d1b296040063ca5720f5cb",
@@ -445,7 +585,9 @@
       "version": "v1.0.2",
       "h1": "h1:KzKSgb7qkJvOUTqYl9/Hg/me3pWgBmERKrTGD7BdWus=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/jackpal/go-nat-pmp/@v/v1.0.2.zip",
       "source_zip_sha256": "f778f0f492597d7158e2d6abbac3850bdf8a669c296790eba85c95152872ddfb",
@@ -460,7 +602,9 @@
       "version": "v1.4.1",
       "h1": "h1:JfD4jthWBqZMEffc5RjgmlzpYttAVw1sdnmiNaPO3hE=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/jsimonetti/rtnetlink/@v/v1.4.1.zip",
       "source_zip_sha256": "b27130e80a69c0fab7e071bc90dd30288628ae7e1003dff727e5d49f3d99087d",
@@ -475,7 +619,9 @@
       "version": "v1.20.2",
       "h1": "h1:v5tiZvm1KGLyg5d5oXdXe3lsSPrbEUiKoXGia//I7Qo=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/klauspost/compress/@v/v1.20.2.zip",
       "source_zip_sha256": "f85b4729a966a3d0313310482a11b585f0be445a20b2ea0c967937fe14c17acc",
@@ -499,7 +645,9 @@
       "version": "v2.3.0",
       "h1": "h1:S4CRMLnYUhGeDFDqkGriYKdfoFlDnMtqTiI/sFzhA9Y=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/klauspost/cpuid/v2/@v/v2.3.0.zip",
       "source_zip_sha256": "e6766f75ecfadf12fd045e4bdd9383f2a5bd3f9bd4c88a6db72861c84cf41486",
@@ -514,7 +662,9 @@
       "version": "v0.0.4",
       "h1": "h1:1IDwrghSKYM7yLf7XCzbByg2sJ/JcNOZRXS2jczTwz0=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/koron/go-ssdp/@v/v0.0.4.zip",
       "source_zip_sha256": "4a4c4a048c0ac4632d8e9f0be4fd64804a2cb872e660be4b79d83a29bc347ad4",
@@ -529,7 +679,9 @@
       "version": "v0.5.0",
       "h1": "h1:5pRtmUj4Lb/QkNJSl1xgOGBUJTWW7RjpNaIhjpDXjPE=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/libdns/acmedns/@v/v0.5.0.zip",
       "source_zip_sha256": "8313f998d0aa1e450c64d5987060228055d559a087b925164bebf686acd63d8c",
@@ -544,7 +696,9 @@
       "version": "v1.0.6",
       "h1": "h1:/Ii428ty6WHFJmE24rZxq2taq++gh7rf9jhgLfp8PmM=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/libdns/alidns/@v/v1.0.6.zip",
       "source_zip_sha256": "d6fa4379b355786ba150ccac23da83f69592e169cd28e1f62554ce04392cb5a5",
@@ -559,7 +713,9 @@
       "version": "v0.2.2",
       "h1": "h1:XWHv+C1dDcApqazlh08Q6pjytYLgR2a+Y3xrXFu0vsI=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/libdns/cloudflare/@v/v0.2.2.zip",
       "source_zip_sha256": "eedcf4aa400cac994e2b8c4378f683c57199f40e41cb7e75f1a54eb45fdd9c98",
@@ -574,7 +730,9 @@
       "version": "v1.1.1",
       "h1": "h1:wPrHrXILoSHKWJKGd0EiAVmiJbFShguILTg9leS/P/U=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/libdns/libdns/@v/v1.1.1.zip",
       "source_zip_sha256": "3122839648415fd29ffeec46014a54e040611775ad696e0345502b9fe6011263",
@@ -589,7 +747,9 @@
       "version": "v1.0.1-0.20250821073202-01afc089f138",
       "h1": "h1:YohuNPT/1k3VcThCQlBZ43PCPWPfMRS1zcxWBF2SLK8=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/libp2p/go-nat/@v/v1.0.1-0.20250821073202-01afc089f138.zip",
       "source_zip_sha256": "88d5bf91c45e056adb4bc4763fda3260b70d6c6f70d7bf758eb6b1d5e35aa0df",
@@ -604,7 +764,9 @@
       "version": "v0.2.1",
       "h1": "h1:V8kVrpD8GK0Riv15/7VN6RbUQ3URNZVosw7H2v9tksU=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/libp2p/go-netroute/@v/v0.2.1.zip",
       "source_zip_sha256": "65067a36378b786df40a578bf4450269c4371cf415123c71c0847df0062b8ebd",
@@ -619,7 +781,9 @@
       "version": "v2.0.3+incompatible",
       "h1": "h1:tOpm7WcpBTn4fjmVfgpQq0EfczGlG91VSDkswnjF5A8=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/logrusorgru/aurora/@v/v2.0.3+incompatible.zip",
       "source_zip_sha256": "d921c42a82279d0ee2b15068660e600897b4141826a9f9fb06998da3c0c9ab41",
@@ -634,7 +798,9 @@
       "version": "v0.0.27",
       "h1": "h1:Feg/Oou5zI/wnpgDF6omIU0OokC9GxLC/WRknhVlIR0=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/mattn/go-runewidth/@v/v0.0.27.zip",
       "source_zip_sha256": "78b1690bd2506faeeecff9cce615e5710c12fe25a5393abe3c2503d0ea4ee2ea",
@@ -649,7 +815,9 @@
       "version": "v1.11.2",
       "h1": "h1:HKh2jqe+omdSWcQ88nrT7INE61B0NXfiSPFdgL4YbNI=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/mdlayher/netlink/@v/v1.11.2.zip",
       "source_zip_sha256": "2fbb8a5962c22dfdeaecd18bc2a1215e863bfcfa2ba1a28a3703ce0ae014ba4a",
@@ -664,7 +832,9 @@
       "version": "v0.6.0",
       "h1": "h1:ScZPaAGyO1icQnbFrhPM8mnXyMu9qukC1K4ZoM2IQKU=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/mdlayher/socket/@v/v0.6.0.zip",
       "source_zip_sha256": "0b6d1f9f64462bcf94a8dc7dc9fc0084f35af3434ab67a724464a95d47bc87af",
@@ -679,7 +849,9 @@
       "version": "v1.9.0-alpha.1",
       "h1": "h1:0tE4Pi5eoGnhEvS+ZZvVhEpZh5Ugo2nDQM+69g4SFaM=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/metacubex/utls/@v/v1.9.0-alpha.1.zip",
       "source_zip_sha256": "b32303fe55b884381434012686268d8808726a2cf7a704a606a9f91b52a13f05",
@@ -695,7 +867,9 @@
       "version": "v3.1.6",
       "h1": "h1:eGVQNObP0pBN4sxqrXeg7MYqTOWyoiYpQqITVWlrevk=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/mholt/acmez/v3/@v/v3.1.6.zip",
       "source_zip_sha256": "e122eb1244f36260351913a688fca9ff6aa75e17cd62946718e79fd308932acf",
@@ -710,7 +884,9 @@
       "version": "v1.1.72",
       "h1": "h1:vhmr+TF2A3tuoGNkLDFK9zi36F2LS+hKTRW0Uf8kbzI=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/miekg/dns/@v/v1.1.72.zip",
       "source_zip_sha256": "092608d919335ff22154862c59abe8b4d651be3ef0b75d22001a07c03106a3b6",
@@ -726,9 +902,15 @@
       "version": "v1.0.0",
       "h1": "h1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/github.com/opencontainers/go-digest/@v/v1.0.0.zip",
       "source_zip_sha256": "615efb31ff6cd71035b8aa38c3659d8b4da46f3cd92ac807cb50449adfe37c86",
@@ -744,7 +926,9 @@
       "version": "v1.13.1",
       "h1": "h1:G3wwjdN9JmIK2o/ermkHM+98oX5fS+k5MbwsmL4MRQE=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/oschwald/maxminddb-golang/@v/v1.13.1.zip",
       "source_zip_sha256": "717e0e89131541827935e02a76aed474247009bae9653a76b0c0a9152ba49e20",
@@ -759,7 +943,9 @@
       "version": "v4.1.26",
       "h1": "h1:GrpZw1gZttORinvzBdXPUXATeqlJjqUG/D87TKMnhjY=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/pierrec/lz4/v4/@v/v4.1.26.zip",
       "source_zip_sha256": "cf67f99d8d4ed84775a51de3167b70907e5436dd2f501f37deffac46c0a51ae1",
@@ -774,7 +960,9 @@
       "version": "v0.6.0",
       "h1": "h1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/quic-go/qpack/@v/v0.6.0.zip",
       "source_zip_sha256": "3ac037cd1747420bc00bd6a793b4b197a2359fc354de12dc2187477417564914",
@@ -789,10 +977,18 @@
       "version": "v0.0.0-20230129092748-24d4a6f8daec",
       "h1": "h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-edge_0.1.3_amd64.deb:usr/bin/ara-edge",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-edge_0.1.4_amd64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_arm64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_armhf.deb:usr/bin/ara-edge",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/github.com/remyoudompheng/bigfft/@v/v0.0.0-20230129092748-24d4a6f8daec.zip",
       "source_zip_sha256": "9be16c32c384d55d0f7bd7b03f1ff1e9a4e4b91b000f0aa87a567a01b9b82398",
@@ -807,7 +1003,9 @@
       "version": "v0.0.0-20261124060517-2ab7bd6d2bff",
       "h1": "h1:A3yzdwayzHZ9VW0HxDGar0T0XRzNZT6GZFxVFmcOXPs=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/bbolt/@v/v0.0.0-20261124060517-2ab7bd6d2bff.zip",
       "source_zip_sha256": "05c9923b8f45b926d29ddb571015109f8e702a32af9e78a36f000bbd7791be6f",
@@ -822,7 +1020,9 @@
       "version": "v1.2.1",
       "h1": "h1:Cv5Z8y9YSD6Gm+qSpNrL3LO4lD3eQVvbFYJSG7JCMHQ=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/cors/@v/v1.2.1.zip",
       "source_zip_sha256": "5f4124cdeddbc6b55d65899df6b47782a59afe0e8ca54800286cc2a45f61703f",
@@ -837,7 +1037,9 @@
       "version": "v0.1.3-0.20261206004412-0f3da2cc8c36",
       "h1": "h1:RY1J/BxUPPNspZmn/RXThfGIaKVsjeGzT721xHb9A4g=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/fswatch/@v/v0.1.3-0.20261206004412-0f3da2cc8c36.zip",
       "source_zip_sha256": "b78ad9db7e378e539ac488dfaa6d1a732a981ceabb01b1b9d54855b31eb7e7c0",
@@ -852,7 +1054,9 @@
       "version": "v0.0.0-20260727.0-sing-box-mod.1",
       "h1": "h1:IdQ7yTKkB2wv8txwshxUroPlO4npOYAV71xb7xQ7Lys=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/gvisor/@v/v0.0.0-20260727.0-sing-box-mod.1.zip",
       "source_zip_sha256": "4948bbbcd3d1f409e3a7c6c6a9a7ff3a872e54a852239bc9d18f25894d072329",
@@ -867,7 +1071,9 @@
       "version": "v0.0.0-20261125120807-b006b90aa077",
       "h1": "h1:L1pxwVWz02wU/ojtL/TpR9jfT/LUsDlP7AoXrc2SX+0=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/netlink/@v/v0.0.0-20261125120807-b006b90aa077.zip",
       "source_zip_sha256": "fc50372f1d832866a88d50e971976f78d96d0760a995179e5305f98793e160d2",
@@ -882,7 +1088,9 @@
       "version": "v0.3.0-mod.4.0.20261114074246-0b310c3e010b",
       "h1": "h1:dgnXJAbP71bzUrl31YvQNO3DGqQq20tz7h8MaroD4fY=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/nftables/@v/v0.3.0-mod.4.0.20261114074246-0b310c3e010b.zip",
       "source_zip_sha256": "b0f07fc3fff654a066a58192bde1bc98b1373b2d5b84d23b0fe368e896c4d11d",
@@ -897,7 +1105,9 @@
       "version": "v0.61.0-sing-box-mod.16",
       "h1": "h1:lbYSW7JcDaNnBKIc6x4c8FHGrQXQ9i5DuYXQrzbe5QA=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/quic-go/@v/v0.61.0-sing-box-mod.16.zip",
       "source_zip_sha256": "b5f087a86458abe7d10da24a9ba681994f7396a60e5817c354e359f607a8f287",
@@ -913,7 +1123,9 @@
       "version": "v0.9.7-0.20261206004712-46da6330808e",
       "h1": "h1:pfN7zq3Xx+DZQwUMV3IPkk6MbENuHmlBpFofr32L3T8=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/sing/@v/v0.9.7-0.20261206004712-46da6330808e.zip",
       "source_zip_sha256": "465952b028c68edf6f09945f2eaaca7be05f1633660ba988503ffa26a8dc765f",
@@ -930,7 +1142,9 @@
       "version": "v1.14.9",
       "h1": "h1:q/CkUtdghc6I6zhb4NGQJXKgh/xxFS4iYZkCjvinzsI=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/sing-box/@v/v1.14.9.zip",
       "source_zip_sha256": "f3c823a52f3dd9ab6fbf550bbe2e7805705313baba7ba209a18d3b23dafd6a06",
@@ -947,7 +1161,9 @@
       "version": "v0.3.10-0.20261130041420-bc4e03cf6f04",
       "h1": "h1:xlWv0DynYUx/8YSRTEmwMndKzwB/42TbACyPNKuFFYw=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/sing-mux/@v/v0.3.10-0.20261130041420-bc4e03cf6f04.zip",
       "source_zip_sha256": "21a2f9087ef34b712cbcab85d3ca4893d4c5dee5b843035d2e341eb9c40c98a3",
@@ -962,7 +1178,9 @@
       "version": "v0.7.2-0.20261207120018-a512d1004402",
       "h1": "h1:u9bJHqVGlHXZSeMaluRpqzUzmuY5h+T3CUM/BXixEi0=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/sing-quic/@v/v0.7.2-0.20261207120018-a512d1004402.zip",
       "source_zip_sha256": "956768d10d48f081dbf2b686f2297537404302abccc292880198dc270d5d2422",
@@ -977,7 +1195,9 @@
       "version": "v0.2.9-0.20260929204512-65740e0f0e3e",
       "h1": "h1:LKgE/uuqp/D2kgxYViOz8vf4slaCUfpFywXjtuwD5gU=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/sing-shadowsocks/@v/v0.2.9-0.20260929204512-65740e0f0e3e.zip",
       "source_zip_sha256": "a559e290eb6362a1fe35c9f8478d7a5420517b3abe236253ef3e1db455311c4a",
@@ -992,7 +1212,9 @@
       "version": "v0.2.2-0.20261130040933-46f0d2cda3d6",
       "h1": "h1:tsAY2wJFtiHSz43b/xomPtZ1C0EIRWPyz40ihbVkBts=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/sing-shadowsocks2/@v/v0.2.2-0.20261130040933-46f0d2cda3d6.zip",
       "source_zip_sha256": "db8d053cd0d970942fe23752667f38e667da0bf268ae2d54f3cd57beea4f26bc",
@@ -1007,7 +1229,9 @@
       "version": "v0.2.2-0.20261130041900-48a23e99c5db",
       "h1": "h1:dnRMVU7O6mcCe+NG7mQ2qefFfGrJ6XPkALBgKZpGcKg=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/sing-shadowtls/@v/v0.2.2-0.20261130041900-48a23e99c5db.zip",
       "source_zip_sha256": "ad378bbb95c754adc14019ff7578119d702189b37e078f5a8dae9037a0e1a390",
@@ -1022,7 +1246,9 @@
       "version": "v0.0.0-20261130040758-408285b2f496",
       "h1": "h1:ZUGbEh1Kvhsv9rwc7usnGFClhcyn3irbP7/13yJa1k4=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/sing-snell/@v/v0.0.0-20261130040758-408285b2f496.zip",
       "source_zip_sha256": "337d421f46ba65ce10e67538a84cd86b2b4b555aa14c36e2f7837c94d2c7ce2d",
@@ -1037,7 +1263,9 @@
       "version": "v0.9.7-0.20261210153310-9920e8469dfc",
       "h1": "h1:ivB5O17InhtGqsQtdOWOO+4n1FzrjaX9QsqoSd+HVSw=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/sing-tun/@v/v0.9.7-0.20261210153310-9920e8469dfc.zip",
       "source_zip_sha256": "069b10d0134b8d411759768d3f91e5c61973854465aadbbdb8042a4341d5cf4d",
@@ -1052,7 +1280,9 @@
       "version": "v0.2.9-0.20261130040717-f97239c0f17e",
       "h1": "h1:jrWUeEsBpvIs3fSVfXUfLy3UbN0jPfgEqZbpptaLTiA=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/sing-vmess/@v/v0.2.9-0.20261130040717-f97239c0f17e.zip",
       "source_zip_sha256": "e34ad303b502f6b23ec5cc231469e6144d14e1bea76f0788f39bb2920a089b68",
@@ -1067,7 +1297,9 @@
       "version": "v1.5.50-sing-box-mod.1",
       "h1": "h1:XkJcivBC9V4wBjiGXIXZ229aZCU1hzcbp6kSkkyQ478=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/smux/@v/v1.5.50-sing-box-mod.1.zip",
       "source_zip_sha256": "43df443a40c24b561fb7509a8d0074443368f860e73cec2046e80654d1aec06f",
@@ -1082,7 +1314,9 @@
       "version": "v0.0.8-0.20261125120826-afd160a056dc",
       "h1": "h1:ZRkrL6O1dSoCQxYY1URAMyyNZEuomM7DpAYJtpenG18=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/wireguard-go/@v/v0.0.8-0.20261125120826-afd160a056dc.zip",
       "source_zip_sha256": "8ed2b9fe0f2d5b76e9434cf070df8099ae470998acd923bcfe17469bd2ed10b5",
@@ -1097,7 +1331,9 @@
       "version": "v0.0.0-20231204124109-acfe8907c854",
       "h1": "h1:6uUiZcDRnZSAegryaUGwPC/Fj13JSHwiTftrXhMmYOc=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/sagernet/ws/@v/v0.0.0-20231204124109-acfe8907c854.zip",
       "source_zip_sha256": "b68f73fdda63af79356083de31029bafee27492c5f0013a23fb563e37fe60b66",
@@ -1112,9 +1348,15 @@
       "version": "v0.11.0",
       "h1": "h1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/github.com/secure-systems-lab/go-securesystemslib/@v/v0.11.0.zip",
       "source_zip_sha256": "bcc6c768b802666b5ad3aea122e15b34049655e5e8934c1e2a3e65b1fb59e692",
@@ -1129,9 +1371,15 @@
       "version": "v0.5.0",
       "h1": "h1:F8YTI65xOHw70NrvPwJ5PhAzsvTnuJMGLkA4FIkofAY=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/github.com/sigstore/protobuf-specs/@v/v0.5.0.zip",
       "source_zip_sha256": "0eb8b14e1e4392ee93e6ab48fabea3f59d42cdf87e62111384c5d2cc02e1639f",
@@ -1150,9 +1398,15 @@
       "version": "v1.10.6",
       "h1": "h1:YWhMQfTrJSK80QB1pbxjYeAwGKx+5UwWPPAY9hrPPZg=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/github.com/sigstore/sigstore/@v/v1.10.6.zip",
       "source_zip_sha256": "8288f5bbf7f6544286851b61f1ecdc0763931b3369a4e363dd286e1f354f9ec2",
@@ -1168,7 +1422,9 @@
       "version": "v1.10.2",
       "h1": "h1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/spf13/cobra/@v/v1.10.2.zip",
       "source_zip_sha256": "a00aae6fcd631e0fde52c98604452ff70e1b73c3b8a560d68db15aff5e26872d",
@@ -1183,7 +1439,9 @@
       "version": "v1.0.10",
       "h1": "h1:4EBh2KAYBwaONj6b2Ye1GiHfwjqyROoF4RwYO+vPwFk=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/spf13/pflag/@v/v1.0.10.zip",
       "source_zip_sha256": "a246b8c9d3daa87d6c634cdfee1bdf7fa53d5817eeef4fa0c6da43edd12de4ca",
@@ -1198,9 +1456,15 @@
       "version": "v2.4.2",
       "h1": "h1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/github.com/theupdateframework/go-tuf/v2/@v/v2.4.2.zip",
       "source_zip_sha256": "2dbb43998311a484bac172503b6c62df8bb7c7e5a6333c7b63356ca3aadf0a8d",
@@ -1216,7 +1480,9 @@
       "version": "v0.0.0-20240224005618-d2acac8f3701",
       "h1": "h1:pyC9PaHYZFgEKFdlp3G8RaCKgVpHZnecvArXvPXcFkM=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/u-root/uio/@v/v0.0.0-20240224005618-d2acac8f3701.zip",
       "source_zip_sha256": "f6e8f912e968744999d508c3df54f0308aaf337052a8d0bd3edd72583adfd9cd",
@@ -1231,7 +1497,9 @@
       "version": "v0.0.5",
       "h1": "h1:DfiHV+j8bA32MFM7bfEunvT8IAqQ/NzSJHtcmW5zdEY=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/vishvananda/netns/@v/v0.0.5.zip",
       "source_zip_sha256": "07804b88c922c2a6780efe392ffef9d126eac584384eb3eb17bcadd34cfa9422",
@@ -1246,7 +1514,9 @@
       "version": "v0.2.4",
       "h1": "h1:KYQPkhpRtcqh0ssGYcKLG1JYvddkEA8QwCM/yBqhaZI=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/github.com/zeebo/blake3/@v/v0.2.4.zip",
       "source_zip_sha256": "65aaa3487c097fa0140f52041e8e6fe8214c244a29223fd4caaa60986192a08f",
@@ -1261,7 +1531,9 @@
       "version": "v1.11.0",
       "h1": "h1:blXXJkSxSSfBVBlC76pxqeO+LN3aDfLQo+309xJstO0=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/go.uber.org/multierr/@v/v1.11.0.zip",
       "source_zip_sha256": "2249b5d2fdce61f6ee661a679d8552599af084a761cbbc871da77641bddce0c3",
@@ -1276,7 +1548,9 @@
       "version": "v1.27.1",
       "h1": "h1:08RqriUEv8+ArZRYSTXy1LeBScaMpVSTBhCeaZYfMYc=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/go.uber.org/zap/@v/v1.27.1.zip",
       "source_zip_sha256": "38760227142d38369069374c005707bc6b3c270a75f34fa3f17c48c863143cdc",
@@ -1291,7 +1565,9 @@
       "version": "v0.3.0",
       "h1": "h1:6JYzdifzYkGmTdRR59oYH+Ng7k49H9qVpWwNSsGJj3U=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/go.uber.org/zap/exp/@v/v0.3.0.zip",
       "source_zip_sha256": "1a71ce6ea8df554dc002af9d18d6f1083a9b2782ee0c971b929314e86e8aebd3",
@@ -1306,7 +1582,9 @@
       "version": "v0.0.0-20231129151722-fdeea329fbba",
       "h1": "h1:0b9z3AuHCjxk0x/opv64kcgZLBseWJUpBw5I82+2U4M=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/go4.org/netipx/@v/v0.0.0-20231129151722-fdeea329fbba.zip",
       "source_zip_sha256": "e15f57de368c92b826010181906f26112ba3a0d7fde7d94c8a8c60c525dc4044",
@@ -1321,10 +1599,18 @@
       "version": "v0.62.0",
       "h1": "h1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.62.0.zip",
       "source_zip_sha256": "0dc2d6be83f19bd73f4a9e241b61eefcb4d5064dcfe3553ebf336af17a34d1c3",
@@ -1340,7 +1626,9 @@
       "version": "v0.0.0-20260410095643-746e56fc9e2f",
       "h1": "h1:W3F4c+6OLc6H2lb//N1q4WpJkhzJCK5J6kUi1NTVXfM=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/golang.org/x/exp/@v/v0.0.0-20260410095643-746e56fc9e2f.zip",
       "source_zip_sha256": "de285d08489fcd4d420a8561501e75b5124db0a48121dfc26e811959f518db4e",
@@ -1356,7 +1644,9 @@
       "version": "v0.44.0",
       "h1": "h1:hg0fDBZ88WVX4qybWUskhnZCKlW/QT+FsC6RL0a8DhQ=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/golang.org/x/mod/@v/v0.44.0.zip",
       "source_zip_sha256": "8affc4bf325b5460f294b757d51a7a33cecd9419ab212a7f42a411f6e99429ad",
@@ -1372,11 +1662,21 @@
       "version": "v0.65.0",
       "h1": "h1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-edge_0.1.3_amd64.deb:usr/bin/ara-edge",
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-edge_0.1.4_amd64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_arm64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_armhf.deb:usr/bin/ara-edge",
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/golang.org/x/net/@v/v0.65.0.zip",
       "source_zip_sha256": "b3aebf558583782a18b000993e0c0c0322fd011db5170718cc4650a4c4dab36b",
@@ -1392,7 +1692,9 @@
       "version": "v0.25.0",
       "h1": "h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/golang.org/x/sync/@v/v0.25.0.zip",
       "source_zip_sha256": "c27da17d7e217dec0c2f8c715e5ce2b92815fa76fc08da13c41a73dd6a67dfe0",
@@ -1408,11 +1710,21 @@
       "version": "v0.51.0",
       "h1": "h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-edge_0.1.3_amd64.deb:usr/bin/ara-edge",
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-edge_0.1.4_amd64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_arm64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_armhf.deb:usr/bin/ara-edge",
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/golang.org/x/sys/@v/v0.51.0.zip",
       "source_zip_sha256": "10f9cb628114e11cc863455fadc93013e1b666dc99267c37eb9125dabab4b02c",
@@ -1428,10 +1740,18 @@
       "version": "v0.49.0",
       "h1": "h1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/golang.org/x/term/@v/v0.49.0.zip",
       "source_zip_sha256": "e0fc940cf8fa0aeceb8badbdc36631aa16d62abe5f9f84de31b795236321dfa6",
@@ -1447,11 +1767,21 @@
       "version": "v0.45.0",
       "h1": "h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-edge_0.1.3_amd64.deb:usr/bin/ara-edge",
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-edge_0.1.4_amd64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_arm64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_armhf.deb:usr/bin/ara-edge",
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/golang.org/x/text/@v/v0.45.0.zip",
       "source_zip_sha256": "548fc71c2caac7220b40ec9df5dd11f66f75879f9e27e674804825fb008521a0",
@@ -1467,7 +1797,9 @@
       "version": "v0.15.0",
       "h1": "h1:bbrp8t3bGUeFOx08pvsMYRTCVSMk89u4tKbNOZbp88U=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/golang.org/x/time/@v/v0.15.0.zip",
       "source_zip_sha256": "8cfb20e915fa5d6c3fd264304233f8d71a3385e48a37819239c532ad9da27f84",
@@ -1483,7 +1815,9 @@
       "version": "v0.0.0-20241231184526-a9ab2273dd10",
       "h1": "h1:3GDAcqdIg1ozBNLgPy4SLT84nfcBjr6rhGtXYtrkWLU=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/golang.zx2c4.com/wireguard/wgctrl/@v/v0.0.0-20241231184526-a9ab2273dd10.zip",
       "source_zip_sha256": "891d7800e23b98615e60cbe3016ffa05bd58826673b62bf3c30d2d13d7bdc954",
@@ -1498,9 +1832,15 @@
       "version": "v0.0.0-20250825161204-c5933d9347a5",
       "h1": "h1:BIRfGDEjiHRrk0QKZe3Xv2ieMhtgRGeLcZQ0mIVn4EY=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/google.golang.org/genproto/googleapis/api/@v/v0.0.0-20250825161204-c5933d9347a5.zip",
       "source_zip_sha256": "9b43ceecff1f028782383478dffa49bd752d77323a57911a22f845c20c2b9d4c",
@@ -1515,7 +1855,9 @@
       "version": "v0.0.0-20260526163538-3dc84a4a5aaa",
       "h1": "h1:mZHHdPZl0dbGHCflZgAq/Q468DWVFcU2whhB2KAo8fk=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/google.golang.org/genproto/googleapis/rpc/@v/v0.0.0-20260526163538-3dc84a4a5aaa.zip",
       "source_zip_sha256": "55f932b106d6f4f8cb76ae869e44f5d6d8400965fa441ee3532d09c96d64aac1",
@@ -1530,7 +1872,9 @@
       "version": "v1.83.2",
       "h1": "h1:EManeRomTObA0BU7I8vXgg/78uE5MJ9M8B39EX2WscU=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/google.golang.org/grpc/@v/v1.83.2.zip",
       "source_zip_sha256": "84292905a694e17862d15abc123a6f7f7efa9e1e3a77e80120982ff95b2605ea",
@@ -1546,10 +1890,18 @@
       "version": "v1.36.11",
       "h1": "h1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/google.golang.org/protobuf/@v/v1.36.11.zip",
       "source_zip_sha256": "14983d36c56a814ed91b6d652f2b8f895baba1b84eb43b28a0b132c8637cd274",
@@ -1565,7 +1917,9 @@
       "version": "v1.3.0",
       "h1": "h1:sJ3XhFINmHSrYCgl958hscfIa3bw8x4DqMP3u1YvoYE=",
       "binaries": [
-        "ara-engine_0.1.3_amd64.deb:usr/lib/ara/sing-box"
+        "ara-engine_0.1.4_amd64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_arm64.deb:usr/lib/ara/sing-box",
+        "ara-engine_0.1.4_armhf.deb:usr/lib/ara/sing-box"
       ],
       "source_url": "https://proxy.golang.org/lukechampine.com/blake3/@v/v1.3.0.zip",
       "source_zip_sha256": "2fb0c0a64de6f558aadf0fc161caaf1d477adaed6b8ee60648e0fb44376de32b",
@@ -1580,10 +1934,18 @@
       "version": "v1.80.1",
       "h1": "h1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-edge_0.1.3_amd64.deb:usr/bin/ara-edge",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-edge_0.1.4_amd64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_arm64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_armhf.deb:usr/bin/ara-edge",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/modernc.org/libc/@v/v1.80.1.zip",
       "source_zip_sha256": "da474a136d581c8ed7c08a9acd54c57ebb803d2b219df7d25f9ff5d879d5df1a",
@@ -1601,10 +1963,18 @@
       "version": "v1.7.1",
       "h1": "h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-edge_0.1.3_amd64.deb:usr/bin/ara-edge",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-edge_0.1.4_amd64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_arm64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_armhf.deb:usr/bin/ara-edge",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/modernc.org/mathutil/@v/v1.7.1.zip",
       "source_zip_sha256": "5be0da18eb557a1198bfe370e37022f2dbdb9cdc5d63130fc8e8330ab240bd2e",
@@ -1620,10 +1990,18 @@
       "version": "v1.12.1",
       "h1": "h1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-edge_0.1.3_amd64.deb:usr/bin/ara-edge",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-edge_0.1.4_amd64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_arm64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_armhf.deb:usr/bin/ara-edge",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/modernc.org/memory/@v/v1.12.1.zip",
       "source_zip_sha256": "e25588f100d976fb75ff91edb8b4ea6ed837d67ff5aa5d42e6a8893fb30790ac",
@@ -1641,10 +2019,18 @@
       "version": "v1.64.0",
       "h1": "h1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara-edge_0.1.3_amd64.deb:usr/bin/ara-edge",
-        "ara_0.1.3_amd64.deb:usr/bin/ara",
-        "ara_0.1.3_amd64.deb:usr/bin/ara-agent"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara-edge_0.1.4_amd64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_arm64.deb:usr/bin/ara-edge",
+        "ara-edge_0.1.4_armhf.deb:usr/bin/ara-edge",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_amd64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara-agent",
+        "ara_0.1.4_armhf.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara-agent"
       ],
       "source_url": "https://proxy.golang.org/modernc.org/sqlite/@v/v1.64.0.zip",
       "source_zip_sha256": "e4282843c40e753043c82622895df335e163bdf053642f47f4847f25c5f5ea3f",
@@ -1662,8 +2048,12 @@
       "version": "v0.2.0",
       "h1": "h1:6vBLea5/NRMVTz8V66gipeLycZMl/+UlFmk8DvqQ6WY=",
       "binaries": [
-        "ara-control_0.1.3_amd64.deb:usr/bin/ara-control",
-        "ara_0.1.3_amd64.deb:usr/bin/ara"
+        "ara-control_0.1.4_amd64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_arm64.deb:usr/bin/ara-control",
+        "ara-control_0.1.4_armhf.deb:usr/bin/ara-control",
+        "ara_0.1.4_amd64.deb:usr/bin/ara",
+        "ara_0.1.4_arm64.deb:usr/bin/ara",
+        "ara_0.1.4_armhf.deb:usr/bin/ara"
       ],
       "source_url": "https://proxy.golang.org/rsc.io/qr/@v/v0.2.0.zip",
       "source_zip_sha256": "8eb213702cd69a31bf7ce2783a0e82d0fa80dfb98178bfb0201f79452a4067c9",

@@ -4,16 +4,18 @@
 <p align="center"><strong>Run your own VPN to reach blocked sites</strong><br>Choose a route for each service and decide what happens when the connection drops.</p>
 
 <p align="center">
-<a href="https://github.com/ARA-VPN-Project/ARA-VPN/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.3-2563eb?style=flat-square"></a>
+<a href="https://github.com/ARA-VPN-Project/ARA-VPN/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.4-2563eb?style=flat-square"></a>
 <a href="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml"><img alt="CI" src="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml/badge.svg"></a>
 <a href="LICENSE"><img alt="AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-16866d?style=flat-square"></a>
 <a href="docs/GETTING_STARTED.md"><img alt="Debian native" src="https://img.shields.io/badge/platform-Debian-a81d33?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.3.md"><img alt="amd64: Intel and AMD 64-bit, native Debian tested" src="https://img.shields.io/badge/amd64-Intel_%2F_AMD_64--bit-2563eb?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.4.md"><img alt="amd64: Intel and AMD 64-bit, native Debian tested" src="https://img.shields.io/badge/amd64-Intel_%2F_AMD_64--bit-2563eb?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.4.md"><img alt="ARMv7 armhf tested with QEMU" src="https://img.shields.io/badge/ARMv7-armhf_%C2%B7_QEMU-136e68?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.4.md"><img alt="ARM64 tested with QEMU" src="https://img.shields.io/badge/ARM64-arm64_%C2%B7_QEMU-136e68?style=flat-square"></a>
 </p>
 
-[Русский](README.md) · [Install](#install) · [Release notes](docs/RELEASE_0.1.3.md) · [Screenshots](docs/SCREENSHOTS.md)
+[Русский](README.md) · [Install](#install) · [Release notes](docs/RELEASE_0.1.4.md) · [Screenshots](docs/SCREENSHOTS.md)
 
-A video plays at home and stalls as soon as you switch to mobile data. With ARA VPN you can change how your phone reaches the entry server independently of how that server reaches the internet. Keep the same subscription link when you change the route.
+ARA VPN helps you reach blocked services through servers you control. Choose an exit for each service, issue subscriptions and monitor both legs of the route. If a provider stops passing UDP between two servers, new connections can use a standby TCP channel to the same exit. Users keep their subscription links.
 
 ![Client listeners and an automatic backup connection](docs/screenshots/network-013.png)
 
@@ -36,7 +38,7 @@ Put two profiles in one subscription, one for service rules and one for a fixed 
 
 ## Install
 
-For a fresh Debian 13 amd64 server with systemd, curl, OpenSSL and iproute2, run the following command as an administrator.
+For a fresh Debian 13 (amd64, arm64, armhf) server with systemd, curl, OpenSSL and iproute2, run the following command as an administrator.
 
 ```sh
 curl -q -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/ARA-VPN-Project/ARA-VPN/main/install.sh | sudo sh
@@ -59,9 +61,9 @@ Test one device first. Confirm the exit IP, load two sites that should take diff
 
 ## Upgrading from 0.1.2
 
-Back up your database, keys and configuration. Verify the [signed release files](docs/PUBLICATION.md), update the existing components together on each host and check an existing subscription before moving on. The fresh installer rejects a different installed version. [Upgrade notes](docs/RELEASE_0.1.3.md) · [Ingress CLI](docs/INGRESS_CLI.md)
+Back up your database, keys and configuration. Verify the [signed release files](docs/PUBLICATION.md), update the existing components together on each host and check an existing subscription before moving on. The fresh installer rejects a different installed version. [Upgrade notes](docs/RELEASE_0.1.4.md) · [Ingress CLI](docs/INGRESS_CLI.md)
 
-Version 0.1.3 includes Debian amd64 packages. The [previous ARMv7 release](https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v0.1.2) was tested under QEMU. ARM64 is a build target with no qualified package in this release.
+The installer selects version 0.1.4 for Debian amd64, arm64 or armhf (ARMv7). Check the OS architecture with `dpkg --print-architecture`. We test amd64 on servers and run both ARM builds under QEMU, including data transfer tests.
 
 ## License and feedback
 

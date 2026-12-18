@@ -191,3 +191,37 @@ func TestGatewayAutoBindAndLocalState(t *testing.T) {
 		t.Fatal("must discover control but require trusted TLS for automatic setup")
 	}
 }
+
+func TestGatewaySlowStartReadsAfterUnlink(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "pending.json")
+	bin := filepath.Join(dir, "delayed-reader")
+	script := "#!/bin/sh\nset -eu\nwhile [ -f pending.json ]; do sleep 0.02; done\ncat > received\n"
+	if err := os.WriteFile(bin, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	const body = "{\"inbounds\":[]}"
+	if err := os.WriteFile(path, []byte(body), 0600); err != nil {
+		t.Fatal(err)
+	}
+	g := gateway{bin: bin}
+	if err := g.start(path); err != nil {
+		t.Fatal(err)
+	}
+	defer g.stop()
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case err := <-g.wait:
+		g.process = nil
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("delayed reader did not finish")
+	}
+	if b, err := os.ReadFile(filepath.Join(dir, "received")); err != nil || string(b) != body {
+		t.Fatal("child did not receive complete configuration after unlink")
+	}
+}

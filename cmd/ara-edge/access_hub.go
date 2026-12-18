@@ -268,7 +268,15 @@ func (g *gateway) stop() {
 	}
 }
 func (g *gateway) start(path string) error {
-	cmd := exec.Command(g.bin, "run", "-c", path)
+	// A slow child may read its configuration after reconcile has removed
+	// the temporary name. Pass the open file so it survives that unlink.
+	config, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer config.Close()
+	cmd := exec.Command(g.bin, "run", "-c", "stdin")
+	cmd.Stdin = config
 	cmd.Dir = filepath.Dir(path)
 	cmd.Env = []string{"PATH=/usr/bin:/bin"}
 	if err := cmd.Start(); err != nil {

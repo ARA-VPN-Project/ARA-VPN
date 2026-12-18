@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 INSTALL = Path(__file__).resolve().parents[2] / "release" / "install.sh"
-ARGS = ["https://release.example/ara", "0.1.3", "0" * 64]
+ARGS = ["https://release.example/ara", "0.1.4", "0" * 64]
 
 
 def run(*args, keys=None, success=True):
