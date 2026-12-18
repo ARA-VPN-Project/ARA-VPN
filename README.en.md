@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/hero.en.svg" width="1120" alt="ARA VPN connects a home server or VPS to local and remote exits"></p>
+<p align="center"><img src="docs/assets/hero.en.svg" width="1120" alt="Three links connect the same two nodes. Hysteria2 is primary, with Trojan and AnyTLS on standby in that order."></p>
 
 <h1 align="center">ARA VPN</h1>
 <p align="center"><strong>Run your own VPN to reach blocked services</strong><br>One subscription for your phone and router. A separate route for each service.</p>
@@ -21,14 +21,9 @@ Start a video on your commute and finish it on your TV at home. Both devices can
 
 ## How traffic reaches a site
 
-```mermaid
-flowchart LR
-  P["Phone · LTE / Wi-Fi"] --> E["Entry in Russia<br/>Home server or VPS"]
-  R["Home router"] --> E
-  E -->|"Local sites"| L["Local exit"]
-  E -->|"Selected services"| N["Exit in the Netherlands"]
-  N --> S["Video, music and work apps"]
-```
+![A phone or router connects to an entry in Russia. Video and music use the Dutch exit. Other sites use the local exit.](docs/assets/routes.en.svg)
+
+The two servers in this example have three links. **Edge selects one for new connections.** While Hysteria2 over UDP is healthy, both TCP links remain on standby. If the primary fails, Trojan is next in line, followed by AnyTLS. You set the order.
 
 | Setup | What you need | What to check |
 | --- | --- | --- |
@@ -55,9 +50,9 @@ Choose the protocols enabled on your entry that the client app supports. Options
 
 ## When a link fails
 
-Configure more than one transport between the same two servers. Try AnyTLS over TCP and Hysteria2 over UDP, with Trojan over TCP as a third option. Measure throughput in both directions and latency under load before deciding which to try first.
+Compare transports on your own servers. Measure latency under load, throughput in both directions and UDP availability. [Set the order based on your results](docs/TRANSIT_NEXT.md#ordered-transport-alternatives). The subscription URL stays the same when traffic switches. Existing sessions may need to reconnect.
 
-If UDP stops working, new connections can use the backup TCP link. The subscription URL stays the same. If the entire exit server goes offline, you need a second exit to keep routing. For services that must stay in one country, you can stop connections when the assigned exit fails. Configure device-level DIRECT rules in your client.
+If the entire exit server goes offline, you need a second exit to keep routing. For services that must stay in one country, you can stop connections when the assigned exit fails. Configure device-level DIRECT rules in your client.
 
 ![Entry protocols and backup links](docs/screenshots/network-013.png)
 

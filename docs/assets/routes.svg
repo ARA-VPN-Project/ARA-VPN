@@ -1,8 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="430" viewBox="0 0 1280 430" role="img" aria-labelledby="t d"><title id="t">Как работает ARA VPN</title><desc id="d">Пользователь подключается ко входной ноде; правила отправляют выбранные сервисы через один или несколько выходов, остальные через локальный выход. Внешний пул и строгий отказ выбираются явно.</desc><rect width="1280" height="430" rx="24" fill="#f5f8fc"/>
-<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif"><text x="42" y="58" font-size="28" font-weight="700" fill="#18263b">Один доступ. Несколько осмысленных маршрутов.</text>
-<path d="M242 226h74m234 0h70M620 226v-75q0-20 20-20h153M620 226h173M620 226v76q0 20 20 20h153" fill="none" stroke="#a7bad7" stroke-width="3"/>
-<rect x="42" y="175" width="200" height="103" rx="18" fill="white" stroke="#d9e3f0"/><text x="67" y="216" font-size="20" font-weight="700" fill="#22334c">Ваши устройства</text><text x="67" y="247" font-size="15" fill="#72819a">Одна подписка + QR</text>
-<rect x="316" y="155" width="234" height="143" rx="18" fill="#eaf2ff" stroke="#bcd3fb"/><text x="341" y="195" font-size="20" font-weight="700" fill="#2056af">Входная нода</text><text x="341" y="226" font-size="16" fill="#536d95">Дома или на VPS</text><text x="341" y="257" font-size="15" fill="#536d95">Правила · доступ · лимиты</text>
-<rect x="793" y="88" width="441" height="84" rx="16" fill="white" stroke="#d9e3f0"/><text x="818" y="121" font-size="19" font-weight="700" fill="#22334c">Нидерланды · выход A</text><text x="818" y="150" font-size="15" fill="#72819a">Например, видео и выбранные сервисы Google</text>
-<rect x="793" y="184" width="441" height="84" rx="16" fill="white" stroke="#d9e3f0"/><text x="818" y="217" font-size="19" font-weight="700" fill="#22334c">Германия · выход B</text><text x="818" y="246" font-size="15" fill="#72819a">Например, ИИ-сервисы и другая группа правил</text>
-<rect x="793" y="280" width="441" height="84" rx="16" fill="white" stroke="#d9e3f0"/><text x="818" y="313" font-size="19" font-weight="700" fill="#22334c">Локальный выход входной ноды</text><text x="818" y="342" font-size="15" fill="#72819a">Сайты, которым не нужен зарубежный маршрут</text><text x="42" y="397" font-size="14" fill="#7b8aa0">Пример политики, а не обязательная топология. DIRECT на устройстве настраивается отдельно.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="426" viewBox="0 0 1360 426" role="img" aria-labelledby="title desc">
+<title id="title">Маршруты от устройства до сайта</title>
+<desc id="desc">Телефон или роутер подключается к узлу в России. По правилу видео идёт через Нидерланды по одному из трёх каналов, остальное — через российский выход.</desc>
+<defs>
+ <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#237af4"/><stop offset="1" stop-color="#1849bd"/></linearGradient>
+ <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="14" cy="14" r="1.25" fill="#799acf" opacity=".22"/></pattern>
+</defs>
+<rect width="1360" height="426" rx="28" fill="#f3f7fe"/>
+<rect width="1360" height="426" rx="28" fill="url(#grid)"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">
+ <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M233 213H355M345 203l10 10-10 10" stroke="#2867cf"/>
+  <path d="M595 213H633C704 213 657 110 729 110H1031M1021 100l10 10-10 10" stroke="#00867d"/>
+  <path d="M595 213H633C704 213 657 316 729 316H1031M1021 306l10 10-10 10" stroke="#316ccc"/>
+  <circle cx="633" cy="213" r="8" fill="#fff" stroke="#2867cf"/>
+ </g>
+ <g text-anchor="middle">
+  <rect x="34" y="106" width="209" height="214" rx="24" fill="white" stroke="#c7d7f0" stroke-width="2"/>
+  <g stroke="#225bc5" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(137 170)">
+   <rect x="-29" y="-26" width="71" height="46" rx="6"/><path d="M-36 30H52M7 20v9"/>
+   <rect x="-49" y="-13" width="32" height="55" rx="6" fill="white"/><path d="M-36 34h6"/>
+  </g>
+  <text x="138" y="255" fill="#172f53" font-size="27" font-weight="700">Телефон</text>
+  <text x="138" y="287" fill="#496283" font-size="22">или роутер</text>
+  <text x="299" y="193" font-size="19" font-weight="700" fill="#2157b5">VPN</text>
+  <rect x="362" y="106" width="233" height="214" rx="24" fill="url(#blue)"/>
+  <g transform="translate(478 178)" fill="none" stroke="white" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M-32 0h16c18 0 9-24 28-24h19M-16 0c18 0 9 24 28 24h19M23-32l8 8-8 8M23 16l8 8-8 8"/>
+   <circle cx="-32" r="6" fill="#8effde" stroke="#8effde"/>
+  </g>
+  <text x="478" y="255" fill="white" font-size="27" font-weight="700">Вход в РФ</text>
+  <text x="478" y="287" fill="#e1edff" font-size="22">Дома или на VPS</text>
+  <text x="855" y="79" fill="#006962" font-size="27" font-weight="700">Видео и музыка</text>
+  <text x="855" y="151" fill="#355979" font-size="22">Один канал из трёх</text>
+  <text x="855" y="284" fill="#2256ab" font-size="27" font-weight="700">Остальные сайты</text>
+  <text x="855" y="357" fill="#355979" font-size="22">Местный выход</text>
+ </g>
+ <g transform="translate(1184 110)">
+ <rect x="-145" y="-70" width="290" height="140" rx="24" fill="white" stroke="#00887c" stroke-opacity=".3" stroke-width="2"/>
+ <g transform="translate(-100 0)" stroke="#00887c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle r="23"/><ellipse rx="10" ry="23"/><path d="M-23 0H23M-19-13Q0-8 19-13M-19 13Q0 8 19 13"/></g>
+ <text x="-54" y="-6" font-size="26" font-weight="700" fill="#172f53">Нидерланды</text>
+ <text x="-54" y="28" font-size="21" fill="#4a6284">Внешний выход</text>
+</g>
+ <g transform="translate(1184 316)">
+ <rect x="-145" y="-70" width="290" height="140" rx="24" fill="white" stroke="#2865cf" stroke-opacity=".3" stroke-width="2"/>
+ <g transform="translate(-100 0)" stroke="#2865cf" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M0 26S-20 7-20-6a20 20 0 1 1 40 0Q20 7 0 26Z"/><circle cy="-6" r="7"/></g>
+ <text x="-54" y="-6" font-size="26" font-weight="700" fill="#172f53">Россия</text>
+ <text x="-54" y="28" font-size="21" fill="#4a6284">На узле входа</text>
+</g>
+</g>
+</svg>

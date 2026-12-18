@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="426" viewBox="0 0 1360 426" role="img" aria-labelledby="title desc">
+<title id="title">How a request reaches a site</title>
+<desc id="desc">The phone or router connects to an entry in Russia. Video takes one of three links to the Netherlands. Other sites use the local exit in this example.</desc>
+<defs>
+ <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#237af4"/><stop offset="1" stop-color="#1849bd"/></linearGradient>
+ <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="14" cy="14" r="1.25" fill="#799acf" opacity=".22"/></pattern>
+</defs>
+<rect width="1360" height="426" rx="28" fill="#f3f7fe"/>
+<rect width="1360" height="426" rx="28" fill="url(#grid)"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">
+ <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M233 213H355M345 203l10 10-10 10" stroke="#2867cf"/>
+  <path d="M595 213H633C704 213 657 110 729 110H1031M1021 100l10 10-10 10" stroke="#00867d"/>
+  <path d="M595 213H633C704 213 657 316 729 316H1031M1021 306l10 10-10 10" stroke="#316ccc"/>
+  <circle cx="633" cy="213" r="8" fill="#fff" stroke="#2867cf"/>
+ </g>
+ <g text-anchor="middle">
+  <rect x="34" y="106" width="209" height="214" rx="24" fill="white" stroke="#c7d7f0" stroke-width="2"/>
+  <g stroke="#225bc5" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(137 170)">
+   <rect x="-29" y="-26" width="71" height="46" rx="6"/><path d="M-36 30H52M7 20v9"/>
+   <rect x="-49" y="-13" width="32" height="55" rx="6" fill="white"/><path d="M-36 34h6"/>
+  </g>
+  <text x="138" y="255" fill="#172f53" font-size="27" font-weight="700">Phone</text>
+  <text x="138" y="287" fill="#496283" font-size="22">or router</text>
+  <text x="299" y="193" font-size="19" font-weight="700" fill="#2157b5">VPN</text>
+  <rect x="362" y="106" width="233" height="214" rx="24" fill="url(#blue)"/>
+  <g transform="translate(478 178)" fill="none" stroke="white" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M-32 0h16c18 0 9-24 28-24h19M-16 0c18 0 9 24 28 24h19M23-32l8 8-8 8M23 16l8 8-8 8"/>
+   <circle cx="-32" r="6" fill="#8effde" stroke="#8effde"/>
+  </g>
+  <text x="478" y="255" fill="white" font-size="27" font-weight="700">Entry in Russia</text>
+  <text x="478" y="287" fill="#e1edff" font-size="22">Home or VPS</text>
+  <text x="855" y="79" fill="#006962" font-size="27" font-weight="700">Video and music</text>
+  <text x="855" y="151" fill="#355979" font-size="22">One of three links</text>
+  <text x="855" y="284" fill="#2256ab" font-size="27" font-weight="700">Other sites</text>
+  <text x="855" y="357" fill="#355979" font-size="22">Local exit</text>
+ </g>
+ <g transform="translate(1184 110)">
+ <rect x="-145" y="-70" width="290" height="140" rx="24" fill="white" stroke="#00887c" stroke-opacity=".3" stroke-width="2"/>
+ <g transform="translate(-100 0)" stroke="#00887c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle r="23"/><ellipse rx="10" ry="23"/><path d="M-23 0H23M-19-13Q0-8 19-13M-19 13Q0 8 19 13"/></g>
+ <text x="-54" y="-6" font-size="26" font-weight="700" fill="#172f53">Netherlands</text>
+ <text x="-54" y="28" font-size="21" fill="#4a6284">Remote exit</text>
+</g>
+ <g transform="translate(1184 316)">
+ <rect x="-145" y="-70" width="290" height="140" rx="24" fill="white" stroke="#2865cf" stroke-opacity=".3" stroke-width="2"/>
+ <g transform="translate(-100 0)" stroke="#2865cf" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M0 26S-20 7-20-6a20 20 0 1 1 40 0Q20 7 0 26Z"/><circle cy="-6" r="7"/></g>
+ <text x="-54" y="-6" font-size="26" font-weight="700" fill="#172f53">Russia</text>
+ <text x="-54" y="28" font-size="21" fill="#4a6284">At the entry</text>
+</g>
+</g>
+</svg>

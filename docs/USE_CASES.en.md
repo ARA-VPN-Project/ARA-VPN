@@ -65,6 +65,10 @@ For example, downloading a 1 GB file through two servers still delivers roughly 
 
 ## Backup links and multiple exits
 
+![Three links connect the same two nodes. Hysteria2 is primary, with Trojan and AnyTLS on standby in that order.](assets/hero.en.svg)
+
+The two servers in this example have three links. **Edge selects one for new connections.** While Hysteria2 over UDP is healthy, both TCP links remain on standby. If the primary fails, Trojan is next in line, followed by AnyTLS. You set the order.
+
 Compare AnyTLS over TCP and Hysteria2 over UDP between the same two servers. Try Trojan over TCP if you need a third option. Measure throughput both ways and latency under load. [Order the links based on your results](TRANSIT_NEXT.md#ordered-transport-alternatives). Multiple links to one server can handle a transport failure. A server outage requires another exit.
 
 Under **Routes**, review the preset domains and rule order. Add the rules to the draft, save and use plan, apply and sync to deliver them to Edge. If the country matters, pin the exit and stop connections when it fails. For services that need continuity, choose an acceptable backup. Test new connections with one link down and then with the whole exit unavailable.
