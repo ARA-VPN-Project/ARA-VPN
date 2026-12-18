@@ -32,7 +32,7 @@ Check the signed archive for **0.1.6** without installing it. This URL stays on 
 sudo ara update check --url https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.6.zip
 ```
 
-Starting with 0.1.5, the CLI uses the public key bundled with `ara` when `/etc/ara/update-root.keys` is absent. If you have an older CLI and no local key file, add `--trusted-root` followed by the path to a [verified copy of the key](PUBLICATION.md) to both commands. An explicit path takes priority.
+Starting with 0.1.5, the CLI uses the public key bundled with `ara` when `/etc/ara/update-root.keys` is absent. If you have an older CLI and no local key file, add `--trusted-root` followed by the path to a [verified copy of the key](PUBLICATION.md#english) to both commands. An explicit path takes priority.
 
 Proceed only if the check succeeds and reports **0.1.6**. Use the same state directory throughout. If you specified `--state-dir`, keep it for recovery too.
 
@@ -44,7 +44,7 @@ If the node has been offline for a few weeks, use the [update channel](UPDATE_CH
 
 ## Upgrade without the CLI
 
-[Verify the release signature and checksums](PUBLICATION.md). From the directory containing the verified DEBs, preview the operation. This example assumes the exit has only `ara-engine` installed.
+[Verify the release signature and checksums](PUBLICATION.md#english). From the directory containing the verified DEBs, preview the operation. This example assumes the exit has only `ara-engine` installed.
 
 ```sh
 sudo dpkg --no-act --install "./ara-engine_0.1.6_$(dpkg --print-architecture).deb"

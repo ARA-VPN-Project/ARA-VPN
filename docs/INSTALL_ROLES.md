@@ -1,5 +1,7 @@
 # Какую роль выбрать при установке ARA 0.1.6
 
+[English](#english) · [Первый запуск](GETTING_STARTED.md)
+
 Если ставите ARA с нуля на двух серверах, на первом выберите **1. Главный сервер**. Сюда подключаются люди, здесь вы управляете подписками. На втором выберите **2. Зарубежный выход**. Сайты видят его IP, когда правила направляют трафик через этот выход. Если там нужен ещё и обычный сайт, выберите **6** вместо **2**.
 
 | № | Роль | Когда подходит | Пакеты с `--apply` |
@@ -24,7 +26,7 @@ sh release/install.sh --dry-run exit-site
 
 ## Новая установка на Debian
 
-Сначала проверьте сам установщик по независимому доверенному источнику. Значения `BASE` и `MANIFEST_SHA256` берите из проверенных материалов конкретного выпуска для своей архитектуры. Первое обозначает HTTPS-каталог с пакетами, второе — контрольную сумму файла `SHA256SUMS-<архитектура>`. Перед установкой сохраните текущие настройки. Если ARA уже работает, следуйте [инструкции обновления до 0.1.6](RELEASE_0.1.6.md).
+Сначала проверьте сам установщик по независимому доверенному источнику. Значения `BASE` и `MANIFEST_SHA256` берите из проверенных материалов конкретного выпуска для своей архитектуры. В `BASE` укажите адрес HTTPS-каталога с пакетами, в `MANIFEST_SHA256` запишите контрольную сумму файла `SHA256SUMS-<архитектура>`. Перед установкой сохраните текущие настройки. Если ARA уже работает, следуйте [инструкции обновления до 0.1.6](RELEASE_0.1.6.md).
 
 Проверка загружает пакеты, сверяет хеши и запускает имитацию установки. Без режима действует `--check`. Для проверки конкретной роли можно заменить `menu` на её имя.
 
@@ -62,7 +64,7 @@ sudo -u ara-control ara --state-dir /var/lib/ara-control node transport render \
   --out /var/lib/ara-control/stage-exit --json
 ```
 
-3. Полученные файлы содержат данные доступа. Передайте по защищённому каналу `exitin-<ID>.json` только на выход, а `exitch-<ID>.json` только на вход. Для проверки в отдельном терминале на каждом узле используйте следующие команды. В примере `ara-exit` — заранее созданный системный пользователь без входа в оболочку. На чистом Debian его можно создать командой `sudo adduser --system --group --no-create-home ara-exit`. Дайте пользователям служб доступ на чтение только необходимых им файлов. Сохраните конфигурации под именами из примера.
+3. Полученные файлы содержат данные доступа. Передайте по защищённому каналу `exitin-<ID>.json` только на выход, а `exitch-<ID>.json` только на вход. Для проверки в отдельном терминале на каждом узле используйте следующие команды. В примере служба работает от имени системного пользователя `ara-exit` без входа в оболочку. На чистом Debian его можно создать командой `sudo adduser --system --group --no-create-home ara-exit`. Дайте пользователям служб доступ на чтение только необходимых им файлов. Сохраните конфигурации под именами из примера.
 
 **На выходе**
 
@@ -83,8 +85,36 @@ sudo -u ara-edge /usr/lib/ara/sing-box run -c /etc/ara-edge/adapter.json
 
 ## English
 
-Choose **server** for the main machine with a panel and client ingress. Choose **exit** for an additional egress machine or **exit-site** for egress with the optional static HTTPS site tools. **control** is management only, **ingress** and **edge** are access only, and **client** connects a Debian machine to a VPN.
+On a fresh machine, use the [main installer](GETTING_STARTED.en.md). With no arguments, the top-level `install.sh` selects `server` and starts the panel wizard. Its optional second argument is `--check`. The menu and the other flags below belong to `release/install.sh` in the source tree.
 
-Use the 0.1.6 release installer shown above. The top-level launcher installs its pinned release and defaults to the server role. Use `--dry-run` for an offline preview, `--check` for verified downloads and package simulation, `--apply` for package installation and `--setup-panel` for first-time panel setup with the CLI and engine. In a terminal, omit the role or specify `menu`. Press Enter to cancel. Automated jobs must supply a role. Obtain the installer, HTTPS release base and architecture manifest hash from a trusted release. For an [existing installation](GETTING_STARTED.en.md#upgrade-an-existing-node), use the signed update channel or verified Debian packages. An engine-only exit has no `ara` command. Run persistent adapters directly under systemd using names such as `ara-transit@eu.service` so the installer can restart them during an upgrade.
+| Role | Use it for | Packages with `--apply` |
+| --- | --- | --- |
+| `server` | Panel and entry on one host | `ara-engine ara-edge ara-control` |
+| `exit` | A second server that connects to the destination site | `ara-engine` |
+| `control` | Panel only | `ara-control` |
+| `client` | A Debian device connecting to the VPN | `ara-engine ara` |
+| `ingress` or `edge` | Client entry managed by a separate panel | `ara-engine ara ara-edge` |
+| `exit-site` | Exit with tools for a separate HTTPS site | `ara-engine ara` |
 
-In Network, register a foreign node, create a TLS transport profile and link it to your Edge. Set `LINK_ID` and render the pair using the command above with your own reachable IP and certificate paths. Securely transfer the inbound file to Exit and the adapter to Edge. Run the checks and temporary foreground commands shown above under dedicated service accounts. Set up persistent services separately. Restrict the exit port to Edge and keep the adapter on loopback. Configure Edge TLS, grants, the per-exit resolver and HTTP canary. Verify actual egress IP and UDP separately. Roll back by stopping the candidate processes and restoring the previous binding and configurations. See [transports](TRANSIT_NEXT.md), [failover](FAILOVER_NEXT.md) and [optional site](EXIT_SITE.md).
+### Preview the packages
+
+Run this from a verified 0.1.6 source checkout. The preview works offline without administrator privileges. Replace `exit-site` with another role or omit it in a terminal to see the menu.
+
+```sh
+sh release/install.sh --dry-run exit-site
+```
+
+For a download check, set `BASE` to the trusted HTTPS package directory and `MANIFEST_SHA256` to the verified digest of the architecture-specific manifest. With the release installer, `--check` simulates package installation. Use `--apply` to install packages or `--setup-panel` to add the CLI and engine and run the first panel setup for `server` or `control`. Specify the role explicitly in automation.
+
+```sh
+sh release/install.sh "$BASE" 0.1.6 "$MANIFEST_SHA256" exit --check
+```
+
+### Link the servers
+
+1. Under **Network**, register the foreign exit, create a TLS transport profile and link it to Edge. Follow the [transport guide](TRANSIT_NEXT.md#english) and the [command examples](#связать-серверы) with your own link ID, reachable address and certificate paths.
+2. Transfer the inbound file `exitin-<ID>.json` to the exit and the adapter `exitch-<ID>.json` to Edge over a secure channel. Each file contains credentials. Grant read access only to the service that needs it.
+3. Check each file under its service account. Foreground tests end when you stop the process. For ongoing use, run each adapter directly under systemd with a name such as `ara-transit@eu.service`. Restrict access to the exit port to Edge and keep the Edge SOCKS port on loopback.
+4. Configure Edge TLS, access grants, the per-exit resolver and the HTTP probe. Check the client’s exit IP, DNS, UDP and panel access. If the test fails, stop the test processes and restore the previous binding and configurations.
+
+For [upgrades](RELEASE_0.1.6.en.md), an engine-only exit needs a verified Debian package because it has no `ara` command. See also [failover](FAILOVER_NEXT.md#english) and the [optional exit site](EXIT_SITE.md#english).

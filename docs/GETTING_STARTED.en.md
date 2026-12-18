@@ -1,6 +1,6 @@
 # ARA VPN 0.1.6 on Debian 13
 
-[Русский](GETTING_STARTED.md) · [First hour checklist](QUICK_START_013.md#english) · [Screenshots](SCREENSHOTS.md)
+[Русский](GETTING_STARTED.md) · [First hour checklist](QUICK_START_013.md#english) · [Screenshots](SCREENSHOTS.en.md)
 
 If ARA is already running on this machine, [skip to the upgrade instructions](#upgrade-an-existing-node). On a new server, the installer sets up the control panel. You then configure the connection that devices will use.
 
@@ -41,12 +41,12 @@ sudo -u ara-control ara-control --state-dir /var/lib/ara-control --admin-credent
 4. In **Access**, create a user and issue a subscription. Choose a route and a protocol supported by the client app. Select **Link and QR**. Share only the subscription URL or QR code with the user. The device must be able to reach that HTTPS address and trust its certificate.
 5. Import the subscription, connect and open a site. Check the exit IP, try a site covered by a different rule and confirm that the usage counter increases. To track a second phone separately, use [Add device](DEVICE_LINKS_013.md#english).
 
-If the subscription downloads but sites fail to load, check the Edge listener, firewall and exit link in that order. A successful download confirms that the device can reach the subscription service. To change the public home page, open **Settings → Start page**.
+If the subscription downloads but sites fail to load, check the Edge listener, firewall and exit link in that order. A successful download confirms that the device can reach the subscription service. To change the public home page, open [Settings → Start page](PUBLIC_PAGE.md#english).
 
 ## Upgrade an existing node
 
 Back up the panel database, service configuration, certificates, keys and usage data. Keep the previous packages and a way to reach the server independently. Choose a maintenance window. Active connections may drop while services restart.
 
-On machines with the `ara` command, choose a versioned HTTPS ZIP from the [update channel](UPDATE_CHANNEL.md#english). Follow the check and install steps in the channel guide. Confirm the version before you apply it. For an engine-only exit, use the [verified Debian package](PUBLICATION.md). Update exits one at a time and Edge last.
+On machines with the `ara` command, choose a versioned HTTPS ZIP from the [update channel](UPDATE_CHANNEL.md#english). Follow the check and install steps in the channel guide. Confirm the version before you apply it. For an engine-only exit, use the [verified Debian package](PUBLICATION.md#english). Update exits one at a time and Edge last.
 
-During an upgrade to 0.1.6, ARA restarts running `ara-*.service` units that use the replaced package binaries directly. Check custom wrappers and units with other names yourself. Test an existing subscription after each upgrade. If the upgrade stops, keep the update journal and follow the [recovery procedure](RELEASE_0.1.6.md).
+During an upgrade to 0.1.6, ARA restarts running `ara-*.service` units that use the replaced package binaries directly. Check custom wrappers and units with other names yourself. Test an existing subscription after each upgrade. If the upgrade stops, keep the update journal and follow the [recovery procedure](RELEASE_0.1.6.en.md).

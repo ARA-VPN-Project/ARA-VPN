@@ -7,7 +7,7 @@
 <p align="center"><strong>Run your own VPN to reach blocked services</strong><br>One subscription for your phone and router. A separate route for each service.</p>
 
 <p align="center">
-<a href="docs/RELEASE_NOTES_0.1.6.md"><img alt="ARA VPN release 0.1.6" src="https://img.shields.io/badge/release-v0.1.6-2563eb?style=flat-square"></a>
+<a href="docs/RELEASE_NOTES_0.1.6.md#english"><img alt="ARA VPN release 0.1.6" src="https://img.shields.io/badge/release-v0.1.6-2563eb?style=flat-square"></a>
 <a href="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml"><img alt="CI" src="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml/badge.svg"></a>
 <a href="LICENSE"><img alt="AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-16866d?style=flat-square"></a>
 <a href="docs/GETTING_STARTED.en.md"><img alt="Debian native" src="https://img.shields.io/badge/platform-Debian-a81d33?style=flat-square"></a>
@@ -30,7 +30,7 @@ Start a video on your commute and finish it on your TV at home. Both devices can
 
 **3. Entry → remote exit.** The servers share three links. Edge selects one for new connections. The primary in this example is Hysteria2 over UDP. If it fails, Trojan is next, then AnyTLS, both over TCP. You set the order independently of the protocol on the phone.
 
-[Full diagram](docs/assets/hero.en.svg) · [Phone layout](docs/assets/hero-mobile.en.svg) · [Protocols by link](docs/PROTOCOLS.md)
+[Full diagram](docs/assets/hero.en.svg) · [Phone layout](docs/assets/hero-mobile.en.svg) · [Protocols by link](docs/PROTOCOLS.en.md)
 
 | Setup | What you need | What to check |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ curl -q -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercont
 ```
 
 1. Choose a domain or IP address, port and certificate type. Save the full dashboard URL, username and password. Public subscription links need a reachable address and a certificate your phone trusts.
-2. For a two-server setup, configure the exit and link it to your entry. Check ports and protocols under **Network**.
+2. For a two-server setup, [configure the exit and link it to your entry](docs/INSTALL_ROLES.md#english). Check ports and protocols under **Network**.
 3. Create a user and subscription under **Access**. Import the link into the client app.
 4. Open two sites that use different routes. Verify the exit address, download a file and test a new connection with the primary link unavailable.
 
@@ -88,7 +88,7 @@ sh ara-install.sh server --check
 Inspect the downloaded script first. Keep `--check` to preview the plan.
 </details>
 
-[Getting started](docs/GETTING_STARTED.en.md) · [Deployment examples](docs/USE_CASES.en.md) · [Command reference (Russian)](docs/INGRESS_CLI.md) · [Automation (Russian)](docs/AGENT_QUICKSTART.md)
+[Getting started](docs/GETTING_STARTED.en.md) · [Deployment examples](docs/USE_CASES.en.md) · [Edge listeners and CLI](docs/INGRESS_CLI.md#english) · [Automation](docs/AGENT_QUICKSTART.md#english)
 
 ## Upgrade an existing server
 
@@ -96,7 +96,7 @@ In **0.1.6**, Edge restores subscription and device usage in one pass over the c
 
 Back up the database, keys and configuration. Allow for a brief interruption. Upgrade one server at a time, starting with the exit. Test an existing subscription before moving on.
 
-[Upgrade and recovery](docs/RELEASE_0.1.6.en.md) · [Signed update channel](docs/UPDATE_CHANNEL.md#english) · [Release verification](docs/PUBLICATION.md)
+[Upgrade and recovery](docs/RELEASE_0.1.6.en.md) · [Signed update channel](docs/UPDATE_CHANNEL.md#english) · [Release verification](docs/PUBLICATION.md#english)
 
 ## Inside the dashboard
 
@@ -111,7 +111,7 @@ Compare traffic peaks with latency and check which link carried traffic at the t
 <tr><td><img src="docs/screenshots/rule-editor-desktop.png" alt="Rule editor"></td><td><img src="docs/screenshots/start-page-settings-desktop.png" alt="Public page settings"></td></tr>
 </table>
 
-[Full gallery, including mobile views](docs/SCREENSHOTS.md)
+[Full gallery, including mobile views](docs/SCREENSHOTS.en.md)
 
 ## License and feedback
 

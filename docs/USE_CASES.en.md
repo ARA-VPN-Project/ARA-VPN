@@ -1,6 +1,6 @@
 # Choosing a network layout
 
-[Русский](USE_CASES.md) · [Getting started](GETTING_STARTED.en.md) · [Debian packages by role](INSTALL_ROLES.md)
+[Русский](USE_CASES.md) · [Getting started](GETTING_STARTED.en.md) · [Debian packages by role](INSTALL_ROLES.md#english)
 
 Start with two questions. Which server can your phone reach reliably? Which IP address should each site see? If a single address works for everything, one server is enough. If different sites need different exits, put an entry close to your users and link it to one or more remote exits.
 
@@ -88,6 +88,6 @@ Test connectivity, revocation, speed and quotas at the serving node. Distributed
 
 ## When an administrator or agent handles setup
 
-The owner specifies addresses, roles, ports and failure policies. The operator [reviews the plan](AGENT_QUICKSTART.md), makes a backup, configures the nodes and verifies connectivity, usage, revocation and recovery after a restart. The owner gets the dashboard URL and test results. Each user gets their own subscription link and a short description of the profiles.
+The owner specifies addresses, roles, ports and failure policies. The operator [reviews the plan](AGENT_QUICKSTART.md#english), makes a backup, configures the nodes and verifies connectivity, usage, revocation and recovery after a restart. The owner gets the dashboard URL and test results. Each user gets their own subscription link and a short description of the profiles.
 
-Use the [public page](PUBLIC_PAGE.md) for a project description or instructions. Keep the dashboard address, subscription links and keys private.
+Use the [public page](PUBLIC_PAGE.md#english) for a project description or instructions. Keep the dashboard address, subscription links and keys private.
