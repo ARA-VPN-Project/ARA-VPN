@@ -2,7 +2,7 @@
 
 [Русский](SCREENSHOTS.md) · [Connect a device](GETTING_STARTED.en.md) · [Choose a protocol](PROTOCOLS.en.md)
 
-These screenshots show a sample network in the Russian interface. The desktop window measures 1440 × 960 pixels. The phone view is 390 pixels wide. Access links and QR codes are hidden.
+These screenshots from ARA VPN 0.1.3 show a sample network in the Russian interface. The first two images show a 1440 × 960 desktop window. The Network view on a phone is 390 pixels wide. Access links and QR codes are hidden.
 
 ## Which link carried the traffic?
 
@@ -24,7 +24,7 @@ First enable the listener on Edge. Then choose which options to include in a par
 
 ## Earlier interface in 0.1.1
 
-The remaining screenshots come from a Debian test VM. Desktop captures use a 1280 × 720 window. The node names are examples. Check the actual exit IP and connection from a client.
+The remaining screenshots come from a Debian test VM. The routes, presets and subscription pages show a 1280 × 720 desktop window. The node names are examples. Check the actual exit IP and connection from a client.
 
 | Task | What to look for |
 | --- | --- |

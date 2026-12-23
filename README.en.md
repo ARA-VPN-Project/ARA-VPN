@@ -18,7 +18,7 @@
 
 <p align="center"><a href="#install">Install</a> · <a href="docs/USE_CASES.en.md">Use cases</a> · <a href="#mobile-data-and-the-50-gb-proposal">Mobile data</a> · <a href="#inside-the-dashboard">Screenshots</a> · <a href="docs/RELEASE_0.1.6.en.md">Upgrade</a> · <a href="README.md">Русский</a></p>
 
-Start a video on your commute and finish it on your TV at home. Both devices can reach the video service through a server in the Netherlands while local sites see your home IP. When the service moves to a new domain, update the rule once on the server. Everyone keeps the same subscription link.
+Start a video on your phone during your commute and finish it on your TV at home. Both devices can reach the video service through a server in the Netherlands. If you route local traffic through an exit at home, local sites see your home IP. If you use a VPS for that exit, they see the server’s IP. When the video service adds a domain, update the rule once on the server. Everyone keeps the same subscription link.
 
 **ARA VPN** brings entry points, exits and subscriptions into one dashboard. You run the servers and decide where each route begins, which services use a remote exit and what happens when a link fails.
 
