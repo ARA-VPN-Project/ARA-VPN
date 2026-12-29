@@ -10,17 +10,18 @@
 | Перейти на 0.1.4 | [ARA-VPN-0.1.4.zip](https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.4.zip) |
 | Перейти на 0.1.5 | [ARA-VPN-0.1.5.zip](https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.5.zip) |
 | Перейти на 0.1.6 | [ARA-VPN-0.1.6.zip](https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.6.zip) |
+| Перейти на 0.1.7 | [ARA-VPN-0.1.7.zip](https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.7.zip) |
 
 Для планового обслуживания укажите конкретную версию. Адрес stable.zip переходит на следующий выпуск при публикации. Если узел уже обновлён, повторять установку из-за новой метки времени не нужно. Переход на более старый выпуск блокируется.
 
 На узле с командой `ara` проверьте доступность и выбранную версию без установки.
 
 ```sh
-url=https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.6.zip
+url=https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.7.zip
 sudo ara update check --url "$url"
 ```
 
-Сохраните базу и конфигурацию. Выберите время перезапуска, проверьте список установленных компонентов и подготовьте откат по [инструкции](RELEASE_0.1.6.md). Только после этого выполните следующую команду.
+Сохраните базу и конфигурацию. Выберите время перезапуска, проверьте список установленных компонентов и подготовьте откат по [инструкции](RELEASE_0.1.7.md). Только после этого выполните следующую команду.
 
 ```sh
 sudo ara update apply --url "$url" --install
@@ -49,5 +50,7 @@ sudo ara update apply --url "$url" --install
 5. Если новый выпуск задерживается, заблаговременно продлите офлайн-подписи, сохраняя порядок поколений всех поддерживаемых версий. При ошибке исправьте источник и повторите задание. Не возвращайте уже принявшим новую версию клиентам старые подписи.
 
 ## English
+
+[Upgrade and recover an existing 0.1.7 deployment](RELEASE_0.1.7.en.md) · [Versioned 0.1.7 ZIP](https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.7.zip)
 
 Choose a versioned HTTPS ZIP from the table for a maintenance window. Use `stable.zip` to discover the latest version. Check first, back up your installation, then apply the same versioned URL. Clients before 0.1.5 need a trusted root file from a verified release. A local override always takes priority. Engine-only nodes use verified Debian packages. The publisher refreshes the 24-hour timestamp every six hours and checks every package. Offline snapshot approval lasts 180 days. A failed or expired check must stop the update. Keep the existing installation and use the signed Debian files if the channel is unavailable.

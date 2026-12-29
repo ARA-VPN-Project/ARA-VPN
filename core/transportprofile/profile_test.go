@@ -21,8 +21,19 @@ func TestValidateTransitProtocols(t *testing.T) {
 		p *Profile
 	}{
 		{trojanProfile()},
-		{func() *Profile { p := trojanProfile(); p.Protocol = ProtocolVLESS; p.CredentialRef = "arasec://transit/tp-vless"; return p }()},
-		{func() *Profile { p := trojanProfile(); p.Protocol = ProtocolHysteria2; p.Transport = TransportUDP; p.CredentialRef = "arasec://transit/tp-hy2"; return p }()},
+		{func() *Profile {
+			p := trojanProfile()
+			p.Protocol = ProtocolVLESS
+			p.CredentialRef = "arasec://transit/tp-vless"
+			return p
+		}()},
+		{func() *Profile {
+			p := trojanProfile()
+			p.Protocol = ProtocolHysteria2
+			p.Transport = TransportUDP
+			p.CredentialRef = "arasec://transit/tp-hy2"
+			return p
+		}()},
 	} {
 		if err := tc.p.Validate(); err != nil {
 			t.Fatalf("profile %s refused: %v", tc.p.Protocol, err)
@@ -150,6 +161,37 @@ func TestRenderOutboundShapes(t *testing.T) {
 	_, err = RenderOutbound(ip, Endpoint{Host: "h", Port: 1}, Credential{Password: "x"}, "t")
 	if err == nil || !strings.Contains(err.Error(), "UNSUPPORTED_CAPABILITY") {
 		t.Fatalf("ingress trojan render must be refused: %v", err)
+	}
+}
+
+func TestTransitQUICSurvivesSmallerRoute(t *testing.T) {
+	ep := Endpoint{Host: "192.0.2.20", Port: 20441}
+	cred := Credential{Password: "test"}
+	for _, proto := range []Protocol{ProtocolHysteria2, ProtocolTrojan, ProtocolAnyTLS} {
+		p := trojanProfile()
+		p.Protocol = proto
+		if proto == ProtocolHysteria2 {
+			p.Transport = TransportUDP
+		}
+		out, err := RenderOutbound(p, ep, cred, "out")
+		if err != nil {
+			t.Fatal(err)
+		}
+		in, err := RenderInbound(p, ep, cred, "/cert.pem", "/key.pem", "in")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for side, m := range map[string]map[string]any{"edge": out, "exit": in} {
+			size, hasSize := m["initial_packet_size"]
+			disable, hasDisable := m["disable_path_mtu_discovery"]
+			if proto == ProtocolHysteria2 {
+				if size != 1200 || disable != true {
+					t.Errorf("%s: Hysteria2 requires a stable packet size on both ends", side)
+				}
+			} else if hasSize || hasDisable {
+				t.Errorf("%s: unexpected QUIC options on %s", side, proto)
+			}
+		}
 	}
 }
 

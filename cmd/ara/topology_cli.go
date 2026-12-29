@@ -304,7 +304,7 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 		return rc
 	}
 	if len(tail) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: ara node transport capabilities | list [--node N] | add-profile --node N --protocol vless|trojan|hysteria2 --server-name SNI --ca-path F [--alpn a,b] (--password-file F | --password-stdin) | revoke-profile --id ID | render --link L [--all-alternatives] [--ipv6-only] --endpoint host:port --socks-port P --server-cert F --server-key F --out DIR")
+		fmt.Fprintln(os.Stderr, "usage: ara node transport capabilities | list [--node N] | add-profile --node N --protocol vless|trojan|hysteria2 --server-name SNI --ca-path F [--alpn a,b] (--password-file F | --password-stdin) | revoke-profile --id ID | render --link L [--all-alternatives] [--legacy-descriptor] [--ipv6-only] --endpoint host:port --socks-port P --server-cert F --server-key F --out DIR")
 		return schema.ExitUsage
 	}
 	switch tail[0] {
@@ -510,6 +510,7 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 		fs.SetOutput(os.Stderr)
 		link := fs.String("link", "", "link id")
 		requested := fs.String("profile-ids", "", "profiles to stage without changing the saved selection / подготовить без смены связи")
+		legacy := fs.Bool("legacy-descriptor", false, "omit service ports for an older Edge / формат для прежней версии Edge без портов выхода")
 		all := fs.Bool("all-alternatives", false, "stage every adapter on consecutive ports / все транспорты на последовательных портах")
 		candidate := fs.String("profile-id", "", "render a candidate without rebinding / подготовить новый профиль без смены связи")
 		ipv6Only := fs.Bool("ipv6-only", false, "require a numeric [IPv6]:port, no IPv4 fallback / только IPv6 между узлами")
@@ -539,6 +540,9 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 		if *outDir == "" || filepath.Base(*link) != *link {
 			return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, map[string]any{"detail": "--out DIR and a valid link ID are required / укажите --out DIR и идентификатор связи"}, nil)
 		}
+		if *legacy && !*all {
+			return emitUsageError(g, fmt.Errorf("--legacy-descriptor requires --all-alternatives / добавьте --all-alternatives"))
+		}
 		if *requested != "" && !*all {
 			return emitUsageError(g, fmt.Errorf("--profile-ids requires --all-alternatives"))
 		}
@@ -546,7 +550,7 @@ func cmdNodeTransport(svc *service.Service, g *globals, tail []string, lang i18n
 			if *candidate != "" {
 				return emitUsageError(g, fmt.Errorf("--profile-id and --all-alternatives are mutually exclusive"))
 			}
-			paths, err := svc.TransitStageAlternatives(*link, parseTransportOrder(*requested, false).ProfileIDs, ep, *socksHost, *socksPort, *serverCert, *serverKey, *outDir)
+			paths, err := svc.StageTransitForEdge(*link, parseTransportOrder(*requested, false).ProfileIDs, ep, *socksHost, *socksPort, *serverCert, *serverKey, *outDir, *legacy)
 			if err != nil {
 				return fail(g, lang, schema.CodeValidation, "error."+schema.CodeValidation, nil, err)
 			}

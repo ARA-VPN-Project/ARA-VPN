@@ -2,9 +2,19 @@
 
 [Русский](SCREENSHOTS.md) · [Connect a device](GETTING_STARTED.en.md) · [Choose a protocol](PROTOCOLS.en.md)
 
-These screenshots from ARA VPN 0.1.3 show a sample network in the Russian interface. The first two images show a 1440 × 960 desktop window. The Network view on a phone is 390 pixels wide. Access links and QR codes are hidden.
+These screenshots show a sample network on desktop and mobile. Access links and QR codes are hidden.
 
-## Which link carried the traffic?
+## Emergency paths in 0.1.7
+
+The dashboard separates the transport used for a request from the network path it takes. In this example Trojan is active. Both encrypted paths are ready. The times come from a demonstration network.
+
+![Dashboard exit card](screenshots/paths-017.en.png)
+
+[Full desktop view of the settings](screenshots/paths-settings-017.en.png) · [Phone layout](screenshots/paths-mobile-017.en.png) · [Set up a pair](EMERGENCY_PATHS.en.md)
+
+## Which link carried the traffic in 0.1.3?
+
+The next two desktop views use a 1440 × 960 window. The phone view is 390 pixels wide. These examples use the Russian interface.
 
 In this example the primary link went offline. New connections use the backup. Compare the selected link with the traffic and latency graphs.
 
@@ -37,4 +47,4 @@ The remaining screenshots come from a Debian test VM. The routes, presets and su
 | [Name a profile](screenshots/configuration-mobile.png) | Choose the name shown to the user and check the speed and monthly data caps |
 | [Inspect a first subscription](screenshots/fresh-install-subscription-desktop.png) | This example has three device slots. Connect a client to verify the listener |
 
-[Original test report in Russian](ACCEPTANCE_0.1.1.md) · [Upgrade to 0.1.6](RELEASE_0.1.6.en.md)
+[Original test report in Russian](ACCEPTANCE_0.1.1.md) · [Upgrade to 0.1.7](RELEASE_0.1.7.en.md)

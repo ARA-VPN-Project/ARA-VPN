@@ -360,7 +360,14 @@ echo "built $OUT/ara-edge_${VERSION}_${ARCH}.deb"
 # silently overwritten by a concurrent upgrade.
 STAGE4="$STAGE/engine"
 mkdir "$STAGE4"
-mkdir -p "$STAGE4/deb/DEBIAN" "$STAGE4/deb/usr/lib/ara" "$STAGE4/deb/usr/share/doc/ara-engine"
+mkdir -p "$STAGE4/deb/DEBIAN" "$STAGE4/deb/usr/lib/ara" "$STAGE4/deb/usr/share/doc/ara-engine" \
+         "$STAGE4/deb/usr/bin" "$STAGE4/deb/lib/systemd/system"
+# An engine-only exit can prepare both standbys without installing the panel.
+# The template has no enabled instances on a fresh install.
+build_bin ara-backbone "$STAGE4/ara-backbone"
+install -m 0755 "$STAGE4/ara-backbone" "$STAGE4/deb/usr/bin/ara-backbone"
+install -m 0644 deploy/debian/systemd/ara-backbone@.service "$STAGE4/deb/lib/systemd/system/"
+install -m 0644 docs/EMERGENCY_PATHS.md docs/EMERGENCY_PATHS.en.md "$STAGE4/deb/usr/share/doc/ara-engine/"
 install -m 0755 "$STAGE3/sing-box" "$STAGE4/deb/usr/lib/ara/sing-box"
 ( cd "$STAGE3" && sha256sum sing-box | cut -d" " -f1 > "$STAGE4/deb/usr/lib/ara/sing-box.sha256" )
 install -m 0644 README.md "$STAGE4/deb/usr/share/doc/ara-engine/"
@@ -369,8 +376,36 @@ install_update_helper "$STAGE4/deb/usr/lib/ara"
 cat > "$STAGE4/deb/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ] && [ "${DPKG_ROOT:-/}" = / ]; then
+    systemctl daemon-reload
+fi
 EOF
 finish_postinst "$STAGE4/deb"
+cat > "$STAGE4/deb/DEBIAN/prerm" <<'EOF'
+#!/bin/sh
+set -e
+# Stop only configured pairs when the package is explicitly removed.
+# Leave state and private keys intact. Upgrades use the service planner.
+if [ "$1" = remove ] && [ -d /run/systemd/system ] && [ "${DPKG_ROOT:-/}" = / ]; then
+    for active in /etc/ara-backbone/*/active.json; do
+        [ -f "$active" ] || continue
+        instance="${active%/active.json}"
+        instance="${instance##*/}"
+        if printf '%s\n' "$instance" | grep -Eq '^[a-z][a-z0-9]{0,7}-(edge|exit)$'; then
+            systemctl disable --now "ara-backbone@$instance.service"
+        fi
+    done
+fi
+EOF
+chmod 0755 "$STAGE4/deb/DEBIAN/prerm"
+cat > "$STAGE4/deb/DEBIAN/postrm" <<'EOF'
+#!/bin/sh
+set -e
+if [ "$1" = remove ] && [ -d /run/systemd/system ] && [ "${DPKG_ROOT:-/}" = / ]; then
+    systemctl daemon-reload
+fi
+EOF
+chmod 0755 "$STAGE4/deb/DEBIAN/postrm"
 
 cat > "$STAGE4/deb/DEBIAN/control" <<EOF
 Package: ara-engine
@@ -378,6 +413,7 @@ Version: $VERSION
 Architecture: $ARCH
 Maintainer: ARA VPN project <ara@invalid>
 Depends: libc6 (>= 2.34)
+Suggests: iproute2, wireguard-tools, nftables
 Section: net
 Priority: optional
 Description: ARA VPN pinned transport engine

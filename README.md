@@ -7,16 +7,16 @@
 <p align="center"><strong>Свой VPN для доступа к заблокированным сервисам</strong><br>Одна подписка для телефона и роутера. Отдельный маршрут для каждого сервиса.</p>
 
 <p align="center">
-<a href="docs/RELEASE_NOTES_0.1.6.md"><img alt="ARA VPN release 0.1.6" src="https://img.shields.io/badge/release-v0.1.6-2563eb?style=flat-square"></a>
+<a href="docs/RELEASE_NOTES_0.1.7.md"><img alt="ARA VPN release 0.1.7" src="https://img.shields.io/badge/release-v0.1.7-2563eb?style=flat-square"></a>
 <a href="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml"><img alt="CI" src="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml/badge.svg"></a>
 <a href="LICENSE"><img alt="AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-16866d?style=flat-square"></a>
 <a href="docs/GETTING_STARTED.md"><img alt="Debian native" src="https://img.shields.io/badge/platform-Debian-a81d33?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.6.md"><img alt="amd64: Intel and AMD 64-bit" src="https://img.shields.io/badge/amd64-Intel_%2F_AMD_64--bit-2563eb?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.6.md"><img alt="Debian armhf (ARMv7)" src="https://img.shields.io/badge/ARMv7-armhf-136e68?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.6.md"><img alt="Debian arm64" src="https://img.shields.io/badge/ARM64-arm64-136e68?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.7.md"><img alt="amd64: Intel and AMD 64-bit" src="https://img.shields.io/badge/amd64-Intel_%2F_AMD_64--bit-2563eb?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.7.md"><img alt="Debian armhf (ARMv7)" src="https://img.shields.io/badge/ARMv7-armhf-136e68?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.7.md"><img alt="Debian arm64" src="https://img.shields.io/badge/ARM64-arm64-136e68?style=flat-square"></a>
 </p>
 
-<p align="center"><a href="#установка">Установить</a> · <a href="docs/USE_CASES.md">Сценарии</a> · <a href="#мобильный-интернет-и-50-гб">Мобильный трафик</a> · <a href="docs/SCREENSHOTS.md">Интерфейс</a> · <a href="docs/RELEASE_NOTES_0.1.6.md">Что нового</a> · <a href="README.en.md">English</a></p>
+<p align="center"><a href="#установка">Установить</a> · <a href="docs/USE_CASES.md">Сценарии</a> · <a href="#мобильный-интернет-и-50-гб">Мобильный трафик</a> · <a href="docs/SCREENSHOTS.md">Интерфейс</a> · <a href="docs/RELEASE_NOTES_0.1.7.md">Что нового</a> · <a href="README.en.md">English</a></p>
 
 Утром вы смотрите видео на телефоне по дороге на работу. Вечером продолжаете на телевизоре через домашний роутер. Оба устройства могут подключаться к видеосервису через Нидерланды. Если для местных сайтов выбрать выход дома, они увидят ваш домашний IP. Если выбрать выход на VPS, они увидят адрес сервера. Когда у видеосервиса появится новый домен, поправьте правило на сервере. Заново настраивать каждый телефон не придётся.
 
@@ -55,13 +55,20 @@
 
 ![Протоколы и профили в одной подписке](docs/screenshots/protocols-013.png)
 
-## Если один канал перестал работать
+## Ping проходит, а сайты не открываются
 
-Сравните разные транспорты на своей паре серверов. Проверьте задержку под нагрузкой, скорость в обе стороны и доступность UDP. [Выберите порядок каналов по замерам](docs/TRANSIT_NEXT.md#как-выбрать-резерв). После переключения пользователь сохраняет ссылку подписки. Открытым соединениям может понадобиться переподключение.
+Телефон по-прежнему подключён ко входу. Проблема может быть дальше, на пути до выхода. В **Обзоре** видно, по какому протоколу идёт трафик и каким маршрутом он достигает второго сервера.
 
-Если недоступен сам сервер, понадобится второй выход. Для сервисов, которым нельзя менять страну, можно остановить соединения при отказе. Режим DIRECT на устройстве задаётся в клиенте.
+**Отказал один протокол.** Edge может выбрать следующий. На каждой паре серверов [настройте несколько транспортов](docs/TRANSIT_NEXT.md#как-выбрать-резерв). По возможности сочетайте TCP и UDP. Порядок выбирайте по задержке и скорости именно между вашими узлами.
 
-![Настройка входов и резервных каналов](docs/screenshots/network-013.png)
+**Связь пропала по всем разрешённым протоколам.** Заранее подготовленный [аварийный резерв](docs/EMERGENCY_PATHS.md) доставит трафик тех же сервисов через WireGuard поверх IPIP или GRE, если сеть пропускает выбранный путь. В автоматическом режиме приоритет у обычной сети. Перед возвратом ARA проверит её стабильность. Ссылки подписок сохраняются. Открытым соединениям может понадобиться переподключение.
+
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/screenshots/paths-mobile-017.png">
+  <img src="docs/screenshots/paths-017.png" width="100%" alt="Демонстрационная сеть. Выбран Trojan, доступны Hysteria2 и VLESS, оба аварийных пути готовы">
+</picture>
+
+Оба пути ведут к одному серверу. Если он выключен, понадобится другой выход. Для сервисов, которым нельзя менять страну, можно остановить соединения при отказе.
 
 ## Установка
 
@@ -92,11 +99,11 @@ sh ara-install.sh server --check
 
 ## Обновление действующего сервера
 
-В **0.1.6** Edge восстанавливает расход подписок и устройств за один проход по журналу текущего месяца. При обновлении ARA перезапускает работающие службы, программы которых заменил Debian, и проверяет открытие портов. Выключенные службы остаются выключенными.
+**0.1.7** добавляет аварийные пути и исправляет зависание передачи через Hysteria2 при смене маршрута на путь с меньшим MTU. Установщик сохраняет действующие файлы. Чтобы применить новые настройки Hysteria2 к старой связи, заново подготовьте конфигурации транспорта для обоих узлов.
 
 Сохраните базу, ключи и конфигурацию. Запланируйте короткий перерыв связи. Если серверов несколько, обновляйте их по одному, начиная с выхода. Перед переходом к следующему проверьте действующую подписку.
 
-[Обновление и восстановление](docs/RELEASE_0.1.6.md) · [Свежая подпись после перерыва](docs/UPDATE_CHANNEL.md) · [Проверка файлов выпуска](docs/PUBLICATION.md)
+[Обновление и восстановление](docs/RELEASE_0.1.7.md) · [Свежая подпись после перерыва](docs/UPDATE_CHANNEL.md) · [Проверка файлов выпуска](docs/PUBLICATION.md)
 
 ## Панель управления
 

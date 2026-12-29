@@ -260,7 +260,8 @@ function renderLinks(links,profiles){
       '<div class="network-link-profile"><small>'+pi('Приоритет','Priority')+(ids.length>1?(link.auto?pi(' · Авто',' · Auto'):pi(' · Вручную',' · Manual')):'')+'</small><span>'+esc(label)+'</span>'+backups+'</div>'+
       (!link.revoked_at&&(options.length||ids.length)?'<button type="button" class="secondary network-link-edit" id="edit-link-'+esc(link.id)+'" data-link="'+esc(link.id)+
         '" aria-label="'+esc(pi('Изменить профиль для ','Change profile for ')+path)+'" onclick="editLinkProfile(this)">'+pi('Изменить','Change')+'</button>':'')+
-      '<div class="transit-live" id="transit-live-'+esc(link.id)+'">'+liveTransitHTML(editor)+'</div></li>';
+      '<div class="transit-live" id="transit-live-'+esc(link.id)+'">'+liveTransitHTML(editor)+'</div>'+
+      (link.revoked_at?'':pairLinkRow(link))+'</li>';
   }).join('')+'</ul><p class="network-links-note">'+pi(
     'Кнопка «Переключить» выбирает проверенный транспорт вручную для новых соединений. Выход остаётся прежним.',
     'Switch pins a tested transport for new connections through the same exit.')+'</p>';

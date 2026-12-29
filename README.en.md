@@ -7,16 +7,16 @@
 <p align="center"><strong>Run your own VPN to reach blocked services</strong><br>One subscription for your phone and router. A separate route for each service.</p>
 
 <p align="center">
-<a href="docs/RELEASE_NOTES_0.1.6.md#english"><img alt="ARA VPN release 0.1.6" src="https://img.shields.io/badge/release-v0.1.6-2563eb?style=flat-square"></a>
+<a href="docs/RELEASE_NOTES_0.1.7.md#english"><img alt="ARA VPN release 0.1.7" src="https://img.shields.io/badge/release-v0.1.7-2563eb?style=flat-square"></a>
 <a href="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml"><img alt="CI" src="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/verify.yml/badge.svg"></a>
 <a href="LICENSE"><img alt="AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-16866d?style=flat-square"></a>
 <a href="docs/GETTING_STARTED.en.md"><img alt="Debian native" src="https://img.shields.io/badge/platform-Debian-a81d33?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.6.en.md"><img alt="amd64: Intel and AMD 64-bit" src="https://img.shields.io/badge/amd64-Intel_%2F_AMD_64--bit-2563eb?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.6.en.md"><img alt="Debian armhf (ARMv7)" src="https://img.shields.io/badge/ARMv7-armhf-136e68?style=flat-square"></a>
-<a href="docs/RELEASE_0.1.6.en.md"><img alt="Debian arm64" src="https://img.shields.io/badge/ARM64-arm64-136e68?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.7.en.md"><img alt="amd64: Intel and AMD 64-bit" src="https://img.shields.io/badge/amd64-Intel_%2F_AMD_64--bit-2563eb?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.7.en.md"><img alt="Debian armhf (ARMv7)" src="https://img.shields.io/badge/ARMv7-armhf-136e68?style=flat-square"></a>
+<a href="docs/RELEASE_0.1.7.en.md"><img alt="Debian arm64" src="https://img.shields.io/badge/ARM64-arm64-136e68?style=flat-square"></a>
 </p>
 
-<p align="center"><a href="#install">Install</a> · <a href="docs/USE_CASES.en.md">Use cases</a> · <a href="#mobile-data-and-the-50-gb-proposal">Mobile data</a> · <a href="#inside-the-dashboard">Screenshots</a> · <a href="docs/RELEASE_0.1.6.en.md">Upgrade</a> · <a href="README.md">Русский</a></p>
+<p align="center"><a href="#install">Install</a> · <a href="docs/USE_CASES.en.md">Use cases</a> · <a href="#mobile-data-and-the-50-gb-proposal">Mobile data</a> · <a href="#inside-the-dashboard">Screenshots</a> · <a href="docs/RELEASE_0.1.7.en.md">Upgrade</a> · <a href="README.md">Русский</a></p>
 
 Start a video on your phone during your commute and finish it on your TV at home. Both devices can reach the video service through a server in the Netherlands. If you route local traffic through an exit at home, local sites see your home IP. If you use a VPS for that exit, they see the server’s IP. When the video service adds a domain, update the rule once on the server. Everyone keeps the same subscription link.
 
@@ -55,13 +55,20 @@ Choose the protocols enabled on your entry that the client app supports. Options
 
 ![Protocols and profiles in one subscription](docs/screenshots/protocols-013.png)
 
-## When a link fails
+## When the exit answers ping but sites stop loading
 
-Compare transports on your own servers. Measure latency under load, throughput in both directions and UDP availability. [Set the order based on your results](docs/TRANSIT_NEXT.md#ordered-transport-alternatives). The subscription URL stays the same when traffic switches. Existing sessions may need to reconnect.
+A phone may still reach your entry while the entry has lost its path to the exit. In **Overview**, check which protocol is carrying traffic and which route it takes.
 
-If the entire exit server goes offline, you need a second exit to keep routing. For services that must stay in one country, you can stop connections when the assigned exit fails. Configure device-level DIRECT rules in your client.
+**If one protocol fails**, Edge can try the next one. Configure [more than one transport](docs/TRANSIT_NEXT.md#english) on each link. Include both TCP and UDP where possible and test them on your own servers.
 
-![Entry protocols and backup links](docs/screenshots/network-013.png)
+**If all eligible transports fail**, an optional [emergency path](docs/EMERGENCY_PATHS.en.md) can carry those same connections over WireGuard through IPIP or GRE. In automatic mode, the ordinary network has priority. The standby paths stay ready. ARA checks for recovery before moving back. Your users keep their subscription links. Some sessions may reconnect.
+
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/screenshots/paths-mobile-017.en.png">
+  <img src="docs/screenshots/paths-017.en.png" width="100%" alt="Demo exit with Trojan active, Hysteria2 and VLESS available, and two standby paths ready">
+</picture>
+
+Both servers must support the selected IP protocols. If the exit server goes offline, you need a second exit or a rule that stops those connections. You choose whether traffic may change countries.
 
 ## Install
 
@@ -92,11 +99,11 @@ Inspect the downloaded script first. Keep `--check` to preview the plan.
 
 ## Upgrade an existing server
 
-In **0.1.6**, Edge restores subscription and device usage in one pass over the current month’s journal. When Debian replaces a binary, ARA restarts the affected running services and checks their listening ports. Stopped services stay stopped.
+**0.1.7** adds optional emergency paths and improves Hysteria2 transfers when a route changes to a smaller MTU. To use the new Hysteria2 settings on an existing link, regenerate the transport configuration for both ends. Installing packages preserves your existing files.
 
 Back up the database, keys and configuration. Allow for a brief interruption. Upgrade one server at a time, starting with the exit. Test an existing subscription before moving on.
 
-[Upgrade and recovery](docs/RELEASE_0.1.6.en.md) · [Signed update channel](docs/UPDATE_CHANNEL.md#english) · [Release verification](docs/PUBLICATION.md#english)
+[Upgrade and recovery](docs/RELEASE_0.1.7.en.md) · [Signed update channel](docs/UPDATE_CHANNEL.md#english) · [Release verification](docs/PUBLICATION.md#english)
 
 ## Inside the dashboard
 

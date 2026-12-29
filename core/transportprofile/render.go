@@ -112,6 +112,18 @@ func (t *TLS) tlsOutboundMap() map[string]any {
 	return m
 }
 
+// A transit session can move from a 1500-byte route to a WireGuard path
+// with an inner MTU as low as 1280 without changing its IP endpoints.
+// A QUIC sender can then retain the larger path's packet size indefinitely:
+// small canaries succeed while a TLS handshake stalls. Bound both senders
+// from the first packet. 1200 bytes plus UDP and IPv6 headers fit in 1280.
+func (p *Profile) renderTransitQUIC(m map[string]any) {
+	if p.Role == RoleTransit && p.Protocol == ProtocolHysteria2 {
+		m["initial_packet_size"] = 1200
+		m["disable_path_mtu_discovery"] = true
+	}
+}
+
 // RenderOutbound renders the sing-box outbound object for the hop
 // (client side: the per-exit transit adapter or the client engine).
 func RenderOutbound(p *Profile, e Endpoint, cred Credential, tag string) (map[string]any, error) {
@@ -145,6 +157,7 @@ func RenderOutbound(p *Profile, e Endpoint, cred Credential, tag string) (map[st
 	if p.Security == SecurityREALITY {
 		p.renderRealityOutbound(ob)
 	}
+	p.renderTransitQUIC(ob)
 	p.renderStream(ob)
 	return ob, nil
 }
@@ -202,6 +215,7 @@ func RenderInbound(p *Profile, e Endpoint, cred Credential, certPath, keyPath, t
 		}
 		in["tls"] = tls
 	}
+	p.renderTransitQUIC(in)
 	p.renderStream(in)
 	return in, nil
 }

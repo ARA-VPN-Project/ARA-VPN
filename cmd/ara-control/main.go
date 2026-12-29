@@ -51,6 +51,7 @@ type server struct {
 	policyEdit        sync.Mutex
 	monitorCloudflare bool
 	nodeAccessSocket  string
+	backboneRuntime   string // test fixture override only, never supplied by a request
 }
 
 // service returns the shared typed service layer over the control state
@@ -240,6 +241,9 @@ func (s *server) routes() {
 	s.mux.HandleFunc("POST "+s.adminPath+"/session", s.handleLogin)
 	s.mux.HandleFunc("GET "+s.adminPath+"/logout", s.handleLogout)
 	s.mux.HandleFunc("/api/v1/links", s.auth(s.handleLinks))
+	s.mux.HandleFunc("GET /api/v1/links/backbones", s.auth(s.handleBackbones))
+	s.mux.HandleFunc("POST /api/v1/links/backbone-plan", s.auth(s.handleBackbonePlan))
+	s.mux.HandleFunc("POST /api/v1/links/backbone-mode", s.auth(s.handleBackboneMode))
 	s.mux.HandleFunc("/api/v1/links/revoke", s.auth(s.handleLinkRevoke))
 	s.mux.HandleFunc("/api/v1/policy", s.auth(s.handlePolicy))
 	s.mux.HandleFunc("/api/v1/policy/previous", s.auth(s.handlePolicyPrevious))

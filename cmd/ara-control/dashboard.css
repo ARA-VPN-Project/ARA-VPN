@@ -1,13 +1,13 @@
-.console{
+:is(.console,#pair-editor){
   --upload:#087d78;
   --metric-bg:#f9fafc;
   --paper:#f2f4f8;
 }
-:root[data-theme=dark] .console{
+:root[data-theme=dark] :is(.console,#pair-editor){
   --upload:#5fd6c2;--metric-bg:#22242a;--paper:#191b20;
 }
 @media(prefers-color-scheme:dark){
-  :root:not([data-theme=light]) .console{--upload:#5fd6c2;--metric-bg:#22242a;--paper:#191b20}
+  :root:not([data-theme=light]) :is(.console,#pair-editor){--upload:#5fd6c2;--metric-bg:#22242a;--paper:#191b20}
 }
 .console .sidenav{width:208px;border-right:1px solid var(--line);padding:22px 14px 16px;gap:4px}
 .console .sidenav .brand{display:flex;align-items:center;gap:11px;padding:8px 9px;margin-bottom:8px;border-radius:12px;line-height:1.2;color:var(--fg);text-decoration:none}
@@ -554,4 +554,74 @@ button.rule-row:hover,.ledger-entry>summary:hover{background:var(--paper)}
   #ac-hub .ac-inner{padding:0 14px 14px}
   #sec-network>.network-panel>header button{min-width:0}
   #sec-network .network-panel-body{padding-block:8px 12px}
+}
+
+/* Emergency paths under the existing link. */
+.pair-row,.pair-summary{grid-column:1/-1;min-width:0;padding:13px 0 0;border-top:1px solid var(--line-soft)}
+.pair-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.pair-row>div{flex:1 1 190px;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.pair-row small,.network-dialog .pair-check small{display:block;color:var(--sub);font-weight:400;font-size:12px;line-height:1.5;margin-top:3px}
+.pair-row button{min-height:38px;white-space:normal}
+.pair-summary{margin-top:13px}
+.pair-summary .ac-footer{gap:6px 12px;font-size:13px;line-height:1.45}
+.pair-summary .ac-footer span{min-width:0;overflow-wrap:anywhere}
+.pair-summary .ac-chip{font-variant-numeric:tabular-nums}
+.network-dialog .settings-form label.pair-check{grid-column:1/-1;display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:10px;color:var(--fg);padding:12px 14px;background:var(--metric-bg);border-radius:11px;line-height:1.45}
+.network-dialog .settings-form .pair-check input[type=checkbox]{height:18px;width:18px;min-height:0;accent-color:var(--acc);margin:1px 0 0}
+.network-dialog .pair-check[hidden],#pair-editor [hidden],#pair-editor .pair-message:empty{display:none!important}
+#pair-editor{width:min(736px,calc(100% - 24px));padding:24px;overscroll-behavior:contain}
+#pair-editor .pair-crumb{color:var(--acc);font-weight:600;font-size:13px;margin:0 0 6px;overflow-wrap:anywhere}
+#pair-editor :is(header,section,fieldset,details,code,.pair-wide){min-width:0;overflow-wrap:anywhere;line-height:1.5}
+#pair-editor h2{line-height:1.25}
+#pair-editor :is(p,fieldset){margin:0}
+#pair-editor .pair-wide{grid-column:1/-1}
+#pair-editor .pair-fields,.pair-ports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-items:end}
+#pair-editor fieldset{padding:0;border:0}
+#pair-editor .pair-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13px;font-weight:600;color:var(--sub)}
+#pair-editor .pair-steps span{padding:0 0 8px;border-bottom:3px solid var(--line)}
+#pair-editor .pair-steps .on{color:var(--acc);border-color:currentColor}
+#pair-editor .pair-box{background:var(--metric-bg);border:1px solid var(--line-soft);border-radius:12px;padding:14px;min-width:0}
+#pair-editor .pair-side{display:grid;gap:12px;align-self:stretch}
+#pair-editor .pair-box .pair-summary{padding:0;border:0;margin:0}
+#pair-editor .pair-box .ac-footer+.ac-footer{margin:8px 0 0}
+#pair-editor .pair-box .ac-footer>span{font-variant-numeric:tabular-nums}
+#pair-editor :is(small,.pair-caption,.pair-message){color:var(--sub);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#pair-editor .pair-message{color:var(--fg);background:var(--metric-bg);padding:10px 12px;border-radius:10px}
+#pair-editor .pair-command{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+#pair-editor [data-path-details] p+p{margin-top:7px}
+#pair-editor .pair-command b{overflow-wrap:anywhere}
+#pair-editor .pair-command+.pair-command{margin-top:15px}
+#pair-editor code{display:block;grid-column:1/-1;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;border-radius:8px;background:var(--paper);padding:10px;max-height:116px;overflow:auto;user-select:all}
+#pair-editor .pair-ssh{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+#pair-editor .pair-ssh span{display:inline-flex;align-items:center;gap:8px}
+#pair-editor .pair-ssh code{padding:4px 8px;white-space:nowrap;line-height:1.55;border-radius:6px;color:var(--fg)}
+#pair-editor .pair-command button{padding:5px 10px;min-height:34px;font-size:13px}
+#pair-editor details summary{cursor:pointer;color:var(--acc);font-size:13px;font-weight:600}
+#pair-editor .pair-box details{margin-top:12px}
+#pair-editor details[open] summary{margin-bottom:12px}
+#pair-editor .pair-ports>:not(label){grid-column:1/-1}
+#pair-editor .pair-ports small:empty{display:none}
+#pair-editor .pair-fill{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+#pair-editor .pair-fill label{flex:1 1 160px}
+#pair-editor .pair-fill button{min-height:42px;white-space:normal}
+#pair-editor .pair-warning{border-inline-start:3px solid var(--acc);padding:3px 12px}
+@media(max-width:620px){
+  #pair-editor{padding:16px}
+  #pair-editor :is(.settings-form,.pair-fields,.pair-ports){grid-template-columns:minmax(0,1fr);gap:12px}
+  #pair-editor .pair-steps{font-size:12px;gap:5px}
+  #pair-editor .pair-box{padding:12px}
+  #pair-editor .pair-ssh b{flex-basis:100%}
+  #pair-editor .pair-ssh{column-gap:12px}
+  #pair-editor .pair-fill button{flex-grow:1}
+  #pair-editor .settings-actions button{flex:1 1 88px;padding:8px 10px}
+  #pair-editor .settings-form :is(input:not([type=hidden],[type=radio],[type=checkbox]),select){font-size:16px}
+  .pair-row>div{flex-basis:160px}
+}
+
+.node-list .rule-row .setting-label small{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.node-list .rule-row .setting-label{grid-template-columns:minmax(0,1fr)}
+@media(max-width:620px){
+  .node-list .node-with-check .setting-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+  .node-list .node-with-check .setting-value{grid-column:1;grid-row:2;text-align:start;max-width:100%}
+  .node-list .node-with-check .chevron{grid-column:2;grid-row:1/3}
 }

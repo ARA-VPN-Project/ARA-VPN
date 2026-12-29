@@ -38,6 +38,7 @@ var binaries = map[string]string{
 	"/usr/bin/ara-edge":      "ara-edge",
 	"/usr/bin/ara-testpoint": "ara-edge",
 	"/usr/lib/ara/sing-box":  "ara-engine",
+	standbyBinary:            "ara-engine",
 }
 
 var unitName = regexp.MustCompile("^ara-[A-Za-z0-9][A-Za-z0-9_.:@-]*[.]service$")
@@ -46,6 +47,20 @@ var standard = []string{"ara-agent.service", "ara-control.service", "ara-edge.se
 func validUnit(name string) bool { return len(name) <= 255 && unitName.MatchString(name) }
 
 const nodeAccess = "ara-node-access.service"
+const standbyBinary = "/usr/bin/ara-backbone"
+
+var standbyID = regexp.MustCompile("^[a-z][a-z0-9]{0,7}-(edge|exit)$")
+
+func matchesService(binary, name string) bool {
+	switch binary {
+	case "/usr/bin/ara":
+		return name == nodeAccess
+	case standbyBinary:
+		id, ok := strings.CutPrefix(name, "ara-backbone@")
+		return ok && standbyID.MatchString(strings.TrimSuffix(id, ".service")) && strings.HasSuffix(id, ".service")
+	}
+	return !strings.HasPrefix(name, "ara-backbone@")
+}
 
 // Only the socket-backed node helper is a long-lived ara command. Never
 // restart the updater itself, a report sender or a one-off Edge task.
@@ -54,6 +69,9 @@ func daemonCommand(exe string, argv []string) bool {
 		return false
 	}
 	args := argv[1:]
+	if exe == standbyBinary {
+		return len(args) == 3 && args[0] == "run" && args[1] == "--instance" && standbyID.MatchString(args[2])
+	}
 	if exe == "/usr/bin/ara" {
 		if len(args) == 5 && args[0] == "--state-dir" {
 			args = args[2:]
@@ -81,7 +99,7 @@ func (p Plan) CheckPackages(packages []string) error {
 	seen := make(map[string]bool)
 	for _, u := range p.Units {
 		pkg, ok := binaries[u.Binary]
-		if !ok || !validUnit(u.Name) || (u.Binary == "/usr/bin/ara" && u.Name != nodeAccess) || seen[u.Name] || !slices.Contains(packages, pkg) {
+		if !ok || !validUnit(u.Name) || !matchesService(u.Binary, u.Name) || seen[u.Name] || !slices.Contains(packages, pkg) {
 			return errors.New("invalid or out-of-scope ARA service")
 		}
 		seen[u.Name] = true
@@ -185,7 +203,7 @@ func (s system) inspect(name string) (process, error) {
 		return p, errors.New("invalid process executable path")
 	}
 	exe = "/" + exe
-	if _, known := binaries[exe]; !known || (exe == "/usr/bin/ara" && name != nodeAccess) {
+	if _, known := binaries[exe]; !known || !matchesService(exe, name) {
 		return p, nil
 	}
 	start, ok := strings.CutPrefix(props["ExecStart"], "{ path=")
@@ -197,7 +215,7 @@ func (s system) inspect(name string) (process, error) {
 	if err != nil || path != s.path(exe) {
 		return p, errors.New("ExecStart differs from running program")
 	}
-	if exe == "/usr/bin/ara" || exe == "/usr/bin/ara-edge" {
+	if exe == "/usr/bin/ara" || exe == "/usr/bin/ara-edge" || exe == standbyBinary {
 		// Check both the running process and the command systemd would
 		// start after daemon-reload. Neither argument list is persisted.
 		raw, err := os.ReadFile(filepath.Join(s.proc(p.pid), "cmdline"))
@@ -206,7 +224,12 @@ func (s system) inspect(name string) (process, error) {
 		}
 		_, args, ok := strings.Cut(rest, "argv[]=")
 		args, _, _ = strings.Cut(args, " ;")
-		if !ok || !daemonCommand(exe, strings.Fields(args)) || !daemonCommand(exe, strings.Split(strings.TrimSuffix(string(raw), "\x00"), "\x00")) {
+		declaredArgs := strings.Fields(args)
+		runningArgs := strings.Split(strings.TrimSuffix(string(raw), "\x00"), "\x00")
+		if !ok || !daemonCommand(exe, declaredArgs) || !daemonCommand(exe, runningArgs) {
+			return p, nil
+		}
+		if exe == standbyBinary && (runningArgs[3] != declaredArgs[3] || name != "ara-backbone@"+runningArgs[3]+".service") {
 			return p, nil
 		}
 	}
@@ -253,7 +276,7 @@ func (s system) discover(packages []string, maintainer, skipStandard bool) (Plan
 		plan.Units = append(plan.Units, Unit{Name: name, Binary: p.binary, Listeners: listeners})
 	}
 	// One adapter at a time; make exits and management ready before Edge.
-	order := []string{"/usr/lib/ara/sing-box", "/usr/bin/ara-testpoint", "/usr/bin/ara-control", "/usr/bin/ara-agent", "/usr/bin/ara", "/usr/bin/ara-edge"}
+	order := []string{standbyBinary, "/usr/lib/ara/sing-box", "/usr/bin/ara-testpoint", "/usr/bin/ara-control", "/usr/bin/ara-agent", "/usr/bin/ara", "/usr/bin/ara-edge"}
 	slices.SortFunc(plan.Units, func(a, b Unit) int {
 		if n := slices.Index(order, a.Binary) - slices.Index(order, b.Binary); n != 0 {
 			return n

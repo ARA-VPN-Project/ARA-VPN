@@ -34,6 +34,9 @@ def verified_payload(arch, version, inventory):
         "ara-engine": ("usr/lib/ara/sing-box", helper),
     }
     suffix = f"_{version}_{arch}.deb:"
+    # Previously published packages predate the optional host controller.
+    if "ara-engine" + suffix + "usr/bin/ara-backbone" in inventory:
+        programs["ara-engine"] += ("usr/bin/ara-backbone",)
     labels = {package + suffix + path: path for package, paths in programs.items() for path in paths}
     require(set(labels) == {key for key in inventory if suffix in key}, f"{arch} binary inventory")
     payload = {path: inventory[key] for key, path in labels.items()}
@@ -56,6 +59,8 @@ def test(arch, emulator, version, dist, inventory, root):
         require(path is not None, f"Missing {emulator}")
         prefix = [path, "-cpu", "cortex-a7" if arch == "armhf" else "max"]
     payload = verified_payload(arch, version, inventory)
+    require(("usr/bin/ara-backbone" in payload) == (root / "usr/bin/ara-backbone").exists(),
+            "standby daemon must match the published binary inventory")
     for rel, expected in payload.items():
         binary = root / rel
         require(binary.resolve().is_relative_to(root) and digest(binary) == expected, rel)
@@ -72,6 +77,9 @@ def test(arch, emulator, version, dist, inventory, root):
         wrapper.chmod(0o700)
         if binary.name == "ara":
             require(version in run(wrapper, "version", "--json"), "CLI version")
+        elif binary.name == "ara-backbone":
+            require("WireGuard" in run(wrapper, "help"), "standby controller help")
+            require((root / "lib/systemd/system/ara-backbone@.service").is_file(), "missing standby unit")
         elif binary.name == "sing-box":
             require("1.14.9" in run(wrapper, "version"), "Engine version")
         else:

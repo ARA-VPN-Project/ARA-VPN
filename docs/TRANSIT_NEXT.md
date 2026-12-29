@@ -1,5 +1,7 @@
 # Транспорт между узлами / Node transport
 
+> В версии 0.1.7 доступен дополнительный [сетевой резерв](EMERGENCY_PATHS.md). Он сохраняет адрес выхода и порядок транспортов, если вся обычная связь между узлами пропала.
+
 ## Как выбрать резерв
 
 Телефон и входной узел договариваются о способе подключения отдельно. Здесь речь о другом участке пути, от входа к зарубежному выходу.
@@ -129,6 +131,8 @@ ara link set-profile --id "$LINK_ID" --profile-ids "$PRIMARY_ID,$RESERVE_ID" --a
 `POST /api/v1/links` and `POST /api/v1/links/set-profile` accept `profile_ids` in preference order and `auto` for automatic fallback. For creation pass `edge_id`, `exit_id` and `priority`. For changes pass `link_id`. Omit `profile_id` when sending the list. The network transport follows the preferred profile. `GET /api/v1/links` returns the desired selection. An omitted `auto` means manual mode. For a live manual switch, send `link_id`, one selected `profile_id` and `require_ready: true`. The control panel checks the matching Edge observation before applying the plan. Read `GET /api/v1/observed-exits` for the actual active ID and per-adapter probes.
 
 ## English
+
+> ARA VPN 0.1.7 supports optional [emergency network paths](EMERGENCY_PATHS.en.md). They preserve the same exit and transport order when all standard paths fail.
 
 Choose a saved node transport independently of client subscriptions. In Network, add an exit profile, confirm its server name and use Advanced for custom paths, trust or credentials. The panel generates a UUID or password by default. To use the CLI, see the example above. Hysteria2 uses UDP and can share an ordered link with TCP alternatives. VLESS and Trojan support TCP, WebSocket and gRPC with TLS. AnyTLS uses raw TCP. REALITY uses VLESS/TCP. Use a distinct TLS port on your own exit, or a fixed Google, Microsoft or Apple site on port 443. A random selection is made once and saved. Check availability from the exit. Generate REALITY profiles through the panel, API or CLI. The exit configuration is the only rendered file containing the generated X25519 private key.
 

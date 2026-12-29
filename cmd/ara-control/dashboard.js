@@ -95,10 +95,11 @@
     const reachable = freshNodes.filter(s => s.state === 'healthy').length;
     byID('summary').innerHTML =
       '<span class="pill ok">' + pi('Панель доступна', 'Control Center reachable') + '</span>' +
-      '<b>' + (freshNodes.length ? reachable + ' / ' + freshNodes.length + ' ' + pi('выходов доступны', 'observed exits reachable')
+      '<b>' + (freshNodes.length ? exitCount(reachable, nodes.length, nodes.length - freshNodes.length)
         : pi('Нет актуальных данных о выходных узлах', 'No fresh exit observations')) + '</b>' +
       (records.length ? '<span class="muted">' + pi('Данные на ', 'Latest sample · ') + clock.format(records.at(-1).time) + '</span>' : '');
 
+    applyLiveExitSummary();
     if (traffic.length) {
       const last = traffic.at(-1);
       byID('traffic').innerHTML = '<div class="plot-legend"><span><i class="legend-swatch"></i>' +

@@ -35,6 +35,9 @@ var realitySiteJS string
 //go:embed transit_profiles.js
 var transitProfilesJS string
 
+//go:embed backbone.js
+var backboneJS string
+
 //go:embed route_presets.js
 var routePresetsJS string
 
@@ -379,6 +382,7 @@ func (s *server) panelPage(lang string) string {
     <label>` + pi(lang, "Выходной узел", "Exit node") + `<select name="exit_id" required onchange="updateLinkChoices(this.form)"></select></label>
     <div class="transport-picker" hidden></div>
     <label>` + pi(lang, "Приоритет · меньшее число означает более высокий приоритет", "Priority · lower goes first") + `<input name="priority" type="number" value="10" required></label>
+    <label class="pair-check"><input type="checkbox" id="link-with-reserve"><span>` + pi(lang, "Подготовить аварийный резерв", "Prepare emergency paths") + `<small>` + pi(lang, "После создания связи откроется настройка WireGuard через IPIP и GRE. Обычные каналы сохранят приоритет.", "After saving, set up WireGuard over IPIP and GRE. Standard transports stay first.") + `</small></span></label>
     ` + networkFormActions(lang, "Создать связь", "Create link") + `
   </form>
 </dialog>
@@ -434,7 +438,7 @@ func (s *server) panelPage(lang string) string {
 <div class="settings-list table-scroll" id="audit"></div></div>
 </section>`)
 
-	b.WriteString(`</main></div><dialog id="action-dialog" aria-labelledby="action-title">
+	b.WriteString(`</main></div><dialog id="pair-editor" class="network-dialog" aria-labelledby="pair-title"></dialog><dialog id="action-dialog" aria-labelledby="action-title">
 <form method="dialog" id="action-form">
 <h2 id="action-title"></h2><div id="action-body"></div>
 <div class="settings-actions">
@@ -663,7 +667,9 @@ function updateLinkChoices(form){
 }
 async function addNetworkLink(event){
   const picker=event.currentTarget.querySelector('.transport-picker');
-  await submitSettings(event,'/api/v1/links',data=>({...data,priority:Number(data.priority),...(picker.selection()||{transport:'tcp'})}));
+  const prepare=document.getElementById('link-with-reserve').checked;
+  const link=await submitSettings(event,'/api/v1/links',data=>({...data,priority:Number(data.priority),...(picker.selection()||{transport:'tcp'})}));
+  if(prepare&&link?.id)openPairEditor(link.id);
 }
 async function submitSettings(event,path,build,afterSave){
   event.preventDefault();
@@ -1542,7 +1548,7 @@ function showSection(){
 }
 window.addEventListener('hashchange',()=>{showSection();window.scrollTo(0,0)});
 showSection();
-` + realitySiteJS + "\n" + transitProfilesJS + "\n" + accessCenterJS + "\n" + dashboardJS + "\n" + routePresetsJS + "\n" + subActivityJS + `
+` + realitySiteJS + "\n" + transitProfilesJS + "\n" + backboneJS + "\n" + accessCenterJS + "\n" + dashboardJS + "\n" + routePresetsJS + "\n" + subActivityJS + `
 loadAll().catch(panelError);
 
 </script>`)

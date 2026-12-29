@@ -30,8 +30,10 @@ type transitDeployment struct {
 	LinkID   string `json:"link_id"`
 	ExitID   string `json:"exit_id"`
 	Adapters []struct {
-		ProfileID string `json:"profile_id"`
-		SOCKSAddr string `json:"socks_addr"`
+		ProfileID   string `json:"profile_id"`
+		SOCKSAddr   string `json:"socks_addr"`
+		ServicePort int    `json:"service_port,omitempty"`
+		Network     string `json:"network,omitempty"`
 	} `json:"adapters"`
 }
 
@@ -130,6 +132,9 @@ func loadTransitSets(cfg *edgeConfig, dir string, hc health.Config, now time.Tim
 		usedLinks[d.LinkID] = true
 		paths := &transitSet{panel: *cfg.LocalPanel, linkID: d.LinkID, exitID: d.ExitID, maxAge: hc.MaxObservationAge, adapters: map[string]transitAdapter{}}
 		for _, a := range d.Adapters {
+			if (a.ServicePort != 0 || a.Network != "") && (a.ServicePort < 1 || a.ServicePort > 65535 || a.Network != "tcp" && a.Network != "udp") {
+				return nil, fmt.Errorf("%s: invalid inter-node service port / неверный порт транзита", entry.Name())
+			}
 			ap, err := netip.ParseAddrPort(a.SOCKSAddr)
 			if err != nil || ap.Addr() != netip.MustParseAddr("127.0.0.1") || ap.Port() < 1024 || ap.String() != a.SOCKSAddr ||
 				!validTransitID.MatchString(a.ProfileID) || paths.adapters[a.ProfileID].tracker != nil || used[a.SOCKSAddr] || reserved[ap.Port()] {
@@ -145,7 +150,7 @@ func loadTransitSets(cfg *edgeConfig, dir string, hc health.Config, now time.Tim
 			if err != nil {
 				return nil, err
 			}
-			paths.adapters[a.ProfileID] = transitAdapter{addr: a.SOCKSAddr, tracker: tracker}
+			paths.adapters[a.ProfileID] = transitAdapter{addr: a.SOCKSAddr, tracker: tracker, servicePort: a.ServicePort, network: a.Network}
 			paths.approved = append(paths.approved, a.ProfileID)
 		}
 		sets[e.ID] = paths

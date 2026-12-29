@@ -152,11 +152,13 @@ type transportObservation struct {
 	Active    string   `json:"active"`
 	Reason    string   `json:"reason"`
 	Adapters  []struct {
-		Profile string    `json:"profile_id"`
-		State   string    `json:"state"`
-		ProbeAt time.Time `json:"probe_at"`
-		RTT     *float64  `json:"probe_ms"`
-		Error   string    `json:"last_error,omitempty"`
+		Profile     string    `json:"profile_id"`
+		ServicePort int       `json:"service_port,omitempty"`
+		Network     string    `json:"network,omitempty"`
+		State       string    `json:"state"`
+		ProbeAt     time.Time `json:"probe_at"`
+		RTT         *float64  `json:"probe_ms"`
+		Error       string    `json:"last_error,omitempty"`
 	} `json:"adapters"`
 }
 

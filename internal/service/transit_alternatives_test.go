@@ -74,7 +74,28 @@ func TestTransitAlternativesStageSwitchRollback(t *testing.T) {
 	if json.Unmarshal(manifest, &d) != nil || d.LinkID != l.ID || d.ExitID != l.ExitID || len(d.Adapters) != 3 || filepath.Base(files[6]) != l.ExitID+".json" {
 		t.Fatal("invalid deployment")
 	}
+	if bytes.Contains(manifest, []byte("192.0.2.10")) || bytes.Contains(manifest, []byte("exit.example")) {
+		t.Fatal("deployment descriptor should not expose the external host")
+	}
+	legacy, e := svc.StageTransitForEdge(l.ID, ids, transportprofile.Endpoint{Host: "192.0.2.10", Port: 30001}, "127.0.0.1", 31000, "/test/cert", "/test/key", t.TempDir(), true)
+	if e != nil || len(legacy) != 7 {
+		t.Fatal("failed to stage legacy deployment", e)
+	}
+	oldDescriptor := read(legacy[6])
+	if bytes.Contains(oldDescriptor, []byte("service_port")) || bytes.Contains(oldDescriptor, []byte("network")) {
+		t.Fatal("legacy descriptor contains fields older Edge cannot read")
+	}
 	for i, a := range d.Adapters {
+		network := "tcp"
+		if a.ProfileID == ids[1] {
+			network = "udp"
+		}
+		if a.ServicePort != 30001+i || a.Network != network {
+			t.Fatalf("bad standby port hint for %s: %s %d", a.ProfileID, a.Network, a.ServicePort)
+		}
+		if !bytes.Equal(read(files[2*i]), read(legacy[2*i])) || !bytes.Equal(read(files[2*i+1]), read(legacy[2*i+1])) {
+			t.Fatal("the legacy descriptor option changed the actual adapters")
+		}
 		if i > 0 && a.ProfileID <= d.Adapters[i-1].ProfileID {
 			t.Fatal("unstable ports")
 		}

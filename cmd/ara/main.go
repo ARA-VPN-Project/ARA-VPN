@@ -5,13 +5,17 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 
 	"aravpn/core/schema"
+	"aravpn/internal/backbone/manager"
 	"aravpn/internal/i18n"
 	"aravpn/internal/service"
 )
@@ -46,6 +50,21 @@ func run(args []string) int {
 	_ = fs
 	lang := humanLang(g.lang)
 
+	if head == "node" && len(tail) >= 2 && tail[0] == "backbone" && tail[1] == "pair" {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		data, code, err := manager.Run(ctx, tail[2:])
+		if err != nil {
+			return fail(g, lang, code, "error."+code, nil, err)
+		}
+		if g.json {
+			return okJSON(g, data)
+		}
+		if data != nil {
+			manager.Print(data, lang == i18n.RU)
+		}
+		return schema.ExitOK
+	}
 	// The static site must not initialize or read any operator state.
 	if head == "site" {
 		return cmdSite(g, tail, lang)
@@ -238,7 +257,7 @@ func cmdVersion(g *globals, lang i18n.Lang) int {
 	return schema.ExitOK
 }
 
-var version = "0.1.6-dev"
+var version = "0.1.7-dev"
 
 func cmdStatus(svc *service.Service, g *globals, lang i18n.Lang) int {
 	if svc == nil {
@@ -286,6 +305,7 @@ Commands:
   ara backup create|verify|restore    offline native node state
   ara node access plan|apply|remove    scoped node firewall access
   ara node backbone apply|status       managed OpenVPN / WireGuard transit
+  ara node backbone pair help          emergency WireGuard via IPIP and GRE
   ara node transport capabilities|list|add-profile|revoke-profile|render
   ara link list|add|set-profile|remove        (Edge→Exit, typed transport profiles)
   ara topology plan|apply             declarative nodes/profiles/links document

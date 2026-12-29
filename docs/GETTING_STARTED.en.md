@@ -1,4 +1,4 @@
-# ARA VPN 0.1.6 on Debian 13
+# ARA VPN 0.1.7 on Debian 13
 
 [Русский](GETTING_STARTED.md) · [First hour checklist](QUICK_START_013.md#english) · [Screenshots](SCREENSHOTS.en.md)
 
@@ -49,4 +49,6 @@ Back up the panel database, service configuration, certificates, keys and usage 
 
 On machines with the `ara` command, choose a versioned HTTPS ZIP from the [update channel](UPDATE_CHANNEL.md#english). Follow the check and install steps in the channel guide. Confirm the version before you apply it. For an engine-only exit, use the [verified Debian package](PUBLICATION.md#english). Update exits one at a time and Edge last.
 
-During an upgrade to 0.1.6, ARA restarts running `ara-*.service` units that use the replaced package binaries directly. Check custom wrappers and units with other names yourself. Test an existing subscription after each upgrade. If the upgrade stops, keep the update journal and follow the [recovery procedure](RELEASE_0.1.6.en.md).
+During an upgrade to 0.1.7, ARA restarts running `ara-*.service` units that use the replaced package binaries directly. Check custom wrappers and units with other names yourself. Test an existing subscription after each upgrade. If the upgrade stops, keep the update journal and follow the [recovery procedure](RELEASE_0.1.7.en.md).
+
+With two servers, you can [prepare emergency paths](EMERGENCY_PATHS.en.md) after testing a subscription. This step is optional. Installing the packages leaves the existing link in place.

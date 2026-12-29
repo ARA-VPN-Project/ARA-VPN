@@ -325,3 +325,24 @@ func TestRestartGuardsAndReadiness(t *testing.T) {
 		})
 	}
 }
+
+func TestPairUpgradeScope(t *testing.T) {
+	f := setup(t)
+	f.add("ara-backbone@demo-edge.service", standbyBinary, true, "run --instance demo-edge")
+	f.add("ara-backbone@other-exit.service", standbyBinary, true, "run --instance different-exit")
+	f.add("ara-backbone@trial-exit.service", standbyBinary, true, "test --instance trial-exit")
+	f.add("ara-backbone@demo-exit.service", standbyBinary, true, "run --instance demo-exit --extra")
+	f.add("ara-foreign.service", standbyBinary, true, "run --instance demo-edge")
+	f.add("ara-other-node.service", "/usr/lib/ara/sing-box", true)
+	p, err := f.discover([]string{"ara-engine"}, false, false)
+	if err != nil || len(p.Units) != 2 || p.Units[0].Name != "ara-backbone@demo-edge.service" {
+		t.Fatal(p, err)
+	}
+	if err := f.apply(p, nil); err != nil || !slices.Equal(f.restarts, []string{"ara-backbone@demo-edge.service", "ara-other-node.service"}) {
+		t.Fatal(err, f.restarts)
+	}
+	p, err = f.discover([]string{"ara-edge"}, false, false)
+	if err != nil || len(p.Units) != 0 {
+		t.Fatal("unrelated update", p, err)
+	}
+}

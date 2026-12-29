@@ -10,8 +10,10 @@ import (
 )
 
 type transitAdapter struct {
-	addr    string
-	tracker *health.Tracker
+	addr        string
+	servicePort int
+	network     string
+	tracker     *health.Tracker
 }
 
 type transitSet struct {
@@ -24,11 +26,13 @@ type transitSet struct {
 }
 
 type transitAdapterStatus struct {
-	ProfileID string       `json:"profile_id"`
-	State     health.State `json:"state"`
-	ProbeAt   time.Time    `json:"probe_at"`
-	ProbeMs   *float64     `json:"probe_ms,omitempty"`
-	LastError string       `json:"last_error,omitempty"`
+	ProfileID   string       `json:"profile_id"`
+	ServicePort int          `json:"service_port,omitempty"`
+	Network     string       `json:"network,omitempty"`
+	State       health.State `json:"state"`
+	ProbeAt     time.Time    `json:"probe_at"`
+	ProbeMs     *float64     `json:"probe_ms,omitempty"`
+	LastError   string       `json:"last_error,omitempty"`
 }
 
 type transitStatus struct {
@@ -111,7 +115,7 @@ func (s *transitSet) record(order transitOrder, samples []transitObservation, no
 	for i, id := range order.ids {
 		path := s.adapters[id]
 		sample := samples[i]
-		a := transitAdapterStatus{ProfileID: id, ProbeAt: sample.at}
+		a := transitAdapterStatus{ProfileID: id, ProbeAt: sample.at, ServicePort: path.servicePort, Network: path.network}
 		if sample.err == nil {
 			path.tracker.RecordSuccess(sample.at)
 			ms := float64(sample.elapsed) / float64(time.Millisecond)

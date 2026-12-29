@@ -228,6 +228,19 @@ async function configureIngress(){
     panelMessage(pi('Нет подтверждения от Edge. Проверьте доступность портов и журнал.','Edge did not confirm. Check ports and the event log.'),true);
   }finally{showIngress(accessState.hub)}
 }
+let liveExitSummary;
+function exitCount(healthy,total,stale){
+  return pi('Доступно выходов ','Exits reachable ')+healthy+pi(' из ',' of ')+total+
+    (stale?' · '+pi('Без свежих проверок ','Missing recent probes ')+stale:'');
+}
+function applyLiveExitSummary(){
+  const target=document.querySelector('#ov-summary b');
+  if(!target||!liveExitSummary)return;
+  const {nodes,at}=liveExitSummary;
+  const fresh=Date.now()-at<=15000?nodes.filter(n=>n.state!=='stale'):[];
+  target.textContent=fresh.length?exitCount(fresh.filter(n=>n.state==='healthy').length,nodes.length,nodes.length-fresh.length):
+    pi('Нет свежих проверок Edge','No fresh Edge probes');
+}
 function exitBadge(item){
   const state=item.state, labels={healthy:pi('Доступен','Online'),down:pi('Недоступен','Down'),suspect:pi('Работает нестабильно','Unstable'),recovering:pi('Восстановление','Recovering'),quarantined:pi('Карантин','Quarantined'),stale:pi('Данные устарели','Stale')};
   const ms=Number.isFinite(item.probe_ms)&&state!=='stale'?' · '+Math.round(item.probe_ms)+pi(' мс',' ms'):'';
@@ -240,16 +253,24 @@ function exitCard(n){
     '<small>'+esc(n.id)+(n.probe_at&&n.state!=='stale'?' · '+esc(new Date(n.probe_at).toLocaleTimeString()):'')+'</small>'+
     (t?'<div class="ac-mode">'+(t.auto?pi('Автоматический выбор','Automatic'):pi('Вручную','Manual'))+' · '+
       (t.active?(backup?pi('резервный канал','using backup'):pi('основной канал','primary')):pi('нет активного канала','no active path'))+'</div>'+
-      (t.adapters||[]).map(a=>'<div class="ac-footer"><span>'+(a.profile_id===t.active?'✓ ':'')+esc(pathName(a.profile_id))+'</span>'+exitBadge(a)+'</div>').join(''):'')+'</article>';
+      (t.adapters||[]).map(a=>'<div class="ac-footer"><span>'+(a.profile_id===t.active?'✓ ':'')+esc(pathName(a.profile_id))+'</span>'+exitBadge(a)+'</div>').join(''):'')+
+    (t?pairCardContent(t.link_id):'')+(n.pendingLinks||[]).map(pendingLinkRows).join('')+'</article>';
 }
 async function refreshExits(){
   if(exitBusy||document.hidden||(document.getElementById('sec-overview').hidden&&document.getElementById('sec-network').hidden))return;
   exitBusy=true;
   try{
-    const result=await api('GET','/api/v1/observed-exits').catch(()=>({fresh:false}));
+    const [result,reserves]=await Promise.all([
+      api('GET','/api/v1/observed-exits').catch(()=>({fresh:false})),
+      api('GET','/api/v1/links/backbones').catch(()=>null)
+    ]);
     const nodes=result.fresh?(result.nodes||[]):[];
     updateTransitStatus(nodes);
-    const external=nodes.filter(n=>n.role==='foreign'||n.transit);
+    updatePairStatus(reserves);
+    const exits=withConfiguredExits(nodes);
+    liveExitSummary={nodes:exits,at:Date.now()};
+    applyLiveExitSummary();
+    const external=exits.filter(n=>n.role==='foreign'||n.transit||n.pendingLinks);
     document.getElementById('exit-live').innerHTML='<div class="ac-footer"><h2>'+pi('Внешние выходные узлы','External exits')+'</h2><a href="#network">'+pi('Управлять связями','Manage links')+' →</a></div>'+
       (!external.length?'<p class="muted">'+(result.fresh?pi('Добавьте выходной узел в разделе «Сеть».','Add the first exit in Network.'):pi('Нет актуальных данных от входного узла. Проверьте настройки мониторинга.','No recent Edge report. Check ingress monitoring.'))+'</p>':
       '<div class="ac-grid">'+external.map(exitCard).join('')+'</div><small>'+pi('Задержка измеряется между входным и выходным узлами. Доступность сайтов проверяется отдельно.','Timing measures ingress to exit. Website reachability is separate.')+'</small>');

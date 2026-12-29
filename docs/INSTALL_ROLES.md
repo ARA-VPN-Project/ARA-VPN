@@ -1,4 +1,4 @@
-# Какую роль выбрать при установке ARA 0.1.6
+# Какую роль выбрать при установке ARA 0.1.7
 
 [English](#english) · [Первый запуск](GETTING_STARTED.md)
 
@@ -15,7 +15,7 @@
 
 ## Посмотреть меню без установки
 
-Из проверенной копии исходников 0.1.6 выполните одну из команд. Первая открывает меню, вторая сразу показывает состав роли. Интернет и права администратора не нужны.
+Из проверенной копии исходников 0.1.7 выполните одну из команд. Первая открывает меню, вторая сразу показывает состав роли. Интернет и права администратора не нужны.
 
 ```sh
 sh release/install.sh --dry-run
@@ -26,29 +26,29 @@ sh release/install.sh --dry-run exit-site
 
 ## Новая установка на Debian
 
-Сначала проверьте сам установщик по независимому доверенному источнику. Значения `BASE` и `MANIFEST_SHA256` берите из проверенных материалов конкретного выпуска для своей архитектуры. В `BASE` укажите адрес HTTPS-каталога с пакетами, в `MANIFEST_SHA256` запишите контрольную сумму файла `SHA256SUMS-<архитектура>`. Перед установкой сохраните текущие настройки. Если ARA уже работает, следуйте [инструкции обновления до 0.1.6](RELEASE_0.1.6.md).
+Сначала проверьте сам установщик по независимому доверенному источнику. Значения `BASE` и `MANIFEST_SHA256` берите из проверенных материалов конкретного выпуска для своей архитектуры. В `BASE` укажите адрес HTTPS-каталога с пакетами, в `MANIFEST_SHA256` запишите контрольную сумму файла `SHA256SUMS-<архитектура>`. Перед установкой сохраните текущие настройки. Если ARA уже работает, следуйте [инструкции обновления до 0.1.7](RELEASE_0.1.7.md).
 
 Проверка загружает пакеты, сверяет хеши и запускает имитацию установки. Без режима действует `--check`. Для проверки конкретной роли можно заменить `menu` на её имя.
 
 ```sh
-sh release/install.sh "$BASE" 0.1.6 "$MANIFEST_SHA256" menu --check
+sh release/install.sh "$BASE" 0.1.7 "$MANIFEST_SHA256" menu --check
 ```
 
 На первом сервере запустите мастер панели. Параметр `--setup-panel` добавляет команду `ara` и нужный ей движок к комплекту `server` или `control`. Обычный `--apply` только устанавливает пакеты.
 
 ```sh
-sudo sh release/install.sh "$BASE" 0.1.6 "$MANIFEST_SHA256" server --setup-panel
+sudo sh release/install.sh "$BASE" 0.1.7 "$MANIFEST_SHA256" server --setup-panel
 ```
 
 На второй машине выберите одну роль. Вариант `menu --apply` попросит отдельно подтвердить установку. Для сценария без диалога передавайте `exit --apply` или `exit-site --apply`.
 
 ```sh
-sudo sh release/install.sh "$BASE" 0.1.6 "$MANIFEST_SHA256" menu --apply
+sudo sh release/install.sh "$BASE" 0.1.7 "$MANIFEST_SHA256" menu --apply
 ```
 
 ## Службы при обновлении
 
-Для постоянных адаптеров используйте отдельные службы systemd с именами вида `ara-transit@eu.service` и прямым запуском `/usr/lib/ara/sing-box`. При замене программы установщик 0.1.6 перезапустит работающие службы по очереди. Если используется собственная обёртка или имя за пределами `ara-*.service`, проверьте перезапуск вручную. Для `exit` с одним `ara-engine` скачайте [проверенный пакет своей архитектуры](PUBLICATION.md). В этой роли команды `ara` нет.
+Для постоянных адаптеров используйте отдельные службы systemd с именами вида `ara-transit@eu.service` и прямым запуском `/usr/lib/ara/sing-box`. При замене программы установщик 0.1.7 перезапустит работающие службы по очереди. Если используется собственная обёртка или имя за пределами `ara-*.service`, проверьте перезапуск вручную. Для `exit` с одним `ara-engine` скачайте [проверенный пакет своей архитектуры](PUBLICATION.md). В этой роли команды `ara` нет.
 
 ## Связать серверы
 
@@ -83,6 +83,10 @@ sudo -u ara-edge /usr/lib/ara/sing-box run -c /etc/ara-edge/adapter.json
 4. `run` работает в текущем терминале до остановки. Для постоянной работы настройте отдельные службы systemd для этих двух процессов. В примере TCP 30443 на выходе нужен для входного сервера. Локальный SOCKS-порт 31172 не публикуйте. В `/etc/ara-edge/edge.json` задайте для этого выхода `socks_addr` равным `127.0.0.1:31172`, доступный через выход DNS и адрес контрольного HTTP-сервиса `probe_addr` с ответом на `/canary.txt` и маркером `CANARY`. Также нужны конфигурация клиентского входа, TLS и права подписки. Проверьте подключение, фактический IP, UDP, DNS и доступ к управлению. При неудаче остановите тестовые процессы, восстановите предыдущую привязку и конфигурацию.
 5. Если выбрали `exit-site`, настройте [сайт](EXIT_SITE.md) на отдельном свободном порту. Сначала проверьте его командой `ara site check --config /etc/ara-site/site.json`. Для нескольких транспортов одного выхода см. [переключение](FAILOVER_NEXT.md).
 
+### Резерв между узлами
+
+Для новой пары можно выбрать [аварийный резерв](EMERGENCY_PATHS.md) при создании связи. Для действующей пары откройте **Сеть → Аварийный резерв → Настроить**. На обоих узлах нужна версия 0.1.7. Установка пакета сама по себе не создаёт интерфейсов. Подготовьте независимый доступ к обеим консолям и проверьте каждый путь до включения автоматического режима.
+
 ## English
 
 On a fresh machine, use the [main installer](GETTING_STARTED.en.md). With no arguments, the top-level `install.sh` selects `server` and starts the panel wizard. Its optional second argument is `--check`. The menu and the other flags below belong to `release/install.sh` in the source tree.
@@ -98,7 +102,7 @@ On a fresh machine, use the [main installer](GETTING_STARTED.en.md). With no arg
 
 ### Preview the packages
 
-Run this from a verified 0.1.6 source checkout. The preview works offline without administrator privileges. Replace `exit-site` with another role or omit it in a terminal to see the menu.
+Run this from a verified 0.1.7 source checkout. The preview works offline without administrator privileges. Replace `exit-site` with another role or omit it in a terminal to see the menu.
 
 ```sh
 sh release/install.sh --dry-run exit-site
@@ -107,7 +111,7 @@ sh release/install.sh --dry-run exit-site
 For a download check, set `BASE` to the trusted HTTPS package directory and `MANIFEST_SHA256` to the verified digest of the architecture-specific manifest. With the release installer, `--check` simulates package installation. Use `--apply` to install packages or `--setup-panel` to add the CLI and engine and run the first panel setup for `server` or `control`. Specify the role explicitly in automation.
 
 ```sh
-sh release/install.sh "$BASE" 0.1.6 "$MANIFEST_SHA256" exit --check
+sh release/install.sh "$BASE" 0.1.7 "$MANIFEST_SHA256" exit --check
 ```
 
 ### Link the servers
@@ -117,4 +121,8 @@ sh release/install.sh "$BASE" 0.1.6 "$MANIFEST_SHA256" exit --check
 3. Check each file under its service account. Foreground tests end when you stop the process. For ongoing use, run each adapter directly under systemd with a name such as `ara-transit@eu.service`. Restrict access to the exit port to Edge and keep the Edge SOCKS port on loopback.
 4. Configure Edge TLS, access grants, the per-exit resolver and the HTTP probe. Check the client’s exit IP, DNS, UDP and panel access. If the test fails, stop the test processes and restore the previous binding and configurations.
 
-For [upgrades](RELEASE_0.1.6.en.md), an engine-only exit needs a verified Debian package because it has no `ara` command. See also [failover](FAILOVER_NEXT.md#english) and the [optional exit site](EXIT_SITE.md#english).
+For [upgrades](RELEASE_0.1.7.en.md), an engine-only exit needs a verified Debian package because it has no `ara` command. See also [failover](FAILOVER_NEXT.md#english) and the [optional exit site](EXIT_SITE.md#english).
+
+### Optional network failover
+
+Choose [emergency paths](EMERGENCY_PATHS.en.md) when creating a link or open **Network → Emergency paths → Configure** on an existing pair. Upgrade both ends to 0.1.7 first. Installation leaves the feature off. Arrange independent console access to each host and test each path before enabling automatic mode.

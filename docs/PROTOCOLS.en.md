@@ -1,4 +1,4 @@
-# Choosing a protocol in ARA VPN 0.1.6
+# Choosing a protocol in ARA VPN 0.1.7
 
 [Русский](PROTOCOLS.md) · [First installation](GETTING_STARTED.en.md) · [Network diagram](assets/hero.en.svg)
 
@@ -21,3 +21,7 @@ Keep at least one VLESS option for the bundled ARA client. A profile offering on
 Set up [two links to the same exit](TRANSIT_NEXT.md#ordered-transport-alternatives), for example Hysteria2 over UDP and Trojan over TCP. Check the exit IP, DNS, a TCP request and a UDP transfer. On a test network, take the primary link offline and open a new connection. Check which link Edge chose and whether the usage counter advanced. Bring the primary link back and verify the [selection order](FAILOVER_NEXT.md#english).
 
 Both links need the same exit server to be online. For a server outage, add a second exit or block traffic that must stay on the original route.
+
+## When all transports fail
+
+Transport priority and [emergency paths](EMERGENCY_PATHS.en.md) are separate settings. The first chooses a protocol. The second keeps the same exit reachable over a different network path. An outage of the server itself requires a second exit.

@@ -16,8 +16,10 @@ import (
 // Only the trusted descriptor is installed under ARA_TRANSIT_DIR, never
 // the private sing-box adapter or server configs.
 type transitAdapter struct {
-	ProfileID string `json:"profile_id"`
-	SocksAddr string `json:"socks_addr"`
+	ProfileID   string `json:"profile_id"`
+	SocksAddr   string `json:"socks_addr"`
+	ServicePort int    `json:"service_port,omitempty"`
+	Network     string `json:"network,omitempty"`
 }
 type transitDescriptor struct {
 	ExitID   string           `json:"exit_id"`
@@ -31,6 +33,13 @@ var transitFilePart = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$`)
 // manual switch or changing the preference list alone never swaps credentials
 // between listening sockets. Changing membership requires redeployment.
 func (s *Service) TransitStageAlternatives(linkID string, requested []string, ep transportprofile.Endpoint, socksHost string, socksPort int, serverCert, serverKey, out string) ([]string, error) {
+	return s.StageTransitForEdge(linkID, requested, ep, socksHost, socksPort, serverCert, serverKey, out, false)
+}
+
+// StageTransitForEdge records only the port and transport needed for a
+// standby plan. Old Edge builds reject unknown descriptor fields. A caller
+// staging for a previous release can opt into the original schema.
+func (s *Service) StageTransitForEdge(linkID string, requested []string, ep transportprofile.Endpoint, socksHost string, socksPort int, serverCert, serverKey, out string, legacy bool) ([]string, error) {
 	st, err := s.OpenControlStore()
 	if err != nil {
 		return nil, err
@@ -113,7 +122,12 @@ func (s *Service) TransitStageAlternatives(linkID string, requested []string, ep
 		if err = add(filepath.Join("exit", "exitin-"+l.ID+"-"+id+".json"), inbound); err != nil {
 			return nil, err
 		}
-		manifest.Adapters = append(manifest.Adapters, transitAdapter{ProfileID: id, SocksAddr: fmt.Sprintf("127.0.0.1:%d", socksPort+i)})
+		item := transitAdapter{ProfileID: id, SocksAddr: fmt.Sprintf("127.0.0.1:%d", socksPort+i)}
+		if !legacy && !ep.IPv6Only {
+			item.ServicePort = endpoint.Port
+			item.Network = string(p.Transport)
+		}
+		manifest.Adapters = append(manifest.Adapters, item)
 	}
 	if err = add(filepath.Join("descriptors", l.ExitID+".json"), manifest); err != nil {
 		return nil, err

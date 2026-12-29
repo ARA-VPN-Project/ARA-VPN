@@ -49,6 +49,12 @@ If your home network cannot accept incoming connections, put the entry on a VPS.
 
 You can give the second profile a lower monthly allowance and speed cap. Switching profiles preserves the user’s total usage. The administrator supplies the country label. Verify the actual exit IP with a request matching the rule.
 
+## Both servers answer ping, yet sites time out
+
+A phone connects to the entry and the exit still answers ping. The actual HTTPS request fails. Check the exit card. If one transport is down, an eligible alternative can take over. If the route between the hosts stops carrying the whole set, changing the client profile will not repair that route.
+
+Prepare [emergency paths](EMERGENCY_PATHS.en.md) on both hosts while you have access. Automatic mode keeps ordinary traffic on the normal network and checks the alternatives in the background. After a switch, try a full download using the existing subscription and check the exit address. If the exit itself fails, use your separate policy for choosing another server.
+
 ## Mobile data
 
 **What would a 50 GB threshold mean?** As of 18 December 2026, Russia was [discussing a surcharge on international mobile data above 50 GB a month](https://www.kommersant.ru/doc/9183890). [The ministry’s response to RBC](https://www.rbc.ru/technology_and_media/14/12/2026/6b1fb2eb514011a35229b852) did not confirm a mandatory start on 1 January 2027. Both sources are in Russian. Check your carrier’s published terms before budgeting for any change.
