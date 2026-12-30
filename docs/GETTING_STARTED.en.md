@@ -2,11 +2,13 @@
 
 [Русский](GETTING_STARTED.md) · [First hour checklist](QUICK_START_013.md#english) · [Screenshots](SCREENSHOTS.en.md)
 
-If ARA is already running on this machine, [skip to the upgrade instructions](#upgrade-an-existing-node). On a new server, the installer sets up the control panel. You then configure the connection that devices will use.
+You’ll use two different links. The first opens your private dashboard. The second lets a user import a subscription on their device. The installer helps you sign in to the dashboard. From there you’ll set up the entry and issue the first subscription.
+
+Already serving users on this machine? [Go to the upgrade instructions](#upgrade-an-existing-node).
 
 ## Choose a role
 
-For a single server, choose **server**. It includes the panel and the entry point for client devices (Edge). If you want selected sites to see the IP address of a second server, install **exit** on that machine. You can also run the panel and Edge separately. See [installation roles](INSTALL_ROLES.md#english).
+Choose **server** for your first machine. It runs the dashboard and the entry server (Edge) that your devices connect to. When you need selected sites to see a different IP address, set up a second machine and choose **exit**. You can also run the dashboard and Edge on separate machines. [Compare installation roles](INSTALL_ROLES.md#english).
 
 Use Debian 13 with systemd, curl, OpenSSL and iproute2. Run `dpkg --print-architecture` to check your machine. The supported architectures are `amd64`, `arm64` and `armhf` (ARMv7).
 
@@ -18,7 +20,7 @@ Run this in an interactive terminal on a fresh server. If you are already logged
 curl -q -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/ARA-VPN-Project/ARA-VPN/main/install.sh | sudo sh
 ```
 
-The launcher downloads the release pinned in the script and checks the installer and package manifest. To preview the installation, save the launcher as `ara-install.sh` and run `sh ara-install.sh server --check`. To install the exit on the second machine, use `sudo sh -s -- exit` at the end of the pipeline.
+The bootstrap script verifies the installer and package list for 0.1.7. To preview the plan, save the script as `ara-install.sh` and run `sh ara-install.sh server --check`. For an exit on a second machine, replace `sudo sh` in the command above with `sudo sh -s -- exit`.
 
 ## Set up HTTPS and sign in
 
@@ -34,6 +36,8 @@ sudo -u ara-control ara-control --state-dir /var/lib/ara-control --admin-credent
 ```
 
 ## Connect your first device
+
+For a friend or family member, start with a separate subscription and just the **Server routing rules** profile. [See which options to select](USE_CASES.en.md#sharing-access-with-friends-and-family).
 
 1. Open **Network**. If you have a separate exit, [configure the link](INSTALL_ROLES.md#english) and start the transport on both machines. The country selector sets a label. Check the actual exit IP from a connected device.
 2. Configure Edge and its TLS certificate. Open **Network → Client connections** and verify that the [protocol](INGRESS_CLI.md#english) you want is ready. Allow the corresponding TCP or UDP port. The panel and the VPN listen on separate ports.

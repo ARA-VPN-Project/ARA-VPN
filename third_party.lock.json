@@ -1,7 +1,7 @@
 {
-  "_comment": "Pinned dependency and engine inventory. ARA-authored code: AGPL-3.0-or-later. Exact distributed binary modules and source/license materials: licenses/INVENTORY.json and licenses/NATIVE-SOURCES.json. Publication requires a separate owner instruction.",
-  "generated": "2026-12-17",
-  "release_ready": false,
+  "_comment": "Selected dependencies for ARA VPN. The complete release inventory is in licenses/INVENTORY.json. Native source archives are listed in licenses/NATIVE-SOURCES.json.",
+  "generated": "2026-12-30",
+  "release_ready": true,
   "toolchain": {
     "go": {
       "version": "1.27.5",
@@ -65,14 +65,16 @@
       "version": "v1.1.0",
       "purpose": "transitive (sqlite time functions)",
       "license": "MIT",
-      "hash_source": "go.sum"
+      "hash_source": "go.sum",
+      "scope": "Indirect go.mod dependency absent from the shipped Debian binaries."
     },
     {
       "name": "github.com/mattn/go-isatty",
       "version": "v0.0.24",
       "purpose": "transitive",
       "license": "MIT",
-      "hash_source": "go.sum"
+      "hash_source": "go.sum",
+      "scope": "Indirect go.mod dependency absent from the shipped Debian binaries."
     },
     {
       "name": "github.com/dustin/go-humanize",
@@ -93,7 +95,7 @@
     "note": "ARA uses Go standard crypto primitives for TLS, randomness, hashes and signatures. ACME and TUF use the pinned libraries listed in this inventory. Transport cryptography is supplied by the separately pinned engine. No project-specific cryptographic algorithm is defined."
   },
   "transport_engine_lock": {
-    "status": "PRIVATE_RC2_LINUX_AMD64",
+    "status": "RELEASED",
     "selected_engine": {
       "name": "sing-box",
       "version": "1.14.9",
@@ -105,26 +107,21 @@
       "sha256_binary": "d5cae2bc0ef904293c19e4ab4d869740de121b4705bf5a7edc55fab620e266e9",
       "platform": "linux/amd64",
       "license": "GPL-3.0-or-later",
-      "build_provenance": "ARA build from Go modules with pinned security updates, Go 1.27.5, CGO disabled. See licenses/INVENTORY.json.",
-      "release_ready": false
-    },
-    "evaluated_alternatives": [
-      {
-        "name": "xray",
-        "version": "26.10.21",
-        "sha256": "0eec3ed4163c273d8c8bf821f7d219e257921cf584aa3fb970715e458e631978",
-        "license": "MPL-2.0",
-        "status": "TCP profile failed (client reset, cross-tested); not selected",
-        "debug": "results/xray-client-debug-findings.txt"
+      "build_provenance": "Built from pinned Go modules with Go 1.27.5 and CGO disabled. The platform and sha256_binary fields are the amd64 defaults. For all architectures use sha256_by_debian_arch.",
+      "release_ready": true,
+      "sha256_by_debian_arch": {
+        "amd64": "d5cae2bc0ef904293c19e4ab4d869740de121b4705bf5a7edc55fab620e266e9",
+        "arm64": "5f512524c219623d94831b7a5e30e56cee31d6f6edadf122ecfb32e597a2d4ae",
+        "armhf": "9f73a66afc3d415250c985e0263ea37ff53d7e3468ee78ab975382e755f23146"
       }
-    ]
+    }
   },
   "rsc.io/qr": {
     "version": "v0.2.0",
     "sha256_go_sum": "h1:6vBLea5/NRMVTz8V66gipeLycZMl/+UlFmk8DvqQ6WY=",
     "license": "BSD-2-Clause",
     "source": "https://pkg.go.dev/rsc.io/qr",
-    "purpose": "QR encoding for invite links (upstream reference; own codec rejected after cross-check)"
+    "purpose": "QR encoding for invite and subscription links"
   },
   "golang.org/x/crypto": {
     "version": "v0.62.0",
@@ -138,7 +135,7 @@
     "sha256_go_sum": "h1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=",
     "license": "Apache-2.0",
     "source": "https://github.com/theupdateframework/go-tuf",
-    "purpose": "TUF role-chain verification for updates (blocker fix 2026-10-30)"
+    "purpose": "TUF role-chain verification for updates"
   },
   "github.com/sigstore/sigstore": {
     "version": "v1.10.6",
@@ -156,5 +153,6 @@
   },
   "project_license": "AGPL-3.0-or-later",
   "license_inventory": "licenses/INVENTORY.json",
-  "readiness_scope": "Private Debian amd64 build only. Publication and production upgrade pending."
+  "readiness_scope": "Published Debian packages for amd64, arm64 and armhf (ARMv7). See docs/PUBLICATION.md for signature verification.",
+  "release_version": "0.1.7"
 }

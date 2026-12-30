@@ -1,111 +1,34 @@
-# Зависимости ARA VPN 0.1.1
+# Что входит в ARA VPN 0.1.7
 
-Историческая инвентаризация полного графа модулей из go.mod. Точный состав распространяемых бинарников и исходных лицензий теперь фиксирует [licenses/INVENTORY.json](../licenses/INVENTORY.json); нативные вложения — [licenses/NATIVE-SOURCES.json](../licenses/NATIVE-SOURCES.json). Хеши закреплены в go.sum. Это инвентаризация, не отчёт проверки уязвимостей. Транспортное ядро описано в third_party.lock.json.
+[English](#english) · [Файлы выпуска](https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v0.1.7) · [Как проверить подпись](PUBLICATION.md)
 
-```text
-aravpn
-cloud.google.com/go/compute/metadata v0.7.0
-github.com/Microsoft/go-winio v0.6.2
-github.com/cenkalti/backoff/v5 v5.0.3
-github.com/codahale/rfc6979 v0.0.0-20141003034818-6a90f24967eb
-github.com/containerd/errdefs v1.0.0
-github.com/containerd/errdefs/pkg v0.3.0
-github.com/containerd/log v0.1.0
-github.com/containerd/stargz-snapshotter/estargz v0.18.1
-github.com/coreos/go-oidc/v3 v3.17.0
-github.com/cpuguy83/go-md2man/v2 v2.0.7
-github.com/davecgh/go-spew v1.1.1
-github.com/distribution/reference v0.6.0
-github.com/docker/cli v29.0.3+incompatible
-github.com/docker/distribution v2.8.3+incompatible
-github.com/docker/docker v28.5.2+incompatible
-github.com/docker/docker-credential-helpers v0.9.3
-github.com/docker/go-connections v0.5.0
-github.com/docker/go-units v0.5.0
-github.com/dustin/go-humanize v1.0.1
-github.com/felixge/httpsnoop v1.0.4
-github.com/go-jose/go-jose/v4 v4.1.3
-github.com/go-logr/logr v1.4.3
-github.com/go-logr/stdr v1.2.2
-github.com/go-rod/rod v0.116.2
-github.com/golang/protobuf v1.5.0
-github.com/golang/snappy v0.0.4
-github.com/google/go-cmp v0.7.0
-github.com/google/go-containerregistry v0.20.7
-github.com/google/pprof v0.0.0-20260802141513-ef3492d7dac3
-github.com/google/uuid v1.6.0
-github.com/hashicorp/golang-lru/v2 v2.0.7
-github.com/inconshreveable/mousetrap v1.1.0
-github.com/klauspost/compress v1.18.1
-github.com/letsencrypt/boulder v0.20260223.0
-github.com/mattn/go-isatty v0.0.24
-github.com/mitchellh/go-homedir v1.1.0
-github.com/moby/docker-image-spec v1.3.1
-github.com/moby/sys/atomicwriter v0.1.0
-github.com/moby/term v0.0.0-20221205130635-1aeaba878587
-github.com/morikuni/aec v1.0.0
-github.com/ncruces/go-strftime v1.0.0
-github.com/opencontainers/go-digest v1.0.0
-github.com/opencontainers/image-spec v1.1.1
-github.com/pkg/browser v0.0.0-20210911075715-681adbf594b8
-github.com/pkg/errors v0.9.1
-github.com/pmezard/go-difflib v1.0.0
-github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
-github.com/russross/blackfriday/v2 v2.1.0
-github.com/secure-systems-lab/go-securesystemslib v0.11.0
-github.com/sigstore/protobuf-specs v0.5.0
-github.com/sigstore/sigstore v1.10.6
-github.com/sirupsen/logrus v1.9.3
-github.com/spf13/cobra v1.10.2
-github.com/spf13/pflag v1.0.9
-github.com/stretchr/testify v1.11.1
-github.com/syndtr/goleveldb v1.0.1-0.20220721030215-126854af5e6d
-github.com/theupdateframework/go-tuf v0.7.0
-github.com/theupdateframework/go-tuf/v2 v2.4.2
-github.com/tink-crypto/tink-go/v2 v2.6.0
-github.com/titanous/rocacheck v0.0.0-20171023193734-afe73141d399
-github.com/vbatts/tar-split v0.12.2
-github.com/ysmood/fetchup v0.2.3
-github.com/ysmood/goob v0.4.0
-github.com/ysmood/got v0.40.0
-github.com/ysmood/gson v0.7.3
-github.com/ysmood/leakless v0.9.0
-go.opentelemetry.io/auto/sdk v1.1.0
-go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.61.0
-go.opentelemetry.io/otel v1.36.0
-go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.33.0
-go.opentelemetry.io/otel/metric v1.36.0
-go.opentelemetry.io/otel/trace v1.36.0
-golang.org/x/crypto v0.58.0
-golang.org/x/mod v0.41.0
-golang.org/x/net v0.61.0
-golang.org/x/oauth2 v0.35.0
-golang.org/x/sync v0.24.0
-golang.org/x/sys v0.49.0
-golang.org/x/term v0.47.0
-golang.org/x/text v0.43.0
-golang.org/x/time v0.0.0-20210723032227-1f47c861a9ac
-golang.org/x/tools v0.51.0
-google.golang.org/genproto v0.0.0-20230706204954-ccb25ca9f130
-google.golang.org/genproto/googleapis/api v0.0.0-20250825161204-c5933d9347a5
-google.golang.org/genproto/googleapis/rpc v0.0.0-20250825161204-c5933d9347a5
-google.golang.org/grpc v1.75.0
-google.golang.org/protobuf v1.36.11
-gopkg.in/yaml.v3 v3.0.1
-gotest.tools/v3 v3.0.3
-modernc.org/cc/v4 v4.29.2
-modernc.org/ccgo/v4 v4.35.0
-modernc.org/fileutil v1.4.0
-modernc.org/gc/v2 v2.6.5
-modernc.org/gc/v3 v3.1.5
-modernc.org/goabi0 v0.2.0
-modernc.org/libc v1.75.6
-modernc.org/mathutil v1.7.1
-modernc.org/memory v1.12.1
-modernc.org/opt v0.2.0
-modernc.org/sortutil v1.2.1
-modernc.org/sqlite v1.58.0
-modernc.org/strutil v1.2.1
-modernc.org/token v1.1.0
-rsc.io/qr v0.2.0
-```
+Если вы проверяете конкретный сервер, начните с `dpkg --print-architecture`. Затем найдите имя установленного пакета в [реестре сборки](../licenses/INVENTORY.json). Для каждого исполняемого файла там есть путь, версия Go и SHA-256. По имени модуля можно узнать, в какие файлы он попал.
+
+Для Debian amd64, arm64 и armhf (ARMv7) мы выпускаем один и тот же набор из четырёх пакетов. Выбирайте те, которые нужны [для роли сервера](INSTALL_ROLES.md).
+
+| Пакет | Что он устанавливает |
+| --- | --- |
+| `ara` | Команду `ara` и службу `ara-agent` |
+| `ara-control` | Панель управления и её помощник для обновлений |
+| `ara-edge` | Входной узел и утилиту `ara-testpoint` для проверки связи |
+| `ara-engine` | sing-box 1.14.9, службу `ara-backbone` для резервных путей и помощник для обновлений |
+
+В 12 пакетах проверили 27 исполняемых файлов. На каждой архитектуре два пакета содержат один и тот же помощник для обновлений в разных каталогах. Поэтому у 27 файлов 24 уникальные контрольные суммы.
+
+## Где найти исходники
+
+В [выпуске 0.1.7](https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v0.1.7) есть два архива. В `ARA-VPN-0.1.7-source.tar.gz` лежат исходники ARA, инструкции и сценарии сборки. В `THIRD-PARTY-SOURCES.tar.gz` входят исходники 102 модулей, Go 1.27.5 и копия реестра.
+
+Для проверки одного модуля откройте его запись в `modules`. Поле `source_archive` указывает путь внутри второго архива, `source_zip_sha256` содержит контрольную сумму ZIP, а `binaries` перечисляет файлы, которые используют этот модуль.
+
+[Сборка из исходников](../SOURCES.md) · [Лицензии](LICENSE_REVIEW.md) · [Реестр версии 0.1.1](https://github.com/ARA-VPN-Project/ARA-VPN/blob/v0.1.1/docs/SBOM.md)
+
+## English
+
+To check a running server, run `dpkg --print-architecture` and look up its package in the [build inventory](../licenses/INVENTORY.json). Each executable has an installation path, a Go version and a SHA-256 digest. The `binaries` field for each module tells you which files include it.
+
+ARA VPN 0.1.7 ships four packages for each of Debian amd64, arm64 and armhf (ARMv7). Choose the set for [your server’s role](INSTALL_ROLES.md#english). Across the 12 packages we checked 27 executable files. On each architecture, the control and engine packages install identical copies of the update helper in different directories. This accounts for the 24 distinct digests.
+
+The [release](https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v0.1.7) includes two source archives. `ARA-VPN-0.1.7-source.tar.gz` contains the project and its build scripts. `THIRD-PARTY-SOURCES.tar.gz` contains the sources for 102 modules, Go 1.27.5 and a copy of the inventory. Find a module by its `source_archive` path, then compare the ZIP digest with `source_zip_sha256`.
+
+[Verify the release](PUBLICATION.md#english) · [Build from source](../SOURCES.md) · [Licenses](LICENSE_REVIEW.md#english)

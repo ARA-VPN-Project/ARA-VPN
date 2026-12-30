@@ -2,7 +2,7 @@
 
 [Русский](USE_CASES.md) · [Getting started](GETTING_STARTED.en.md) · [Debian packages by role](INSTALL_ROLES.md#english)
 
-Start with two questions. Which server can your phone reach reliably? Which IP address should each site see? If a single address works for everything, one server is enough. If different sites need different exits, put an entry close to your users and link it to one or more remote exits.
+Which IP address should a site see when you connect? If one address works for everything, a single server is enough. If different sites need different exits, pick an entry your phone can reach reliably on both Wi-Fi and mobile data. Then connect the exits you need.
 
 | Your situation | Start with | Check first |
 | --- | --- | --- |
@@ -35,15 +35,46 @@ Set up the exit first. Give the home computer a fixed LAN address and forward th
 
 Link the servers, select the video service preset and review its domains. Save the rules and apply them to Edge. Choose the home exit for other sites. Test both routes from outside your home network. Streaming on your phone sends data from home to you, so measure home upload speed too.
 
+## Sharing access with friends and family
+
+**Give each person a separate subscription with just the Server routing rules profile.** Say you turn on the VPN to watch a video, then open a banking app or order groceries. With the rules below, you can leave the VPN on. The video service sees the overseas exit, while Ozon, Samokat and your bank see a Russian IP address.
+
+### Set up one profile
+
+In this example, the entry server (Edge) is in Russia and is configured as the dashboard’s local entry. It has a Russian exit and a link to a second server abroad.
+
+1. Under **Routes → Unmatched traffic**, set **Default route** to **Russia**. Send only selected services abroad. If others already use this entry, check how the change will affect them first.
+2. Review rule order. The first match wins. If a broad rule sends a bank or retailer abroad, narrow the rule or add a more specific **Russia** rule above it. Include services on your carrier’s allowlist in this review.
+3. Under **Route check**, enter a domain or IP address and port, then click **Test route**. Compare a local site with the video service. This previews the rules in the dashboard. Click **Save to Control Center**, review how many subscriptions are affected, confirm and then deploy the configuration to Edge.
+4. Go to **Access → Issue a subscription**. Enter the username. Under **Configs in one subscription**, select only **Server routing rules** for your entry. Choose one connection method supported by the app. Leave fixed foreign exits and direct connections to foreign servers unchecked.
+5. Click **Create subscription**. Send the link or QR code privately. After import, check which profile appears and try both services on Wi-Fi and mobile data.
+
+<picture>
+  <source media="(max-width: 700px)" srcset="screenshots/server-rules-017-mobile.en.png">
+  <img src="screenshots/server-rules-017.en.png" width="100%" alt="One Server routing rules profile with VLESS over TCP and TLS selected">
+</picture>
+
+The example uses VLESS over TCP with TLS. If you need a backup protocol, add it to the same route. Your app may show another entry, but both will use the same rules. For a second phone belonging to the same person, create a [separate device link](DEVICE_LINKS_013.md).
+
+**If the option is unavailable**, the dashboard may require a foreign exit profile for an entry managed by another panel. To issue the rules profile alone, open the dashboard that manages this entry locally.
+
+### Why limit the choice?
+
+A fixed foreign exit handles everything sent into that tunnel. A service that works locally can then see the overseas IP even though it never needed that route.
+
+[RKS Global](https://rks.global/en/research/vpn-detection/) found that some Android apps can detect VPN use. We’re also concerned that the IP of a foreign exit could be reported for inclusion on a blocklist. [Amnezia’s investigation](https://amnezia.org/blog/hosting-issues-fall-2026-amnezia-investigation) discusses that hypothesis. We have no evidence that a specific retailer, bank or delivery service submitted our server addresses for blocking.
+
+Apps may still detect a VPN on the phone. If the carrier allows only sites on its allowlist, the entry server itself may be unreachable. To send a request directly from the phone outside the tunnel, configure `DIRECT` in the client.
+
 ## A domestic VPS as the entry
 
 ![A phone or router connects to an entry in Russia. Video and music use the Dutch exit. Other sites use the local exit.](assets/routes.en.svg)
 
-If your home network cannot accept incoming connections, put the entry on a VPS. Here are three profiles for a setup with an entry in Russia. Offer only the routes your users need.
+If your home network cannot accept incoming connections, put the entry on a VPS. The table shows three possible routes for an entry in Russia. Start with the first and offer the other two on request.
 
 | Profile name | Route | When to use it |
 | --- | --- | --- |
-| Server rules | Phone → Russia → exit selected by rule | Everyday use |
+| Server routing rules | Phone → Russia → exit selected by rule | Everyday use |
 | Netherlands via Russia | Phone → Russia → Netherlands | All traffic inside the tunnel needs the same exit |
 | Netherlands direct | Phone → Netherlands | The foreign server has a client listener and a reliable direct connection |
 
@@ -57,7 +88,7 @@ Prepare [emergency paths](EMERGENCY_PATHS.en.md) on both hosts while you have ac
 
 ## Mobile data
 
-**What would a 50 GB threshold mean?** As of 18 December 2026, Russia was [discussing a surcharge on international mobile data above 50 GB a month](https://www.kommersant.ru/doc/9183890). [The ministry’s response to RBC](https://www.rbc.ru/technology_and_media/14/12/2026/6b1fb2eb514011a35229b852) did not confirm a mandatory start on 1 January 2027. Both sources are in Russian. Check your carrier’s published terms before budgeting for any change.
+**How does your carrier count the data?** In December 2026, [Kommersant](https://www.kommersant.ru/doc/9183890) and [RBC](https://www.rbc.ru/technology_and_media/14/12/2026/6b1fb2eb514011a35229b852) covered a proposal for a monthly threshold of 50 GB of international mobile traffic in Russia. Both sources are in Russian. Check your own plan before choosing a route based on potential charges.
 
 | Entry | Your phone connects to | The international leg runs |
 | --- | --- | --- |
@@ -65,11 +96,15 @@ Prepare [emergency paths](EMERGENCY_PATHS.en.md) on both hosts while you have ac
 | VPS in Russia | The domestic VPS address | Between hosting providers |
 | Foreign server | A foreign address | From your phone to the server |
 
-A carrier that classifies traffic solely by the first server’s IP may treat the Russian entry as domestic. **There is no guarantee of an exemption.** The carrier may use other criteria. Traffic outside the tunnel and a profile connecting directly abroad follow separate routes.
+A carrier that classifies traffic by the first server’s IP may count a connection to a Russian entry as domestic. Other criteria may apply. Requests outside the tunnel and direct connections to a foreign server follow their own routes.
 
-For example, downloading a 1 GB file through two servers still delivers roughly 1 GB plus overhead to the phone. The servers also transfer the data between them. A VPS plan may meter outbound traffic or charge for usage beyond a monthly allowance. Check both plans, including your home ISP if applicable. If hosting terms change, review profile caps before the next billing cycle.
+**Take a 1 GB download.** The phone receives about 1 GB plus overhead. With two servers, the file also travels between them. Check how both hosts bill outbound traffic. If your entry runs at home, include your home ISP’s terms.
 
-**Check actual usage.** Record the counters from your carrier and host. On mobile data, download a small uncached file through the domestic entry. Allow time for billing statistics to update, then compare the results with device usage in ARA. An aggregate counter alone cannot tell you which category the carrier used. Follow your plan terms and [ARA releases](https://github.com/ARA-VPN-Project/ARA-VPN/releases). Your provider determines the bill.
+1. Record your carrier’s and hosting provider’s usage figures. In ARA, open the device’s usage history.
+2. Turn off Wi-Fi. Connect through the domestic entry and download a small file that the phone hasn’t cached.
+3. Give both providers time to update their figures and compare all three readings. If the carrier shows only a total, you can’t tell which category it used.
+
+If the price of traffic between the servers changes, review the profile limits before your next billing cycle. [ARA releases](https://github.com/ARA-VPN-Project/ARA-VPN/releases).
 
 ## Backup links and multiple exits
 

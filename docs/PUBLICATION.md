@@ -2,7 +2,7 @@
 
 [English](#english) · [Файлы выпуска](https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v0.1.7)
 
-[ARA VPN 0.1.7](https://github.com/ARA-VPN-Project/ARA-VPN) обновляет пакеты `ara`, `ara-control`, `ara-edge` и `ara-engine`. Версия одинакова для Debian amd64, arm64 и armhf (ARMv7). Определите архитектуру системы командой `dpkg --print-architecture`.
+Начните с команды `dpkg --print-architecture`. Она покажет, какие пакеты подойдут для вашего сервера. Выпуск [ARA VPN 0.1.7](https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v0.1.7) доступен для Debian amd64, arm64 и armhf (ARMv7). [Состав пакетов](SBOM.md) и [лицензии компонентов](LICENSE_REVIEW.md) можно проверить до установки.
 
 ## Проверка до запуска
 
@@ -32,14 +32,14 @@ sha256sum -c RELEASE-SHA256SUMS
 
 ## Подготовка к публикации
 
-- Проверьте родительский коммит и подпись тега. Соберите публичное дерево из проверенного перечня исходников. Исключите локальное состояние, журналы, резервные копии и ключи доступа.
-- Проверьте `python3 release/check-licenses.py --dist dist/v0.1.7`. Вместе с пакетами предоставьте `ARA-VPN-0.1.7-source.tar.gz`, `THIRD-PARTY-SOURCES.tar.gz`, установщики, контрольные суммы и подпись.
+- Сверьте номер выпуска в `VERSION`, установщике, профиле организации, обоих README, руководствах, `third_party.lock.json` и [реестре сборки](../licenses/INVENTORY.json). Убедитесь, что для всех трёх архитектур указаны правильные контрольные суммы. Проверьте родительский коммит и подпись тега.
+- Соберите исходники из проверенного списка файлов. Исключите локальное состояние, журналы, резервные копии и ключи доступа. Выполните `python3 release/check-licenses.py --dist dist/v0.1.7`. Вместе с пакетами опубликуйте `ARA-VPN-0.1.7-source.tar.gz`, `THIRD-PARTY-SOURCES.tar.gz`, установщики, контрольные суммы и подпись.
 - Сохраните подписанные файлы выпуска без изменений. Для канала подготовьте три документа TUF по [инструкции издателя](UPDATE_CHANNEL.md). Проверьте отказ при повреждении пакета, постороннем ключе, просроченной подписи и откате.
-- После публикации проверьте анонимную загрузку и установку на чистой Debian amd64.
+- Откройте страницу организации и репозиторий без авторизации. Проверьте ссылки на последний выпуск и канал обновлений. Скачайте пакеты и проверьте установку на чистой Debian amd64.
 
 ## Повторная проверка трёх сборок
 
-На изолированной Debian amd64 установите QEMU user-mode с командами `qemu-arm` и `qemu-aarch64`. Нужны также Python 3, OpenSSL, dpkg и доступ к локальному сетевому интерфейсу. После проверки подписи запустите от обычного пользователя из каталога исходников соответствующей версии.
+Для проверки всех сборок на одном стенде используйте изолированный сервер Debian amd64 или arm64 с Python 3, OpenSSL, dpkg и доступом к интерфейсу loopback. Установите QEMU user-mode для двух остальных архитектур. На amd64 понадобятся `qemu-arm` и `qemu-aarch64`, на arm64 нужны `qemu-arm` и `qemu-x86_64`. После проверки подписи запустите тест от обычного пользователя из каталога исходников соответствующей версии.
 
 ```sh
 python3 tests/transport/release_arch.py dist/v0.1.7
@@ -74,6 +74,11 @@ For an [existing server](RELEASE_0.1.7.en.md), keep a consistent backup and the 
 
 ### Preparing and testing a release
 
-Check the parent commit and tag signature. Include only reviewed sources. Exclude local state, credentials, logs and backups. Run `python3 release/check-licenses.py --dist dist/v0.1.7`. Include the source archive, third-party sources, installers, checksums and signature. Keep the signed files intact. Test rejection of corrupt packages, untrusted keys, expired metadata and older versions. Verify anonymous download and installation on a fresh Debian amd64 system after publication.
+1. Check the parent commit and tag signature. Compare `VERSION` with the installer, the organization profile, both READMEs, the guides, `third_party.lock.json` and the [binary inventory](SBOM.md#english). Verify the engine hashes for all three architectures.
+2. Export only reviewed files. Exclude local state, credentials, logs and backups. Run `python3 release/check-licenses.py --dist dist/v0.1.7`. Publish the project and third-party sources alongside installers, checksums and the signature.
+3. Keep the signed files intact. Test rejection of corrupt packages, untrusted keys, expired metadata and older versions.
+4. Open the organization and project pages while signed out. Check the latest release and update links. Download the files and test installation on a fresh Debian amd64 system.
 
-For the three architecture checks use an isolated Debian amd64 host with Python 3, OpenSSL, dpkg, loopback and QEMU user-mode tools `qemu-arm` and `qemu-aarch64`. Run `python3 tests/transport/release_arch.py dist/v0.1.7` as a regular user from the matching source tree. It extracts packages to a temporary directory, checks versions, architectures and hashes, and tests transfers and usage accounting. The separate `ingress_next.py` test also exercises the Xray client.
+On an isolated Debian amd64 or arm64 host, install Python 3, OpenSSL, dpkg and QEMU user-mode for the other two architectures. On amd64 you’ll need `qemu-arm` and `qemu-aarch64`. On arm64 use `qemu-arm` and `qemu-x86_64`. Make sure loopback is available.
+
+Run `python3 tests/transport/release_arch.py dist/v0.1.7` as a regular user from the matching source tree. It extracts packages to a temporary directory, checks versions, architectures and hashes, and tests transfers and usage accounting. The separate `ingress_next.py` test also exercises the Xray client.

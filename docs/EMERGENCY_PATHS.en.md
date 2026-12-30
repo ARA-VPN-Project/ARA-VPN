@@ -4,7 +4,9 @@
 
 > Available in ARA VPN 0.1.7. Upgrade both hosts before enabling the feature. [Upgrade and recovery](RELEASE_0.1.7.en.md).
 
-As long as an eligible ARA transport can reach the exit, traffic takes its usual path. Two encrypted tunnels exchange probes in the background. If TCP, UDP and even public SSH all stop working between the servers, the local services can switch paths on their own.
+The exit still answers ping, but websites stop loading and SSH times out. At that point it can be hard to configure a backup from the far end. Set up both tunnels while the ordinary link is working.
+
+In `auto` mode, the entry (Edge) uses the ordinary network while at least one allowed ARA transport can reach the exit. Both tunnels exchange probes in the background. If all those transports fail, the two hosts can switch paths on their own.
 
 ```text
 Client ── Edge ──┬── standard network ─────────┬── Exit
@@ -12,7 +14,7 @@ Client ── Edge ──┬── standard network ─────────�
                  └── WireGuard over GRE ──────┘
 ```
 
-Only the route to selected ports on the same exit changes. Subscriber credentials, subscription URLs, client protocols, quotas and country policies stay in place. Some sessions may need to reconnect.
+Only traffic to the selected exit ports changes paths. Users keep their keys, subscription URLs, connection protocol and limits. Country selection rules stay in force. Some sessions may reconnect during the switch.
 
 ## Prerequisites
 

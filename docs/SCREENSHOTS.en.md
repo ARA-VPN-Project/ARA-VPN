@@ -12,6 +12,12 @@ The dashboard separates the transport used for a request from the network path i
 
 [Full desktop view of the settings](screenshots/paths-settings-017.en.png) · [Phone layout](screenshots/paths-mobile-017.en.png) · [Set up a pair](EMERGENCY_PATHS.en.md)
 
+## A single configuration for a friend
+
+This entry supports six connection methods. The owner selected just one and enabled only **Server routing rules**. Once the subscription is imported, the user can switch apps without having to pick a country each time.
+
+[Desktop](screenshots/server-rules-017.en.png) · [Phone](screenshots/server-rules-017-mobile.en.png) · [Step-by-step guide](USE_CASES.en.md#sharing-access-with-friends-and-family)
+
 ## Which link carried the traffic in 0.1.3?
 
 The next two desktop views use a 1440 × 960 window. The phone view is 390 pixels wide. These examples use the Russian interface.

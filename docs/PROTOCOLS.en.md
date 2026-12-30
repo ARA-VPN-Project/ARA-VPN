@@ -2,13 +2,14 @@
 
 [Русский](PROTOCOLS.md) · [First installation](GETTING_STARTED.en.md) · [Network diagram](assets/hero.en.svg)
 
-Your phone can connect to Edge using VLESS over WebSocket while Edge sends traffic to the exit over Hysteria2. If the link between the two servers fails, Edge can switch to another transport for the same exit. The phone keeps its subscription link.
+Your phone can reach the entry over VLESS with WebSocket while the two servers use Hysteria2. If UDP stops working between the servers, Edge can try Trojan over TCP. The phone keeps using the same profile and subscription link.
 
 | Connection | Options | Where to configure it |
 | --- | --- | --- |
 | Device to Edge | VLESS over TCP or WebSocket with TLS, VLESS REALITY, Trojan, Hysteria2 or AnyTLS | [Client listeners](INGRESS_CLI.md#english) and [subscription profiles](SUBSCRIPTIONS_NEXT.md#client-transport-variants) |
 | Edge to exit | VLESS or Trojan over TCP, WebSocket or gRPC with TLS. VLESS REALITY with optional Vision. AnyTLS over TCP or Hysteria2 over UDP | [Server links](TRANSIT_NEXT.md#english) |
-| A separate tunnel between hosts | OpenVPN or WireGuard | Install the system packages and provision the keys separately. These tunnels stay outside the mobile subscription |
+| [Emergency paths to the same exit](EMERGENCY_PATHS.en.md) | WireGuard over IPIP and WireGuard over GRE | Prepare both paths on the entry and the exit. They stay outside the mobile subscription |
+| Separate system tunnel | OpenVPN or WireGuard | Provision the system packages and keys separately. For automatic switching between IPIP and GRE, use the emergency paths above |
 
 ## Connect a phone
 
@@ -18,10 +19,14 @@ Keep at least one VLESS option for the bundled ARA client. A profile offering on
 
 ## Test a backup link
 
-Set up [two links to the same exit](TRANSIT_NEXT.md#ordered-transport-alternatives), for example Hysteria2 over UDP and Trojan over TCP. Check the exit IP, DNS, a TCP request and a UDP transfer. On a test network, take the primary link offline and open a new connection. Check which link Edge chose and whether the usage counter advanced. Bring the primary link back and verify the [selection order](FAILOVER_NEXT.md#english).
+Set up [two links to the same exit](TRANSIT_NEXT.md#ordered-transport-alternatives), for example Hysteria2 over UDP and Trojan over TCP.
 
-Both links need the same exit server to be online. For a server outage, add a second exit or block traffic that must stay on the original route.
+1. Record your exit IP. Check DNS, a TCP request and a UDP transfer.
+2. On a test network, take the primary link offline. Start a new connection and download a file. Check the exit address, the active link and the subscription’s usage counter.
+3. Bring the primary link back and verify the [selection order](FAILOVER_NEXT.md#english) on a new connection.
+
+Both links lead to the same server. If it goes offline, you’ll need a second exit to keep traffic flowing. If a service must stay in the same country, block its connections when the assigned exit fails.
 
 ## When all transports fail
 
-Transport priority and [emergency paths](EMERGENCY_PATHS.en.md) are separate settings. The first chooses a protocol. The second keeps the same exit reachable over a different network path. An outage of the server itself requires a second exit.
+Suppose the exit answers ping but both TCP and UDP time out. If you’ve [prepared emergency paths](EMERGENCY_PATHS.en.md), ARA can carry the same protocols to the same server through IPIP or GRE. In **Overview**, check both the active protocol and the network path it takes.

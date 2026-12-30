@@ -1,10 +1,10 @@
 # Обновление после долгого перерыва
 
-Если узел несколько недель был выключен, скачайте свежий ZIP для нужной версии. Внутри лежат те же пакеты Debian, что в выпуске на GitHub. Издатель заново подписывает метку времени. Клиент проверяет подписи, время, версию, размер и контрольную сумму каждого нужного пакета.
+Сервер простоял месяц, а `ara update check` отклоняет сохранённый ZIP. Обычно достаточно скачать свежий архив той же версии. Внутри вы найдёте те же пакеты Debian с новой меткой времени. Перед установкой ARA проверит подписи, срок действия, версию, размер и контрольную сумму каждого нужного пакета.
 
 [Страница загрузки](https://ara-vpn-project.github.io/ARA-VPN/) · [English](#english)
 
-**На работающем узле ничего не нужно переустанавливать каждые сутки.** Метку времени проверяет программа обновления. Если сохранённый ZIP устарел, снова скачайте архив из канала. Статический файл на странице выпуска GitHub сохраняет исходную метку.
+**Установленная ARA продолжает работать, когда у ZIP истекает срок действия.** Ежедневно обновлять сервер не требуется. Для следующей установки берите архив по ссылке из таблицы. В GitHub Releases хранится исходный ZIP с меткой времени на день выпуска.
 
 ## Выберите версию
 
@@ -16,7 +16,7 @@
 | Перейти на 0.1.6 | [ARA-VPN-0.1.6.zip](https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.6.zip) |
 | Перейти на 0.1.7 | [ARA-VPN-0.1.7.zip](https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.7.zip) |
 
-Для планового обслуживания укажите конкретную версию. Адрес stable.zip переходит на следующий выпуск при публикации. Если узел уже обновлён, повторять установку из-за новой метки времени не нужно. Переход на более старый выпуск блокируется.
+Для запланированного обновления используйте ссылку с номером версии. Адрес `stable.zip` всегда указывает на последний стабильный выпуск и может измениться между проверкой и установкой. После успешного обновления на 0.1.7 клиент отклонит попытку установить более раннюю версию через этот канал.
 
 На узле с командой `ara` проверьте доступность и выбранную версию без установки.
 
@@ -33,7 +33,7 @@ sudo ara update apply --url "$url" --install
 
 В версиях до 0.1.5 при отсутствии `/etc/ara/update-root.keys` добавьте к обеим командам `--trusted-root /путь/к/update-root.keys`. Получите открытый ключ из [проверенного выпуска](PUBLICATION.md). SHA-256 исходного файла для 0.1.4 и 0.1.5 равен `68fb8d67e83cb6246484cc9db113dad7f566f932b5ad475640080c642131eb22`. Сохраните локальный ключ, если он уже настроен. В 0.1.5 поставляемый с CLI ключ используется только при отсутствии локального файла и явного пути.
 
-Узлы с одним `ara-engine` обновляются из проверенного пакета Debian. На установках с нестандартными именами служб отдельно проверьте перезапуск фактических служб. Для автономной установки используйте [подписанные контрольные суммы и пакеты GitHub Releases](PUBLICATION.md). Эти суммы относятся к исходным файлам выпуска. Обновляемый ZIP имеет свой состав метаданных и проверяется через TUF.
+Если на выходе установлен только `ara-engine`, возьмите [проверенный пакет Debian](PUBLICATION.md). Это также способ обновиться без доступа к каналу. Контрольные суммы GitHub Releases относятся к исходным файлам выпуска. У свежего ZIP изменяется метка времени, поэтому его проверяйте командой `ara update check`. Если вы дали службам собственные имена, отдельно убедитесь, что после установки запущены новые программы.
 
 ## Как устроен канал
 
@@ -57,4 +57,18 @@ sudo ara update apply --url "$url" --install
 
 [Download page](https://ara-vpn-project.github.io/ARA-VPN/#en) · [Upgrade to 0.1.7 and recover a node](RELEASE_0.1.7.en.md) · [Versioned 0.1.7 ZIP](https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.7.zip)
 
-Choose a versioned HTTPS ZIP from the table for a maintenance window. Use `stable.zip` to discover the latest version. Check first, back up your installation, then apply the same versioned URL. Clients before 0.1.5 need a trusted root file from a verified release. A local override always takes priority. Engine-only nodes use verified Debian packages. Every six hours a scheduled job checks every package and refreshes the 24-hour timestamp. The exact start time can vary. The original ZIP on GitHub Releases keeps its original timestamp. If it expires, download a fresh ZIP from the update channel. Installed nodes keep running without a daily update. Offline snapshot approval lasts 180 days. A failed or expired check must stop the update. Keep the existing installation and use the signed Debian files if the channel is unavailable.
+**You can leave an installed server running.** The 24-hour timestamp applies when you install from a ZIP. If a copy you saved last month has expired, download a fresh ZIP for the same release. The packages stay the same.
+
+### Which download should I use?
+
+- To see the latest stable version, check [stable.zip](https://ara-vpn-project.github.io/ARA-VPN/stable.zip). Its target changes with each release.
+- To upgrade during a maintenance window, use the same [versioned URL](https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.7.zip) for the check and the installation. Follow the [backup and recovery steps](RELEASE_0.1.7.en.md).
+- If a host runs only `ara-engine`, use a [verified Debian package](PUBLICATION.md#english). This is also an option if the update channel is unavailable.
+
+The original ZIP on GitHub Releases retains its original timestamp. Its file digest can differ from a fresh ZIP on the download page. Verify the fresh ZIP with `ara update check`. Clients older than 0.1.5 need a trusted root file from a verified release. Keep your local override if you have one.
+
+### How long do the signatures last?
+
+[GitHub Actions](https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/channel.yml) is scheduled to check all 12 packages and renew the timestamp every six hours. Runs can start late. The job holds a separate key that signs timestamps only. The publisher signs the snapshot and package list offline for 180 days and the root for 365 days. The job logs a warning when fewer than 30 days remain on the snapshot.
+
+If verification fails, keep the current installation. Check the server clock and the latest workflow run. Keep signature, time and TLS checks enabled.

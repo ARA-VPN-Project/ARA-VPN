@@ -4,7 +4,7 @@
 </picture>
 
 <h1 align="center">ARA VPN</h1>
-<p align="center"><strong>Run your own VPN to reach blocked services</strong><br>One subscription for your phone and router. A separate route for each service.</p>
+<p align="center"><strong>Run your own VPN to reach blocked services</strong><br>Choose which sites use a different exit. Apply the same rules to your phone and home router.</p>
 
 <p align="center">
 <a href="docs/RELEASE_NOTES_0.1.7.md#english"><img alt="ARA VPN release 0.1.7" src="https://img.shields.io/badge/release-v0.1.7-2563eb?style=flat-square"></a>
@@ -16,19 +16,19 @@
 <a href="docs/RELEASE_0.1.7.en.md"><img alt="Debian arm64" src="https://img.shields.io/badge/ARM64-arm64-136e68?style=flat-square"></a>
 </p>
 
-<p align="center"><a href="#install">Install</a> · <a href="docs/USE_CASES.en.md">Use cases</a> · <a href="#mobile-data-and-the-50-gb-proposal">Mobile data</a> · <a href="#inside-the-dashboard">Screenshots</a> · <a href="docs/RELEASE_0.1.7.en.md">Upgrade</a> · <a href="README.md">Русский</a></p>
+<p align="center"><a href="#install">Install</a> · <a href="docs/USE_CASES.en.md">Use cases</a> · <a href="#mobile-data-and-the-50-gb-proposal">Mobile data</a> · <a href="#inside-the-dashboard">Screenshots</a> · <a href="docs/RELEASE_0.1.7.en.md">Upgrade</a> · <a href="https://ara-vpn-project.github.io/ARA-VPN/#en">Downloads</a> · <a href="README.md">Русский</a></p>
 
-Start a video on your phone during your commute and finish it on your TV at home. Both devices can reach the video service through a server in the Netherlands. If you route local traffic through an exit at home, local sites see your home IP. If you use a VPS for that exit, they see the server’s IP. When the video service adds a domain, update the rule once on the server. Everyone keeps the same subscription link.
+**ARA VPN** brings your servers together in one dashboard. You can stream video through a server in the Netherlands while local sites see your home IP address. A single subscription covers your phone and home router.
 
-**ARA VPN** brings entry points, exits and subscriptions into one dashboard. You run the servers and decide where each route begins, which services use a remote exit and what happens when a link fails.
+When your streaming service adds a domain, edit the rule in the dashboard and apply it to the entry server. It applies to the TV on your home network and your phone on the road. Both devices keep their existing subscription link.
 
 ## How traffic reaches a site
 
-**1. Device → entry in Russia.** The user chooses a profile from the subscription. Here the phone connects using VLESS over TCP with TLS. Other enabled options, such as Hysteria2, are available in the app.
+**1. Your phone connects to the entry server.** In the diagram, the entry is in Russia and the phone uses VLESS over TCP with TLS. You can offer other options, such as Hysteria2, in the same subscription.
 
-**2. Entry → website.** With the Server rules profile, Edge checks each destination against your rules. In this example, video and music use the exit in the Netherlands. Other sites see a Russian IP address.
+**2. The entry server picks a route.** With the **Server routing rules** profile, the entry server (Edge) checks the destination of each new connection. In this example, music and video use an exit in the Netherlands. Other sites see a Russian IP address.
 
-**3. Entry → remote exit.** The servers share three links. Edge selects one for new connections. The primary in this example is Hysteria2 over UDP. If it fails, Trojan is next, then AnyTLS, both over TCP. You set the order independently of the protocol on the phone.
+**3. Edge uses one of three links to the exit.** Here it tries Hysteria2 over UDP first, then Trojan and AnyTLS over TCP. You set the order. The phone keeps using VLESS even when the link between the two servers changes.
 
 [Full diagram](docs/assets/hero.en.svg) · [Phone layout](docs/assets/hero-mobile.en.svg) · [Protocols by link](docs/PROTOCOLS.en.md)
 
@@ -41,15 +41,19 @@ Start a video on your phone during your commute and finish it on your TV at home
 
 ## Mobile data and the 50 GB proposal
 
-With an entry in Russia, your phone connects to a Russian address. The entry server makes a separate connection abroad for selected destinations. A direct profile connects your phone to the foreign server instead.
+**What does a carrier see if your entry is in Russia?** Your phone opens a connection to a Russian IP address. For the sites you select, the entry server opens a separate connection to the exit abroad.
 
-A carrier that classifies traffic solely by the first server’s IP address may count the first leg as domestic. **The transfer still uses mobile data.** Your carrier defines the billing rules. Your home ISP and VPS provider may also have separate caps.
+**The transfer still uses mobile data.** Download a 1 GB file and your phone receives roughly 1 GB plus overhead. Your carrier decides how to classify that traffic. Your hosting providers may also meter the transfer between servers.
 
-As of 18 December 2026, [the proposed 50 GB monthly threshold](https://www.kommersant.ru/doc/9183890) was still under discussion in Russia. [The ministry’s response to RBC](https://www.rbc.ru/technology_and_media/14/12/2026/6b1fb2eb514011a35229b852) did not confirm a mandatory start on 1 January 2027. [Compare routes and check your plan](docs/USE_CASES.en.md#mobile-data).
+In December 2026, [Kommersant](https://www.kommersant.ru/doc/9183890) and [RBC](https://www.rbc.ru/technology_and_media/14/12/2026/6b1fb2eb514011a35229b852) reported on a proposed 50 GB monthly threshold for international mobile traffic in Russia. Your own plan determines what you pay. [Compare your carrier’s usage figures with your host’s](docs/USE_CASES.en.md#mobile-data).
 
 ## One link, several profiles
 
-Offer **Server rules** for everyday use and **Via the Netherlands** for all traffic that enters the tunnel. Set a lower speed or data cap on the second profile. The user’s overall allowance applies to both.
+**For friends and family, we recommend a separate subscription for each person with just the Server routing rules profile.** In this example, Russia is the default exit. Only selected services go abroad. Someone watching a video can open a banking app, Ozon or Samokat without switching VPN profiles.
+
+This exposes the overseas exit IP to fewer services. [One hypothesis](https://amnezia.org/blog/hosting-issues-fall-2026-amnezia-investigation) is that these addresses may be reported for blocking. We have no evidence that any particular company submits them. [Set up a single profile and review the evidence](docs/USE_CASES.en.md#sharing-access-with-friends-and-family).
+
+Offer **Via the Netherlands** separately to people who need the same exit for everything in the tunnel. It can have its own speed and data limits. The account’s overall allowance applies to every profile.
 
 Choose the protocols enabled on your entry that the client app supports. Options include VLESS over TCP or WebSocket with TLS, VLESS REALITY, Trojan, Hysteria2 and AnyTLS.
 
@@ -57,18 +61,18 @@ Choose the protocols enabled on your entry that the client app supports. Options
 
 ## When the exit answers ping but sites stop loading
 
-A phone may still reach your entry while the entry has lost its path to the exit. In **Overview**, check which protocol is carrying traffic and which route it takes.
+Start with **Overview**. Your phone may still reach the entry even if the entry has lost its connection to the exit. Each exit card shows the active protocol, the current route and the round-trip time for each path.
 
-**If one protocol fails**, Edge can try the next one. Configure [more than one transport](docs/TRANSIT_NEXT.md#english) on each link. Include both TCP and UDP where possible and test them on your own servers.
+**If one protocol fails**, Edge can try [the next one in your list](docs/TRANSIT_NEXT.md#ordered-transport-alternatives). Include both TCP and UDP where possible. Measure throughput and latency between your servers before choosing a primary link.
 
-**If all eligible transports fail**, an optional [emergency path](docs/EMERGENCY_PATHS.en.md) can carry those same connections over WireGuard through IPIP or GRE. In automatic mode, the ordinary network has priority. The standby paths stay ready. ARA checks for recovery before moving back. Your users keep their subscription links. Some sessions may reconnect.
+**If all eligible links fail**, ARA can use [two standby paths](docs/EMERGENCY_PATHS.en.md) with WireGuard over IPIP or GRE. In automatic mode it checks both paths while ordinary traffic flows. Once the ordinary route is stable again, ARA tries to switch back. Some sessions may reconnect. Subscription links stay the same.
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/screenshots/paths-mobile-017.en.png">
   <img src="docs/screenshots/paths-017.en.png" width="100%" alt="Demo exit with Trojan active, Hysteria2 and VLESS available, and two standby paths ready">
 </picture>
 
-Both servers must support the selected IP protocols. If the exit server goes offline, you need a second exit or a rule that stops those connections. You choose whether traffic may change countries.
+Both paths depend on network support for the selected IP protocols and lead to the same exit. If that server goes offline, you’ll need a second exit. For sites that must stay in one country, you can block connections when their assigned exit fails.
 
 ## Install
 
@@ -99,15 +103,15 @@ Inspect the downloaded script first. Keep `--check` to preview the plan.
 
 ## Upgrade an existing server
 
-**0.1.7** adds optional emergency paths and improves Hysteria2 transfers when a route changes to a smaller MTU. To use the new Hysteria2 settings on an existing link, regenerate the transport configuration for both ends. Installing packages preserves your existing files.
+**Version 0.1.7** adds two optional standby paths to the same exit. It also fixes a Hysteria2 transfer stall when switching to a route with a smaller MTU. The installer preserves existing settings. To apply the fix to an existing link, [regenerate the Hysteria2 configuration at both ends](docs/EMERGENCY_PATHS.en.md#checking-hysteria2-after-a-route-change).
 
-Back up the database, keys and configuration. Allow for a brief interruption. Upgrade one server at a time, starting with the exit. Test an existing subscription before moving on.
+Back up your database, keys and configuration. Allow for a brief interruption. Upgrade one exit at a time, then the entry. After each step, open a site with an existing subscription and check the exit address.
 
-[Upgrade and recovery](docs/RELEASE_0.1.7.en.md) · [Signed update channel](docs/UPDATE_CHANNEL.md#english) · [Release verification](docs/PUBLICATION.md#english)
+[Upgrade and recovery](docs/RELEASE_0.1.7.en.md) · [Download a fresh ZIP](https://ara-vpn-project.github.io/ARA-VPN/#en) · [ZIP expiry](docs/UPDATE_CHANNEL.md#english) · [Verify the release](docs/PUBLICATION.md#english)
 
 ## Inside the dashboard
 
-Compare traffic peaks with latency and check which link carried traffic at the time. The screenshots use a sample network and show the Russian interface.
+Check the traffic and latency charts side by side to see whether a slowdown coincided with a traffic spike. The gallery shows a sample network. Some screenshots use the Russian interface.
 
 ![Traffic and latency by node](docs/screenshots/overview-013.png)
 
@@ -122,7 +126,7 @@ Compare traffic peaks with latency and check which link carried traffic at the t
 
 ## License and feedback
 
-ARA VPN is licensed under [AGPL-3.0-or-later](LICENSE). sing-box and other components have their own terms. [Notices](NOTICE) · [Dependency sources](SOURCES.md)
+ARA VPN is licensed under [AGPL-3.0-or-later](LICENSE). See the [license guide](docs/LICENSE_REVIEW.md#english) for sing-box and third-party components. [Package contents](docs/SBOM.md#english) · [Source archives](SOURCES.md) · [Notices](NOTICE)
 
 When [reporting an issue](https://github.com/ARA-VPN-Project/ARA-VPN/issues), include your ARA and client versions, network type and the step that failed. Remove dashboard URLs, keys, QR codes and subscription links.
 

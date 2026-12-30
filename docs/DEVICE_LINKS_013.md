@@ -2,7 +2,7 @@
 
 ## Русский
 
-В карточке подписки выберите **Добавить устройство** и задайте имя. У нового телефона появятся отдельный ключ VPN и ссылка. Передайте ссылку или QR владельцу приватно.
+Если у человека два телефона, дайте каждому свою ссылку. Тогда потерянный телефон можно отключить отдельно. В карточке подписки выберите **Добавить устройство**, задайте имя и передайте владельцу новую ссылку или QR-код в личном сообщении. Для другого человека [создайте отдельную подписку](USE_CASES.md#как-дать-доступ-близким).
 
 **Ссылка устройства** повторно открывает ту же ссылку. Смена формата QR сохраняет её ключ. Для устройства без собственной ссылки первое открытие создаёт её. Если панель хранит только хеш, например после обновления с 0.1.2, она предложит перевыпуск. Отмена сохраняет все действующие ссылки.
 
@@ -12,7 +12,7 @@
 
 ## English
 
-In the subscription card, select **Add device** and enter a name. The new phone gets its own VPN credential and subscription URL. Share the URL or QR privately with its owner.
+Give each phone its own link so you can revoke a lost device separately. In the subscription card, select **Add device**, enter a name and send the new link or QR code privately to the owner. For another person, [issue a separate subscription](USE_CASES.en.md#sharing-access-with-friends-and-family).
 
 **Device link** reopens the same URL. Switching QR format keeps its token. Opening a device that has never had a URL creates its first one. A panel holding only hashes, as after a 0.1.2 upgrade, prompts before reissuing. Cancel to leave all existing URLs valid.
 

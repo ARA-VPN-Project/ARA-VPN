@@ -2,13 +2,13 @@
 
 [Русский](RELEASE_0.1.7.md) · [Update channel](UPDATE_CHANNEL.md#english) · [New installation](GETTING_STARTED.en.md)
 
-**Plan for a brief interruption.** The upgrade restarts running services when Debian replaces their executables. Upgrade one exit at a time. Test traffic through that exit before moving to the next server. Upgrade Edge last.
+**Upgrade one exit and test it with an existing subscription.** If the site loads and sees the expected IP address, move on to the next exit. Upgrade the entry server (Edge) last. Allow for a brief interruption when services restart.
 
 ## What changes on this server
 
-- An ordinary upgrade keeps your links, user keys and subscription URLs. The new `ara-backbone` executable and systemd template ship in `ara-engine`. No emergency pair starts until an administrator prepares it on both hosts.
-- If the hosts already use emergency paths, record their current settings, configuration, local keys and enabled instances. A package upgrade can temporarily interrupt even a private SSH session that runs through this pair. Have an independent console or a tested local rollback ready.
-- On an existing Hysteria2 link, installing the new executable leaves the old transport files in place. Follow the [two-sided checklist](EMERGENCY_PATHS.en.md) to adopt the new QUIC settings. Do not rotate credentials or change the exit address as part of this upgrade.
+- Existing links, user keys and subscription URLs stay in place. The `ara-engine` package now includes `ara-backbone` and a systemd service template. You can enable the standby paths later, once both hosts are ready.
+- If you already manage the exit over a standby path, your SSH session may drop during the upgrade. Record the pair settings and active service names, then save the configuration and local keys. Check that you can use an independent console or a tested local rollback.
+- The installer keeps existing Hysteria2 transport files. To apply the QUIC fix, [regenerate the files on both servers](EMERGENCY_PATHS.en.md#checking-hysteria2-after-a-route-change). Keep the current user credentials and exit address.
 
 ## Before you start
 

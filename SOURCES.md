@@ -14,7 +14,7 @@ alongside the binaries, at no extra charge:
 - Any additional non-Go source archives listed in `licenses/NATIVE-SOURCES.json`.
   Go module archives containing prebuilt native libraries alone are not their
   corresponding source.
-- `RELEASE-SHA256SUMS`: checksums for all published assets.
+- `RELEASE-SHA256SUMS` and `RELEASE-SHA256SUMS.sig` provide the signed list of file digests. [Verify the release](docs/PUBLICATION.md#english) before using any archive.
 
 `licenses/INVENTORY.json` records the union of embedded Go build information in
 all release Debian binaries, exact module versions, h1 checksums, SHA-256 hashes
@@ -23,10 +23,19 @@ the historical hand-maintained dependency list. Source ZIPs use Go's standard
 module format and are verified against the embedded h1 values where present.
 Build the pinned engine from its Go module using Go 1.27.5 on the build
 machine. Run `GOOS=linux GOARCH=amd64 sh release/engine/build.sh "$PWD/sing-box"`.
-For arm64 use GOARCH=arm64. For armhf use GOARCH=arm GOARM=7. Check the engine hash for your architecture in licenses/INVENTORY.json. For amd64 also check its SHA-256 against `transport_engine_lock.selected_engine.sha256_binary`
-in third_party.lock.json. The Debian and Docker builds take this binary digest
-as ARA_SINGBOX_SHA256. This build uses its own dependency lock for security
-updates and excludes the upstream precompiled Chromium network stack.
+For arm64 use `GOARCH=arm64`. For armhf use `GOARCH=arm GOARM=7`.
+
+Compare the SHA-256 digest of `sing-box` with the entry for your Debian
+architecture in [the release inventory](licenses/INVENTORY.json).
+On the main branch, [third_party.lock.json](third_party.lock.json) also lists
+all three digests under `transport_engine_lock.selected_engine.sha256_by_debian_arch`.
+The original 0.1.7 source archive has only the amd64 digest in that lock file.
+Its [inventory](https://github.com/ARA-VPN-Project/ARA-VPN/blob/v0.1.7/licenses/INVENTORY.json)
+covers all three architectures.
+
+Pass the digest for your target as `ARA_SINGBOX_SHA256` to the Debian or
+Docker build. The engine has its own dependency lock and builds without
+the upstream precompiled Chromium network stack.
 The local engine module pins the dependencies of the upstream command.
 Run the build script with its tags before running the version checks.
 

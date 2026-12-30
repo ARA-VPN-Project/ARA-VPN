@@ -1,5 +1,9 @@
 # Варианты подключения в подписке
 
+**Маршрут определяет, где трафик выйдет в интернет. Протокол определяет, как устройство подключится ко входу.** Для друзей и семьи рекомендуем [один маршрут «По правилам сервера»](USE_CASES.md#как-дать-доступ-близким) с отдельной подпиской на каждого человека. Чтобы в приложении появилась одна конфигурация, отметьте один совместимый протокол.
+
+Если нужен второй способ подключения, добавьте его к тому же маршруту. В примере ниже оба протокола используют одни и те же правила выбора выхода.
+
 ## Как выдать только Hysteria2 и AnyTLS
 
 1. Сначала обновите все входные узлы, обслуживающие эту подписку, и панель. Версия 0.1.2 не учитывает ограничения по отдельным протоколам. До обновления сохраните согласованную копию базы, ключей и настроек.
@@ -76,6 +80,8 @@ ara subscription set-profiles --id "$SUB_ID" --profiles-file profiles.json
 До запуска новой панели сохраните резервную копию состояния и согласованную копию SQLite. При открытии базы в `subscription_profiles` добавляются столбцы `transport` и `protocols`, старые строки получают `tcp` и `vless`. Перед возвратом к старому Edge выдайте вариант TCP и обновите устройства. Старые панели при редактировании или переносе подписки могут потерять выбор транспорта. Перенос между панелями проверен автоматическим тестом на двух обновлённых панелях с тестовыми данными. Фактическое соединение проверяйте отдельно.
 
 # Client transport variants
+
+The route controls where traffic exits. The protocol controls how the device reaches the entry. For friends and family, issue [one Server routing rules profile](USE_CASES.en.md#sharing-access-with-friends-and-family) per person. Select a single compatible protocol for one configuration in the app. A second protocol on the same route gives the user another way to connect while keeping the same exit rules.
 
 To add REALITY without replacing an old link, enable it under Network, wait for Edge to confirm the listener, then check both **TCP · TLS** and **REALITY** for one subscription route and refresh the original URL. The export keeps the original TCP names, positions, credentials and ports and appends the new variants. Standalone VLESS imports still work but cannot fetch updates. Keep TCP first for ARA 0.1.2. Expect reconnection during an Edge binary restart.
 

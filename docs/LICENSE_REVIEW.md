@@ -1,34 +1,21 @@
-# Лицензирование ARA VPN 0.1.1
+# Лицензии ARA VPN 0.1.7
 
-10 ноября 2026 владелец выбрал **AGPL-3.0-or-later** для собственного кода ARA.
-Полный неизменённый текст находится в корневом LICENSE. NOTICE описывает область
-действия; сторонние компоненты не перелицензируются. Коммерческое использование
-разрешено на условиях соответствующих лицензий. Правила бренда — TRADEMARKS.md.
+[English](#english) · [Состав пакетов](SBOM.md) · [Исходники выпуска](../SOURCES.md)
 
-Основной источник сведений о поставляемом коде — licenses/INVENTORY.json:
-объединение Go build information 12 исполняемых файлов из восьми Debian-пакетов
-amd64/armhf. Это 160 точных пар module/version и два toolchain. Исходные ZIP
-модулей проверены по embedded h1; main-модуль sing-box не содержит h1, поэтому
-его SHA-256 записан отдельно без ложного утверждения о подписи upstream.
+Код и документация ARA VPN выпускаются под [AGPL-3.0-or-later](../LICENSE). В [NOTICE](../NOTICE) указано, на какие материалы распространяется лицензия проекта. Условия использования названия и логотипа собраны в [правилах бренда](../TRADEMARKS.md).
 
-Движок sing-box 1.14.4 остаётся GPL-3.0-or-later. Его оригинальное уведомление
-о правах и имени сохранено, полный GPL включён отдельно. Поддержка NaiveProxy
-в upstream-сборке включает Cronet. Для этой нативной части отдельно сохранены
-исходники SagerNet/naiveproxy на commit, указанном gitlink в соответствующих
-cronet-go ревизиях, и уведомления Chromium/зависимостей. Реестр —
-licenses/NATIVE-SOURCES.json. Проверка лицензий не означает, что ARA включает
-NaiveProxy для каждого соединения или запускает браузер.
+В пакет `ara-engine` входит sing-box 1.14.9 под GPL-3.0-or-later. Мы прилагаем [уведомление авторов sing-box](../licenses/SING-BOX-LICENSE) и [полный текст GPL](../licenses/GPL-3.0.txt). В этом выпуске движок собран из исходников Go с отключённым CGO.
 
-Все upstream LICENSE/NOTICE/COPYING/COPYRIGHT/PATENTS, найденные в точных
-архивах, сохранены под licenses/third-party. Исходные архивы дополнительно
-содержат встроенные copyright-комментарии и прочие материалы авторов.
-OpenVPN и wireguard-tools устанавливаются как самостоятельные пакеты Debian;
-их бинарники не входят в восемь ARA .deb. Их документация и лицензии сохраняются
-пакетным менеджером Debian. Системные базовые слои Docker сохраняют собственные
-лицензии. Docker runtime не объявляется проверенным этим лицензионным проходом.
+Если вам нужно проверить зависимость, найдите её в [реестре сборки](../licenses/INVENTORY.json). Поле `notice_files` укажет на файлы с условиями и уведомлениями авторов именно той версии, которая вошла в сборку. Они хранятся в [каталоге сторонних компонентов](../licenses/third-party). Лицензии системных пакетов, установленных отдельно через Debian, можно найти на сервере в `/usr/share/doc/`.
 
-Публичный выпуск обязан предоставлять все source-ассеты рядом с бинарниками
-без дополнительной платы. Состав и способ восстановления — SOURCES.md.
-Настоящая публикация и проверка скачивания по финальному GitHub-адресу выполняются
-только по отдельной команде владельца. Независимая битовая воспроизводимость
-upstream native engine в этом проходе не доказана и не заявляется.
+Вместе с [пакетами 0.1.7](https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v0.1.7) опубликованы исходники проекта и зависимостей. [Порядок проверки](PUBLICATION.md) одинаков для всех трёх архитектур.
+
+## English
+
+The project’s [AGPL-3.0-or-later license](../LICENSE) covers ARA VPN code and documentation. See [NOTICE](../NOTICE) for scope and [TRADEMARKS.md](../TRADEMARKS.md) for the name and logo.
+
+The `ara-engine` package includes sing-box 1.14.9 under GPL-3.0-or-later. We ship its [upstream notice](../licenses/SING-BOX-LICENSE) and the [full GPL text](../licenses/GPL-3.0.txt). This release builds the engine from Go sources with CGO disabled.
+
+To check a dependency, find its version in the [build inventory](../licenses/INVENTORY.json) and follow its `notice_files` entries. The [release downloads](https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v0.1.7) include the corresponding source archives. For system packages installed separately by Debian, check `/usr/share/doc/` on the server.
+
+[Verify the release](PUBLICATION.md#english) · [Build inventory](SBOM.md#english) · [Historical review for 0.1.1](https://github.com/ARA-VPN-Project/ARA-VPN/blob/v0.1.1/docs/LICENSE_REVIEW.md)
