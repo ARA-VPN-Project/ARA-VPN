@@ -2,6 +2,10 @@
 
 Если узел несколько недель был выключен, скачайте свежий ZIP для нужной версии. Внутри лежат те же пакеты Debian, что в выпуске на GitHub. Издатель заново подписывает метку времени. Клиент проверяет подписи, время, версию, размер и контрольную сумму каждого нужного пакета.
 
+[Страница загрузки](https://ara-vpn-project.github.io/ARA-VPN/) · [English](#english)
+
+**На работающем узле ничего не нужно переустанавливать каждые сутки.** Метку времени проверяет программа обновления. Если сохранённый ZIP устарел, снова скачайте архив из канала. Статический файл на странице выпуска GitHub сохраняет исходную метку.
+
 ## Выберите версию
 
 | Задача | HTTPS-адрес |
@@ -35,7 +39,7 @@ sudo ara update apply --url "$url" --install
 
 - Четыре роли используют разные ключи. Открытый корневой ключ остаётся прежним. Ключи корня, списка пакетов, снимка и подписи манифеста выпуска хранятся вне GitHub.
 - Издатель подписывает список пакетов и снимок на 180 дней, корень на 365 дней. Для каждого нового поколения зарезервированы 10 000 номеров меток времени. Счётчик совместим с 32-битными клиентами.
-- [Задание GitHub Actions](https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/channel.yml) запускается каждые шесть часов и при обновлении утверждённого набора. Ему доступен только отдельный ключ метки времени. Метка действует до суток в пределах срока снимка. Задание заново сверяет все 12 пакетов и публикует только готовые ZIP и индекс.
+- [Задание GitHub Actions](https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/channel.yml) запланировано каждые шесть часов и запускается при обновлении утверждённого набора. Запуски по расписанию иногда задерживаются. Ему доступен только отдельный ключ метки времени. Метка действует до суток в пределах срока снимка. Задание заново сверяет все 12 пакетов и публикует проверенные ZIP и страницу загрузки.
 - Пропущенный запуск восполняется при следующей проверке. После долгого простоя служба использует действующие подписи издателя. Просроченный снимок требует нового подписанного поколения. За 30 дней до окончания срока в журнале задания появляется предупреждение.
 - Если загрузка или проверка завершилась ошибкой, сохраните установленную версию. Проверьте часы узла и статус задания. При необходимости используйте подписанные пакеты Debian. Не отключайте проверку времени, подписей или TLS и не очищайте сохранённое состояние доверия.
 
@@ -43,7 +47,7 @@ sudo ara update apply --url "$url" --install
 
 Проверяйте [задания по расписанию](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). В открытом репозитории после 60 дней без активности GitHub может отключить расписание. В этом случае снова включите задание и запустите его вручную. Для независимого зеркала предусмотрены таймер systemd и пример Caddy в [deploy/update-channel](../deploy/update-channel/).
 
-1. Подготовьте подписанный выпуск с помощью `ara-release -tuf-keys-dir`, указав `-tuf-version` строго больше предыдущего поколения. Для ключа метки времени можно задать отдельный `-tuf-timestamp-file`. Поколение 4 зарезервировано для 0.1.4, поколение 5 для 0.1.5, поколение 6 для 0.1.6. Файлы ключей должны быть доступны только их владельцу.
+1. Подготовьте подписанный выпуск с помощью `ara-release -tuf-keys-dir`, указав `-tuf-version` строго больше предыдущего поколения. Для ключа метки времени можно задать отдельный `-tuf-timestamp-file`. Поколение 4 зарезервировано для 0.1.4, поколение 5 для 0.1.5, поколение 6 для 0.1.6, поколение 7 для 0.1.7. Файлы ключей должны быть доступны только их владельцу.
 2. При подготовке выпуска поместите в `release/channel/X.Y.Z` три открытых подписанных документа из ZIP — `root.json`, `snapshot.json`, `targets.json`. Проверьте список изменений, согласуйте с VERSION и сохраните старые поддерживаемые версии. Следующее поколение нужно подписывать вместе с выпуском. Ежедневных ручных операций с ключами нет.
 3. Опубликуйте файлы выпуска до обновления main. Для Pages выберите GitHub Actions и разрешите развёртывание из main. Для окружения `ara-channel` ограничьте доступ основной веткой и задайте секрет `ARA_TIMESTAMP` с отдельным 32-байтным ключом метки времени в hex. Не добавляйте другие ключи. Проверьте анонимную загрузку и `ara update check` для всех версий.
 4. Для автономного зеркала запустите `python3 release/prepare-channel.py --help`. Сценарий проверяет подписанный список файлов с заранее доверенным списком издателей. Для старого выпуска с суточным снимком однократно переиздайте метаданные офлайн через `--keys`, `--tool` и `--timestamp-file`. Новые выпуски используют готовые подписи. Переносите только каталоги версий в `/srv/ara-approved` атомарным переименованием. Служба без сетевого доступа работает от отдельного пользователя `ara-refresh` и получает единственный закрытый ключ через LoadCredential. Публикуйте только ZIP по HTTPS.
@@ -51,6 +55,6 @@ sudo ara update apply --url "$url" --install
 
 ## English
 
-[Upgrade and recover an existing 0.1.7 deployment](RELEASE_0.1.7.en.md) · [Versioned 0.1.7 ZIP](https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.7.zip)
+[Download page](https://ara-vpn-project.github.io/ARA-VPN/#en) · [Upgrade to 0.1.7 and recover a node](RELEASE_0.1.7.en.md) · [Versioned 0.1.7 ZIP](https://ara-vpn-project.github.io/ARA-VPN/ARA-VPN-0.1.7.zip)
 
-Choose a versioned HTTPS ZIP from the table for a maintenance window. Use `stable.zip` to discover the latest version. Check first, back up your installation, then apply the same versioned URL. Clients before 0.1.5 need a trusted root file from a verified release. A local override always takes priority. Engine-only nodes use verified Debian packages. The publisher refreshes the 24-hour timestamp every six hours and checks every package. Offline snapshot approval lasts 180 days. A failed or expired check must stop the update. Keep the existing installation and use the signed Debian files if the channel is unavailable.
+Choose a versioned HTTPS ZIP from the table for a maintenance window. Use `stable.zip` to discover the latest version. Check first, back up your installation, then apply the same versioned URL. Clients before 0.1.5 need a trusted root file from a verified release. A local override always takes priority. Engine-only nodes use verified Debian packages. Every six hours a scheduled job checks every package and refreshes the 24-hour timestamp. The exact start time can vary. The original ZIP on GitHub Releases keeps its original timestamp. If it expires, download a fresh ZIP from the update channel. Installed nodes keep running without a daily update. Offline snapshot approval lasts 180 days. A failed or expired check must stop the update. Keep the existing installation and use the signed Debian files if the channel is unavailable.

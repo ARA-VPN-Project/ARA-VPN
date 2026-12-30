@@ -8,6 +8,8 @@ on:
     paths:
       - 'release/channel/**'
       - '.github/workflows/channel.yml'
+      - 'docs/channel.html'
+      - 'docs/assets/mark.svg'
 permissions: {}
 concurrency:
   group: ara-signed-pages
@@ -54,7 +56,11 @@ jobs:
           mkdir site
           cp -L "$RUNNER_TEMP"/verified/*.zip site/
           cmp site/stable.zip "site/ARA-VPN-$(cat VERSION).zip"
-          printf '%s\n' '<!doctype html><meta charset="utf-8"><title>ARA VPN</title><a href="https://github.com/ARA-VPN-Project/ARA-VPN/blob/main/docs/UPDATE_CHANNEL.md">ARA VPN · Signed updates</a>' > site/index.html
+          version=$(cat VERSION)
+          printf '%s\n' "$version" | grep -Ex '[0-9]+\.[0-9]+\.[0-9]+'
+          sed "s/@VERSION@/$version/g" docs/channel.html > site/index.html
+          grep -Fq "ARA-VPN-$version.zip" site/index.html
+          cp docs/assets/mark.svg site/mark.svg
           tar --format=posix -cf "$RUNNER_TEMP/artifact.tar" -C site .
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

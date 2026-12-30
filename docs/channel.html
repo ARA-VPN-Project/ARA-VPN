@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="ARA VPN @VERSION@ · Подписанные обновления, установка и проверка пакетов Debian. Signed updates and installation instructions.">
+  <title>ARA VPN @VERSION@ · Обновления / Signed updates</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <style>
+    *{box-sizing:border-box}
+    :root{font:16px/1.5 system-ui,-apple-system,sans-serif;color:#142747;background:#f3f6fb;--blue:#174bd3;--line:#dce4ef;--muted:#465a76}
+    body{margin:0}
+    main,header,footer{width:min(920px,92%);margin:auto}
+    header,footer,.row,.links{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    header{padding:32px 0}
+    header a{display:flex;align-items:center;gap:11px;color:inherit;font-weight:720;font-size:21px;letter-spacing:-.03em}
+    a{color:var(--blue);text-decoration:none;font-weight:580;text-underline-offset:.2em}
+    a:hover{text-decoration:underline}
+    a:focus-visible{outline:3px solid #f7931f;outline-offset:4px}
+    nav a{font-size:15px;letter-spacing:0;padding:7px 12px;border:1px solid #cdd8e9;border-radius:10px}
+    .banner{background:linear-gradient(116deg,#091c37,#133a74);border-radius:22px;padding:clamp(23px,5.4vw,48px);color:white}
+    .banner p{color:#c8dafb;margin:0}
+    h1{font-size:clamp(32px,5.5vw,52px);letter-spacing:-.04em;margin:12px 0 8px;line-height:1.13}
+    .links{justify-content:flex-start;gap:18px 24px;margin-top:27px}
+    .links a{color:white}
+    a.download{background:white;color:#163d9e;padding:12px 19px;border-radius:11px;text-align:center}
+    .sheet{background:white;border:1px solid var(--line);border-radius:22px;padding:4px clamp(21px,4vw,36px);margin-top:20px}
+    .row{padding:23px 0}
+    .row+.row{border-top:1px solid var(--line)}
+    .row>div{flex:1 1 350px}
+    .row>a{white-space:nowrap;display:inline-flex;align-items:center;min-height:40px}
+    h2{margin:0 0 4px;font-size:18px;line-height:1.35;letter-spacing:-.02em}
+    .row p{margin:0;color:var(--muted);max-width:57ch}
+    code{font: .93em ui-monospace,Menlo,monospace}
+    footer{font-size:14px;color:var(--muted);padding:24px 3px 36px}
+    footer a{color:inherit}
+    #en:not(:target),#en:target+#ru{display:none}
+    @media(max-width:600px){
+      header{padding:20px 0}
+      .links a.download{width:100%}
+      .links{gap:16px;justify-content:center}
+      .row{gap:7px;padding:19px 0}
+      .sheet{margin-top:14px}
+      footer{gap:10px}
+    }
+  </style>
+</head>
+<body>
+  <div id="en" lang="en">
+    <header>
+      <a href="https://github.com/ARA-VPN-Project/ARA-VPN/blob/main/README.en.md"><img width="38" height="38" src="mark.svg" alt="">ARA VPN</a>
+      <nav><a href="#ru" lang="ru" hreflang="ru">Русский</a></nav>
+    </header>
+    <main>
+      <div class="banner">
+        <p>Signed updates for Debian</p>
+        <h1>ARA VPN @VERSION@</h1>
+        <p>amd64 · arm64 · armhf (ARMv7)</p>
+        <div class="links">
+          <a class="download" href="ARA-VPN-@VERSION@.zip" download>Download ZIP ↓</a>
+          <a href="https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v@VERSION@">Release notes and files ↗</a>
+        </div>
+      </div>
+      <section class="sheet" aria-label="Guides">
+        <div class="row"><div><h2>First installation</h2><p>Choose a server role, set up HTTPS and connect your first device.</p></div><a href="https://github.com/ARA-VPN-Project/ARA-VPN/blob/main/docs/GETTING_STARTED.en.md">Install on Debian →</a></div>
+        <div class="row"><div><h2>Upgrade a running node</h2><p>Back up your data and check the package before applying it. Upgrade the exits one at a time, then the entry.</p></div><a href="https://github.com/ARA-VPN-Project/ARA-VPN/blob/main/docs/RELEASE_@VERSION@.en.md">Upgrade and recovery →</a></div>
+        <div class="row"><div><h2>Has a saved ZIP expired?</h2><p>Download a fresh copy. The timestamp is valid for 24 hours. An installed server keeps running when the timestamp expires.</p></div><a href="https://github.com/ARA-VPN-Project/ARA-VPN/blob/main/docs/UPDATE_CHANNEL.md#english">Signed update channel →</a></div>
+      </section>
+    </main>
+    <footer><a href="stable.zip">Latest stable ZIP ↓</a><a href="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/channel.yml">Channel history ↗</a></footer>
+  </div>
+  <div id="ru">
+    <header>
+      <a href="https://github.com/ARA-VPN-Project/ARA-VPN"><img width="38" height="38" src="mark.svg" alt="">ARA VPN</a>
+      <nav><a href="#en" lang="en" hreflang="en">English</a></nav>
+    </header>
+    <main>
+      <div class="banner">
+        <p>Подписанные обновления для Debian</p>
+        <h1>ARA VPN @VERSION@</h1>
+        <p>amd64 · arm64 · armhf (ARMv7)</p>
+        <div class="links">
+          <a class="download" href="ARA-VPN-@VERSION@.zip" download>Скачать ZIP ↓</a>
+          <a href="https://github.com/ARA-VPN-Project/ARA-VPN/releases/tag/v@VERSION@">Что изменилось и файлы выпуска ↗</a>
+        </div>
+      </div>
+      <section class="sheet" aria-label="Инструкции">
+        <div class="row"><div><h2>Первая установка</h2><p>Выберите роль сервера, настройте HTTPS и подключите первое устройство.</p></div><a href="https://github.com/ARA-VPN-Project/ARA-VPN/blob/main/docs/GETTING_STARTED.md">Установить на Debian →</a></div>
+        <div class="row"><div><h2>Обновление работающего узла</h2><p>Сделайте резервную копию и проверьте пакет. Обновите выходы по одному, затем вход.</p></div><a href="https://github.com/ARA-VPN-Project/ARA-VPN/blob/main/docs/RELEASE_@VERSION@.md">Обновить или откатить →</a></div>
+        <div class="row"><div><h2>Истёк срок действия ZIP?</h2><p>Скачайте свежий архив. Метка времени действует 24 часа. После её истечения установленная ARA продолжает работать.</p></div><a href="https://github.com/ARA-VPN-Project/ARA-VPN/blob/main/docs/UPDATE_CHANNEL.md">Как устроен канал →</a></div>
+      </section>
+    </main>
+    <footer><a href="stable.zip">Последний стабильный ZIP ↓</a><a href="https://github.com/ARA-VPN-Project/ARA-VPN/actions/workflows/channel.yml">История обновлений ↗</a></footer>
+  </div>
+</body>
+</html>
